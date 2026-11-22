@@ -1,0 +1,36 @@
+@scope {
+  :scope {
+    --accent: light-dark(#2a1830, #2a1830);
+    --accent-hover: light-dark(#45304c, #45304c);
+    --accent-press: light-dark(#1b1020, #1b1020);
+    --accent-subtle: light-dark(#efedea, #efedea);
+    --accent-text: light-dark(#2a1830, #2a1830);
+    --background-color: light-dark(#fbfaf8, #fbfaf8);
+    --border-default: light-dark(#b5aeb6, #b5aeb6);
+    --border-focus: light-dark(#6b3fa0, #6b3fa0);
+    --border-input: light-dark(#6e5f73, #6e5f73);
+    --border-strong: light-dark(#6e5f73, #6e5f73);
+    --border-subtle: light-dark(#ddd9d3, #ddd9d3);
+    --surface-active: light-dark(#e3e0da, #e3e0da);
+    --surface-card: light-dark(#ffffff, #ffffff);
+    --surface-editor: light-dark(#fbfaf8, #fbfaf8);
+    --surface-hover: light-dark(#efedea, #efedea);
+    --surface-inline-code: light-dark(#efedea, #efedea);
+    --surface-input: light-dark(#ffffff, #ffffff);
+    --surface-overlay: light-dark(#ffffff, #ffffff);
+    --surface-panel: light-dark(#fbfaf8, #fbfaf8);
+    --surface-raised: light-dark(#ffffff, #ffffff);
+    --surface-selected: light-dark(#efedea, #efedea);
+    --surface-sidebar: light-dark(#f5f3f0, #f5f3f0);
+    --surface-statusbar: light-dark(#f5f3f0, #f5f3f0);
+    --surface-titlebar: light-dark(#f5f3f0, #f5f3f0);
+    --text-code: light-dark(#2a1830, #2a1830);
+    --text-inverse: light-dark(#fbfaf8, #fbfaf8);
+    --text-link: light-dark(#2a1830, #2a1830);
+    --text-link-hover: light-dark(#5b4860, #5b4860);
+    --text-muted: light-dark(#65526a, #65526a);
+    --text-on-accent: light-dark(#fbfaf8, #fbfaf8);
+    --text-primary: light-dark(#2a1830, #2a1830);
+    --text-secondary: light-dark(#5b4860, #5b4860);
+  }
+}
