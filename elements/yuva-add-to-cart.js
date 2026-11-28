@@ -1,14 +1,14 @@
 import { languagePath } from "/@/runtime/language-paths.js";
+import { css, html } from "/@/runtime/temel-element.js";
 
-import { StoreElement, createTemplate } from "./shared/store-element.js";
+import { StoreElement } from "./shared/store-element.js";
 import { addProduct, readCart } from "./shared/store-preferences.js";
 import {
   buttonSizeVariables,
   buttonVariantVariables,
 } from "/@temel/elements/page-essentials/page-essential-element.js";
 
-const styles = new CSSStyleSheet();
-styles.replaceSync(`
+const styles = css`
   :host { container-type: normal; }
   button { inline-size: 100%; ${buttonSizeVariables("l")} ${buttonVariantVariables("accent")} }
   :host(:not([disabled])) > button { opacity: 1; }
@@ -33,7 +33,6 @@ styles.replaceSync(`
   :host(:state(pending)) > button { opacity: 1; cursor: progress; }
   :host(:state(pending)) { cursor: progress; }
   .confirmation { position: fixed; inset: auto var(--space-7) var(--space-7) auto; margin: 0; inline-size: min(28rem, calc(100% - 2 * var(--space-7))); max-block-size: calc(100% - 2 * var(--space-7)); overflow: auto; padding: var(--space-8); border: var(--border-width) solid var(--border-default); border-radius: 0; background: var(--surface-overlay); color: var(--text-primary); box-shadow: var(--shadow-dialog); container-type: inline-size; }
-  .confirmation:not([popover]) { position: static; inline-size: min(28rem, 100%); max-block-size: none; margin-block-start: var(--space-6); border: var(--border-width) solid var(--border-subtle); box-shadow: none; opacity: 1; translate: none; transition: none; }
   .confirmation h2 { display: flex; align-items: center; gap: var(--space-4); margin: 0 0 var(--space-7); font: var(--weight-semibold) var(--text-xl)/var(--leading-snug) var(--font-ui); }
   .confirmation h2::before { content: ""; flex: none; inline-size: var(--space-3); block-size: var(--space-5); border-inline-end: var(--border-width-thick) solid var(--accent-text); border-block-end: var(--border-width-thick) solid var(--accent-text); rotate: 45deg; margin-inline: var(--space-2); }
   .product-summary { display: grid; grid-template-columns: clamp(5rem, 25cqi, 7rem) minmax(0, 1fr); gap: var(--space-6); align-items: center; }
@@ -53,36 +52,14 @@ styles.replaceSync(`
   .status.has-error { margin-block-start: var(--space-3); color: var(--status-error); }
   @keyframes saving { to { rotate: 360deg; } }
   @media (prefers-reduced-motion: no-preference) {
-    .confirmation { opacity: 0; translate: 0 var(--space-7); transition: opacity var(--dur-slowest) var(--ease-out), translate var(--dur-slowest) var(--ease-out), display var(--dur-slowest) allow-discrete, overlay var(--dur-slowest) allow-discrete; }
-    .confirmation:popover-open { opacity: 1; translate: 0 0; }
-    @starting-style { .confirmation:popover-open { opacity: 0; translate: 0 var(--space-7); } }
+    .confirmation[popover="auto"] { opacity: 0; translate: 0 var(--space-7); transition: opacity var(--dur-slowest) var(--ease-out), translate var(--dur-slowest) var(--ease-out), display var(--dur-slowest) allow-discrete, overlay var(--dur-slowest) allow-discrete; }
+    .confirmation[popover="auto"]:popover-open { opacity: 1; translate: 0 0; }
+    @starting-style { .confirmation[popover="auto"]:popover-open { opacity: 0; translate: 0 var(--space-7); } }
   }
   @media (prefers-reduced-motion: reduce) { button::after { transition: none; animation: none; } }
-`);
+`;
 
-const layout = createTemplate(`
-  <button type="button" class="add" aria-controls="cart-confirmation" aria-expanded="false">
-    <span class="label"><slot></slot></span>
-    <span class="pending-label"><slot name="pending"></slot></span>
-  </button>
-  <div role="status" class="status sr-only" aria-atomic="true"></div>
-  <aside id="cart-confirmation" class="confirmation" popover="auto" hidden aria-labelledby="confirmation-heading">
-    <h2 id="confirmation-heading"><slot name="added"></slot></h2>
-    <div class="product-summary" hidden></div>
-    <div class="quantity">
-      <slot name="quantity"></slot>
-      <output></output>
-    </div>
-    <a class="view-cart">
-      <slot name="view-cart"></slot>
-      <span class="cart-count"></span>
-    </a>
-    <button type="button" class="dismiss"><slot name="dismiss"></slot></button>
-  </aside>
-  <slot name="provenance"></slot>
-`);
-
-const previewTitleTemplate = createTemplate('<p class="title"></p>');
+const previewTitleTemplate = html`<p class="title"></p>`;
 
 /** An accessible command that adds one product to the visitor's cart. */
 export class YuvaAddToCart extends StoreElement {
@@ -98,8 +75,28 @@ export class YuvaAddToCart extends StoreElement {
     "provenance",
   ];
   static observedAttributes = ["size", "variant", "disabled", "label-display"];
-  static styles = styles;
-  static layout = layout;
+  static styles = [...super.styles, styles];
+  static template = html`
+    <button type="button" class="add" aria-controls="cart-confirmation" aria-expanded="false">
+      <span class="label"><slot></slot></span>
+      <span class="pending-label"><slot name="pending"></slot></span>
+    </button>
+    <div role="status" class="status sr-only" aria-atomic="true"></div>
+    <aside id="cart-confirmation" class="confirmation" popover="auto" aria-labelledby="confirmation-heading">
+      <h2 id="confirmation-heading"><slot name="added"></slot></h2>
+      <div class="product-summary" hidden></div>
+      <div class="quantity">
+        <slot name="quantity"></slot>
+        <output></output>
+      </div>
+      <a class="view-cart">
+        <slot name="view-cart"></slot>
+        <span class="cart-count"></span>
+      </a>
+      <button type="button" class="dismiss"><slot name="dismiss"></slot></button>
+    </aside>
+    <slot name="provenance"></slot>
+  `;
   #button;
   #message;
   #confirmation;
@@ -137,27 +134,37 @@ export class YuvaAddToCart extends StoreElement {
     );
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    if (
+      this.#currentStatus === "added" &&
+      this.#confirmation.getAttribute("popover") === "manual" &&
+      !this.#confirmation.matches(":popover-open")
+    ) {
+      this.#confirmation.showPopover();
+    }
+  }
+
   attributeChangedCallback() {
     this.update();
   }
 
-  /** The drawn command state; changing it never adds a product or opens a popover. */
+  /** The drawn command state; changing it never adds a product or triggers visitor workflows. */
   get status() {
     return this.#currentStatus;
   }
 
   /** @param {"ready" | "pending" | "added" | "error"} status */
   set status(status) {
-    this.#currentStatus = status;
-    this.setState("pending", status === "pending");
-    this.setState("added", status === "added");
-    this.#message.replaceChildren(
-      ...(status === "error" ? [this.temelSlot("error")] : []),
-    );
-    this.#message.classList.toggle("has-error", status === "error");
-    this.#message.classList.toggle("sr-only", status !== "error");
-    this.#confirmation.removeAttribute("popover");
-    this.#confirmation.hidden = status !== "added";
+    this.#applyStatus(status);
+    if (status === "added") {
+      this.#confirmation.setAttribute("popover", "manual");
+      if (this.isConnected && !this.#confirmation.matches(":popover-open")) {
+        this.#confirmation.showPopover();
+      }
+    } else {
+      this.#closeConfirmation();
+    }
     this.update();
   }
 
@@ -171,11 +178,7 @@ export class YuvaAddToCart extends StoreElement {
     this.#button.setAttribute("aria-busy", String(this.status === "pending"));
     this.#button.setAttribute(
       "aria-expanded",
-      String(
-        this.#confirmation.matches(":popover-open") ||
-          (!this.#confirmation.hasAttribute("popover") &&
-            !this.#confirmation.hidden),
-      ),
+      String(this.#confirmation.matches(":popover-open")),
     );
     if (this.#confirmation.matches(":popover-open")) this.#updateCounts();
   }
@@ -184,13 +187,16 @@ export class YuvaAddToCart extends StoreElement {
     if (this.#button.disabled || this.#isPending) return;
     const wasFocused = this.shadowRoot.activeElement === this.#button;
     this.#isPending = true;
-    this.status = "pending";
+    this.#applyStatus("pending");
+    this.#closeConfirmation();
+    this.update();
     try {
       await addProduct(this.productPath);
-      this.status = "added";
+      this.#applyStatus("added");
       this.#message.textContent = this.text("added");
     } catch (cause) {
-      this.status = "error";
+      this.#applyStatus("error");
+      this.#closeConfirmation();
       this.dispatchEvent(
         new CustomEvent("cart-error", {
           bubbles: true,
@@ -217,9 +223,9 @@ export class YuvaAddToCart extends StoreElement {
   }
 
   handleDismissClick() {
-    if (this.#confirmation.hasAttribute("popover"))
+    if (this.#confirmation.getAttribute("popover") === "manual") return;
+    if (this.#confirmation.matches(":popover-open"))
       this.#confirmation.hidePopover();
-    else this.status = "ready";
     this.#button.focus({ preventScroll: true });
   }
 
@@ -237,10 +243,34 @@ export class YuvaAddToCart extends StoreElement {
   }
 
   handleConfirmationKeydown(event) {
-    if (event.key !== "Escape" || !this.#confirmation.matches(":popover-open"))
+    if (
+      event.key !== "Escape" ||
+      this.#confirmation.getAttribute("popover") === "manual" ||
+      !this.#confirmation.matches(":popover-open")
+    ) {
       return;
+    }
     event.preventDefault();
     this.handleDismissClick();
+  }
+
+  /** @param {"ready" | "pending" | "added" | "error"} status */
+  #applyStatus(status) {
+    this.#currentStatus = status;
+    this.setState("pending", status === "pending");
+    this.setState("added", status === "added");
+    this.#message.replaceChildren(
+      ...(status === "error" ? [this.temelSlot("error")] : []),
+    );
+    this.#message.classList.toggle("has-error", status === "error");
+    this.#message.classList.toggle("sr-only", status !== "error");
+  }
+
+  #closeConfirmation() {
+    if (this.#confirmation.matches(":popover-open")) {
+      this.#confirmation.hidePopover();
+    }
+    this.#confirmation.setAttribute("popover", "auto");
   }
 
   #showConfirmation() {
