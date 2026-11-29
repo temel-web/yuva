@@ -1,5 +1,5 @@
+import { css, html } from "/@/runtime/temel-element.js";
 import { PricedStoreElement } from "./shared/priced-store-element.js";
-import { createTemplate } from "./shared/store-element.js";
 import {
   PRODUCT_FIELDS,
   productPageHref,
@@ -9,19 +9,18 @@ import {
 import { isRoomPhotograph } from "./shared/photograph-kind.js";
 import "./yuva-add-to-cart.js";
 
-const styles = new CSSStyleSheet();
-styles.replaceSync(`
+const styles = css`
   :host { display: flex; flex-direction: column; background: transparent; }
   .stage { position: relative; display: flex; flex: 1 1 auto; min-block-size: 0; }
   .image-link { display: block; position: relative; flex: 1 1 auto; min-inline-size: 0; isolation: isolate; background: light-dark(#e3e0da, #d8d3cb); aspect-ratio: 4 / 5; overflow: clip; }
-  .image-link > slot { display: block; inline-size: 100%; block-size: 100%; }
+  .image-link slot { display: block; inline-size: 100%; block-size: 100%; }
   ::slotted(:is(img, temel-picture)) { position: absolute; inset: 0; box-sizing: border-box; inline-size: 100%; block-size: 100%; object-fit: contain; padding: var(--space-8); mix-blend-mode: multiply; transition: transform var(--dur-slowest) var(--ease-out); }
   :host(:state(room)) ::slotted(:is(img, temel-picture)) { object-fit: cover; padding: 0; mix-blend-mode: normal; }
   .action { position: absolute; inset-block-end: var(--space-6); inset-inline-end: var(--space-6); }
-  .action > slot { display: block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
+  .action slot { display: block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
   .heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-6); align-items: baseline; padding-block-start: var(--space-7); }
   .meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); font: var(--type-ui); font-size: var(--text-sm); color: var(--text-secondary); }
-  .meta > slot { display: block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
+  .meta slot, .price slot { display: block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
   .title-link { color: var(--text-primary); text-decoration: none; font: var(--weight-semibold) var(--text-lg)/var(--leading-snug) var(--font-ui); text-wrap: pretty; }
   .title-link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   .title-link span, .title-link slot { display: block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
@@ -41,30 +40,7 @@ styles.replaceSync(`
     :host(:hover) .image-link > slot::slotted(:is(img, temel-picture)),
     :host(:focus-within) .image-link > slot::slotted(:is(img, temel-picture)) { transform: scale(1.04); }
   }
-`);
-
-const layout = createTemplate(`
-  <div class="stage">
-    <a class="image-link" tabindex="-1" aria-hidden="true">
-      <slot name="image"></slot>
-    </a>
-    <div class="action">
-      <slot name="action"></slot>
-    </div>
-  </div>
-  <div class="heading">
-    <a class="title-link" aria-labelledby="display-name catalogue-title">
-      <span id="display-name" class="display-name"><slot name="display-name"></slot></span>
-      <span id="catalogue-title" class="catalogue-title"><slot name="title"></slot></span>
-    </a>
-    <output class="price" data-price></output>
-    <div class="meta">
-      <slot name="brand"></slot>
-      <slot name="category"></slot>
-    </div>
-  </div>
-  <slot name="provenance"></slot>
-`);
+`;
 
 export function getReferences() {
   return {
@@ -93,8 +69,29 @@ export class YuvaProductCard extends PricedStoreElement {
     "action",
     "provenance",
   ];
-  static styles = styles;
-  static layout = layout;
+  static styles = [...super.styles, styles];
+  static template = html`
+    <div class="stage">
+      <a class="image-link" tabindex="-1" aria-hidden="true">
+        <slot name="image"></slot>
+      </a>
+      <div class="action">
+        <slot name="action"></slot>
+      </div>
+    </div>
+    <div class="heading">
+      <a class="title-link" aria-labelledby="display-name catalogue-title">
+        <span id="display-name" class="display-name"><slot name="display-name"></slot></span>
+        <span id="catalogue-title" class="catalogue-title"><slot name="title"></slot></span>
+      </a>
+      <output class="price" data-price></output>
+      <div class="meta">
+        <slot name="brand"></slot>
+        <slot name="category"></slot>
+      </div>
+    </div>
+    <slot name="provenance"></slot>
+  `;
   #link;
   #titleLink;
 

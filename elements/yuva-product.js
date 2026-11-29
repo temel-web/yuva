@@ -1,4 +1,4 @@
-import { createTemplate } from "./shared/store-element.js";
+import { css, html } from "/@/runtime/temel-element.js";
 import { PricedStoreElement } from "./shared/priced-store-element.js";
 import {
   PRODUCT_FIELDS,
@@ -17,14 +17,13 @@ import {
   syncThumbnailImage,
 } from "./shared/product-gallery-images.js";
 
-const styles = new CSSStyleSheet();
-styles.replaceSync(`
+const styles = css`
   :host { padding: var(--space-9) max(clamp(var(--space-7), 4%, var(--space-11)), calc((100% - 80rem) / 2)) var(--space-13); }
   article { display: grid; gap: var(--space-8); align-items: start; }
   .heading { display: grid; gap: var(--space-6); }
   .media { min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
   .preview { position: relative; isolation: isolate; background: light-dark(#e3e0da, #d8d3cb); aspect-ratio: 4 / 5; overflow: clip; }
-  .preview > slot { display: block; position: absolute; inset: 0; pointer-events: none; }
+  .preview slot { display: block; position: absolute; inset: 0; pointer-events: none; }
   .preview > slot::slotted(:is(img, temel-picture)) { display: none; position: absolute; inset: 0; box-sizing: border-box; inline-size: 100%; block-size: 100%; object-fit: contain; padding: clamp(var(--space-8), 8cqi, var(--space-12)); mix-blend-mode: multiply; pointer-events: auto; }
   :host(:state(room)) .preview > slot::slotted(:is(img, temel-picture)) { object-fit: cover; padding: 0; mix-blend-mode: normal; }
   .thumbnails { display: grid; grid-template-columns: repeat(4, minmax(0, 5rem)); gap: var(--space-4); margin-block: 0; align-content: start; }
@@ -38,7 +37,8 @@ styles.replaceSync(`
   .modes button[aria-pressed="true"] { background: var(--text-primary); color: var(--background-color); }
   .modes button[value="spin"]::before { content: ""; inline-size: var(--size-icon-lg); block-size: var(--size-icon-lg); background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12c0-2.2 4-4 9-4s9 1.8 9 4-4 4-9 4'/%3E%3Cpath d='m9 13 3 3-3 3'/%3E%3C/svg%3E") center / contain no-repeat; }
   .copy { display: grid; gap: var(--space-7); min-inline-size: 0; }
-  .copy > slot, .heading > slot, .catalogue > slot, .fact slot { display: block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
+  .copy slot, .heading slot, .meta slot, .catalogue slot, .fact slot, .spin-stage slot { display: block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
+  .modes button slot { display: inline-block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
   .catalogue { color: var(--text-muted); font: var(--type-caption); padding-block-start: var(--space-7); border-block-start: var(--border-width) solid var(--border-subtle); }
   .catalogue > slot::slotted(*) { font: inherit; margin: 0; }
   .meta { order: -1; display: flex; flex-wrap: wrap; gap: var(--space-6); font: var(--weight-medium) var(--text-ui)/var(--leading-ui) var(--font-ui); color: var(--text-secondary); }
@@ -61,61 +61,9 @@ styles.replaceSync(`
     .heading { grid-column: 2; grid-row: 1; padding-block-start: var(--space-11); }
     .copy { grid-column: 2; grid-row: 2; }
   }
-`);
+`;
 
-const layout = createTemplate(`
-  <article>
-    <header class="heading">
-      <slot name="display-name"></slot>
-      <slot name="title"></slot>
-      <div class="meta">
-        <slot name="brand"></slot>
-        <slot name="category"></slot>
-      </div>
-    </header>
-    <div class="media">
-      <div class="modes">
-        <button type="button" value="photos"><slot name="photos-label"></slot></button>
-        <button type="button" value="spin"><slot name="spin-label"></slot></button>
-      </div>
-      <div class="preview">
-        <slot name="image"></slot>
-        <slot name="gallery"></slot>
-      </div>
-      <div class="spin-stage" hidden>
-        <slot name="spin"></slot>
-      </div>
-      <div class="thumbnails"></div>
-    </div>
-    <div class="copy">
-      <slot name="summary"></slot>
-      <output class="price" data-price></output>
-      <slot name="action"></slot>
-      <slot name="notice"></slot>
-      <dl class="facts">
-        <div class="fact" data-fact="color">
-          <dt><slot name="color-label"></slot></dt>
-          <dd><slot name="color"></slot></dd>
-        </div>
-        <div class="fact" data-fact="material">
-          <dt><slot name="material-label"></slot></dt>
-          <dd><slot name="material"></slot></dd>
-        </div>
-        <div class="fact" data-fact="dimensions">
-          <dt><slot name="dimensions-label"></slot></dt>
-          <dd><slot name="dimensions"></slot></dd>
-        </div>
-      </dl>
-      <slot name="description"></slot>
-      <div class="catalogue"></div>
-    </div>
-  </article>
-  <slot name="provenance"></slot>
-`);
-
-const thumbnailTemplate = createTemplate(
-  '<button type="button"><img></button>',
-);
+const thumbnailTemplate = html`<button type="button"><img></button>`;
 
 /** Product source, visitor gallery, illustrative prices, and structured product facts. */
 export class YuvaProduct extends PricedStoreElement {
@@ -139,8 +87,56 @@ export class YuvaProduct extends PricedStoreElement {
     "notice",
     "provenance",
   ];
-  static styles = styles;
-  static layout = layout;
+  static styles = [...super.styles, styles];
+  static template = html`
+    <article>
+      <header class="heading">
+        <slot name="display-name"></slot>
+        <slot name="title"></slot>
+        <div class="meta">
+          <slot name="brand"></slot>
+          <slot name="category"></slot>
+        </div>
+      </header>
+      <div class="media">
+        <div class="modes">
+          <button type="button" value="photos"><slot name="photos-label"></slot></button>
+          <button type="button" value="spin"><slot name="spin-label"></slot></button>
+        </div>
+        <div class="preview">
+          <slot name="image"></slot>
+          <slot name="gallery"></slot>
+        </div>
+        <div class="spin-stage" hidden>
+          <slot name="spin"></slot>
+        </div>
+        <div class="thumbnails"></div>
+      </div>
+      <div class="copy">
+        <slot name="summary"></slot>
+        <output class="price" data-price></output>
+        <slot name="action"></slot>
+        <slot name="notice"></slot>
+        <dl class="facts">
+          <div class="fact" data-fact="color">
+            <dt><slot name="color-label"></slot></dt>
+            <dd><slot name="color"></slot></dd>
+          </div>
+          <div class="fact" data-fact="material">
+            <dt><slot name="material-label"></slot></dt>
+            <dd><slot name="material"></slot></dd>
+          </div>
+          <div class="fact" data-fact="dimensions">
+            <dt><slot name="dimensions-label"></slot></dt>
+            <dd><slot name="dimensions"></slot></dd>
+          </div>
+        </dl>
+        <slot name="description"></slot>
+        <div class="catalogue"></div>
+      </div>
+    </article>
+    <slot name="provenance"></slot>
+  `;
   #heading;
   #catalogue;
   #preview;

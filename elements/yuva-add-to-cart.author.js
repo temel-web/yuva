@@ -6,7 +6,7 @@ import {
 } from "./shared/store-schema.author.js";
 YuvaAddToCart.temel = createAuthorContract({
   tag: "yuva-add-to-cart",
-  logicVersion: 9,
+  logicVersion: 10,
   label: "Add to cart",
   description:
     "A cart command with saving feedback and a dismissible product confirmation.",
