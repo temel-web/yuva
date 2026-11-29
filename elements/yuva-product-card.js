@@ -131,7 +131,7 @@ export class YuvaProductCard extends PricedStoreElement {
     const photograph = this.#photograph;
     if (!photograph) return;
     if (photograph.complete && photograph.naturalWidth > 0) {
-      this.setState("room", isRoomPhotograph(photograph));
+      isRoomPhotograph(photograph).then(this.setState.bind(this, "room"));
       return;
     }
     photograph.addEventListener("load", this.handlePhotographLoad.bind(this), {
