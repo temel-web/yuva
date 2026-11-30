@@ -1,5 +1,6 @@
 const SAMPLE_SIZE = 16;
 const WHITE_FLOOR = 236;
+/** @type {Map<string, Promise<boolean>>} */
 const roomKindBySource = new Map();
 let sampleCanvas = null;
 let sampleContext = null;
@@ -29,15 +30,32 @@ const CORNER_OFFSETS = Object.freeze([
 
 /**
  * Tell a room photograph from a product cutout on white by its corners. A cutout keeps at least
- * three near-white corners; a room scene does not.
- * @param {HTMLImageElement} photograph A decoded, same-origin image.
+ * three near-white corners; a room scene does not. Sampling decodes the photograph on the main
+ * thread, so each photograph is sampled in a task of its own: a page of cards never decodes all of
+ * its photographs inside the task that defines the card.
+ * @param {HTMLImageElement} photograph A loaded, same-origin image.
+ * @returns {Promise<boolean>}
  */
 export function isRoomPhotograph(photograph) {
   const cacheKey = photograph.currentSrc || photograph.src;
-  if (cacheKey && roomKindBySource.has(cacheKey)) {
-    return roomKindBySource.get(cacheKey);
+  if (!cacheKey || !isSameOriginSource(cacheKey, photograph.baseURI)) return Promise.resolve(false);
+  let roomKind = roomKindBySource.get(cacheKey);
+  if (!roomKind) {
+    roomKind = sampleRoomKind(photograph);
+    roomKindBySource.set(cacheKey, roomKind);
   }
-  if (!cacheKey || !isSameOriginSource(cacheKey, photograph.baseURI)) return false;
+  return roomKind;
+}
+
+function nextTask() {
+  return new Promise(function schedule(resolve) {
+    setTimeout(resolve);
+  });
+}
+
+/** @param {HTMLImageElement} photograph */
+async function sampleRoomKind(photograph) {
+  await nextTask();
   const context = sharedSampleContext();
   if (!context) return false;
   let data;
@@ -60,7 +78,5 @@ export function isRoomPhotograph(photograph) {
       data[index] >= WHITE_FLOOR && data[index + 1] >= WHITE_FLOOR && data[index + 2] >= WHITE_FLOOR;
     if (!isWhite) coloredCorners += 1;
   }
-  const isRoom = coloredCorners >= 2;
-  roomKindBySource.set(cacheKey, isRoom);
-  return isRoom;
+  return coloredCorners >= 2;
 }

@@ -408,11 +408,21 @@ export class YuvaProduct extends PricedStoreElement {
     const isDecoded = Boolean(
       photograph?.complete && photograph.naturalWidth > 0,
     );
-    this.setState("room", isDecoded && isRoomPhotograph(photograph));
-    if (!photograph || isDecoded) return;
+    this.setState("room", false);
+    if (!photograph) return;
+    if (isDecoded) {
+      this.#showRoomKind(photograph);
+      return;
+    }
     photograph.addEventListener("load", this.handlePhotographLoad.bind(this), {
       once: true,
     });
+  }
+  /** The visitor can choose another photograph before this one's kind is known. */
+  async #showRoomKind(photograph) {
+    const isRoom = await isRoomPhotograph(photograph);
+    if (photoFallbackImage(this.#images[this.#selectedImage]) !== photograph) return;
+    this.setState("room", isRoom);
   }
   handlePhotographLoad() {
     this.#showPhotographKind();
