@@ -26,7 +26,7 @@ const styles = css`
   .title-link span, .title-link slot { display: block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
   .title-link.has-display-name .catalogue-title, .title-link:not(.has-display-name) .display-name { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
   .title-link.has-display-name .catalogue-title slot { inline-size: var(--space-1); block-size: var(--space-1); }
-  ::slotted([slot="title"]), ::slotted([slot="display-name"]) { margin: 0; font: inherit; }
+  ::slotted(:is([slot="title"], [slot^="title@"], [slot="display-name"], [slot^="display-name@"])) { margin: 0; font: inherit; }
   .price { align-self: start; font: var(--weight-medium) var(--text-md)/var(--leading-snug) var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .price:has(slot) { grid-column: 1 / -1; white-space: normal; }
   @container (max-width: 14rem) { .heading { grid-template-columns: minmax(0, 1fr); } }
@@ -37,8 +37,8 @@ const styles = css`
     .meta { font-size: var(--text-ui); }
   }
   @media (prefers-reduced-motion: no-preference) {
-    :host(:hover) .image-link > slot::slotted(:is(img, temel-picture)),
-    :host(:focus-within) .image-link > slot::slotted(:is(img, temel-picture)) { transform: scale(1.04); }
+    :host(:hover) .image-link slot::slotted(:is(img, temel-picture)),
+    :host(:focus-within) .image-link slot::slotted(:is(img, temel-picture)) { transform: scale(1.04); }
   }
 `;
 
