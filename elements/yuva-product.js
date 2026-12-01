@@ -24,8 +24,8 @@ const styles = css`
   .media { min-inline-size: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-6); }
   .preview { position: relative; isolation: isolate; background: light-dark(#e3e0da, #d8d3cb); aspect-ratio: 4 / 5; overflow: clip; }
   .preview slot { display: block; position: absolute; inset: 0; pointer-events: none; }
-  .preview > slot::slotted(:is(img, temel-picture)) { display: none; position: absolute; inset: 0; box-sizing: border-box; inline-size: 100%; block-size: 100%; object-fit: contain; padding: clamp(var(--space-8), 8cqi, var(--space-12)); mix-blend-mode: multiply; pointer-events: auto; }
-  :host(:state(room)) .preview > slot::slotted(:is(img, temel-picture)) { object-fit: cover; padding: 0; mix-blend-mode: normal; }
+  .preview slot::slotted(:is(img, temel-picture)) { display: none; position: absolute; inset: 0; box-sizing: border-box; inline-size: 100%; block-size: 100%; object-fit: contain; padding: clamp(var(--space-8), 8cqi, var(--space-12)); mix-blend-mode: multiply; pointer-events: auto; }
+  :host(:state(room)) .preview slot::slotted(:is(img, temel-picture)) { object-fit: cover; padding: 0; mix-blend-mode: normal; }
   .thumbnails { display: grid; grid-template-columns: repeat(4, minmax(0, 5rem)); gap: var(--space-4); margin-block: 0; align-content: start; }
   .thumbnails button { aspect-ratio: 1; min-block-size: 0; overflow: clip; padding: 0; background: light-dark(#e3e0da, #d8d3cb); border-color: transparent; border-width: var(--border-width-thick); border-radius: 0; }
   .thumbnails button[aria-pressed="true"] { border-color: var(--text-primary); }
@@ -40,17 +40,17 @@ const styles = css`
   .copy slot, .heading slot, .meta slot, .catalogue slot, .fact slot, .spin-stage slot { display: block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
   .modes button slot { display: inline-block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
   .catalogue { color: var(--text-muted); font: var(--type-caption); padding-block-start: var(--space-7); border-block-start: var(--border-width) solid var(--border-subtle); }
-  .catalogue > slot::slotted(*) { font: inherit; margin: 0; }
+  .catalogue slot::slotted(*) { font: inherit; margin: 0; }
   .meta { order: -1; display: flex; flex-wrap: wrap; gap: var(--space-6); font: var(--weight-medium) var(--text-ui)/var(--leading-ui) var(--font-ui); color: var(--text-secondary); }
-  .heading > slot::slotted(:is([slot="title"], [slot="display-name"])) { margin: 0; font: var(--weight-regular) clamp(var(--text-4xl), 6.4cqi, 5rem)/0.96 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
-  ::slotted([slot="summary"]) { font: var(--weight-regular) var(--text-xl)/var(--leading-body) var(--font-ui); color: var(--text-primary); max-inline-size: 46ch; }
-  ::slotted([slot="notice"]) { font: var(--type-ui); font-size: var(--text-sm); color: var(--text-muted); }
+  .heading slot::slotted(:is([slot="title"], [slot^="title@"], [slot="display-name"], [slot^="display-name@"])) { margin: 0; font: var(--weight-regular) clamp(var(--text-4xl), 6.4cqi, 5rem)/0.96 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
+  ::slotted(:is([slot="summary"], [slot^="summary@"])) { font: var(--weight-regular) var(--text-xl)/var(--leading-body) var(--font-ui); color: var(--text-primary); max-inline-size: 46ch; }
+  ::slotted(:is([slot="notice"], [slot^="notice@"])) { font: var(--type-ui); font-size: var(--text-sm); color: var(--text-muted); }
   .price { font: var(--weight-regular) var(--text-4xl)/1 var(--font-display); font-variant-numeric: tabular-nums; }
   .facts { display: grid; margin: 0; border-block-start: var(--border-width) solid var(--text-primary); }
   .fact { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(0, 2.4fr); gap: var(--space-7); padding-block: var(--space-6); border-block-end: var(--border-width) solid var(--border-subtle); }
   .fact dt { color: var(--text-secondary); }
   .fact dd { margin: 0; }
-  .fact dd > slot::slotted(*) { margin: 0; }
+  .fact dd slot::slotted(*) { margin: 0; }
   @container (min-width: 52rem) {
     article { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: var(--space-12); row-gap: var(--space-8); }
     .media { grid-column: 1; grid-row: 1 / span 2; }
@@ -375,7 +375,7 @@ export class YuvaProduct extends PricedStoreElement {
       }
       this.setState(`photo-${childIndex}`, true);
       this.#photoStyles.replaceSync(
-        `.preview > slot::slotted(:is(img, temel-picture):nth-child(${childIndex})) { display: block; }
+        `.preview slot::slotted(:is(img, temel-picture):nth-child(${childIndex})) { display: block; }
          yuva-product > temel-picture[slot="gallery"] { display: none; }
          yuva-product:state(photo-${childIndex}) > temel-picture:nth-child(${childIndex}) { display: block; }
          yuva-product > temel-picture[slot="gallery"] { inline-size: 100%; block-size: 100%; object-fit: contain; }
