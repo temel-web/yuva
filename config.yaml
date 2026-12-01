@@ -22,5 +22,10 @@
     "provider": null,
     "submissionBranch": null,
     "adoptedArtifacts": {}
+  },
+  "experiments": {
+    "privacyMode": "opt-out",
+    "consentCookieName": null,
+    "vitalsSampleRate": 1
   }
 }
