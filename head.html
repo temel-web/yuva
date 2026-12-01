@@ -63,8 +63,10 @@
 <link rel="stylesheet" href="/design-system/fonts.css" />
 
 <style>
-  *:not(:defined) {
-    visibility: hidden;
+  @media (scripting: enabled) {
+    *:not(:defined) {
+      visibility: hidden;
+    }
   }
 </style>
 
