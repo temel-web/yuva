@@ -80,6 +80,14 @@
       "actor": "user:30b3b3bd-e4c9-4ac3-b0f1-17ce45223906",
       "timestamp": "2026-12-02T09:57:38.574Z",
       "arm": null
+    },
+    {
+      "type": "branches-cleaned",
+      "actor": "user:30b3b3bd-e4c9-4ac3-b0f1-17ce45223906",
+      "timestamp": "2026-12-02T09:57:42.418Z",
+      "branches": [
+        "experiments/homepage-active-discounts/b-active-discounts-section"
+      ]
     }
   ],
   "mainPublishedMarkers": [],
@@ -149,5 +157,5 @@
     "actions": []
   },
   "createdAt": "2026-12-02T09:23:11.490Z",
-  "updatedAt": "2026-12-02T09:57:38.574Z"
+  "updatedAt": "2026-12-02T09:57:42.418Z"
 }
