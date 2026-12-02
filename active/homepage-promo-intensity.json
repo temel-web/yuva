@@ -38,6 +38,19 @@
       "startedAt": null,
       "stoppedAt": null,
       "stopReason": null
+    },
+    {
+      "letter": "c",
+      "branch": "experiments/homepage-promo-intensity/c-bold-winter-promo",
+      "title": "Bold winter promo",
+      "sourceKind": "ai",
+      "state": "draft",
+      "baseMainOid": "17f46fffe6ecb903c1696fe4be8f66967b3c8190",
+      "frozenOid": null,
+      "changedPaths": [],
+      "startedAt": null,
+      "stoppedAt": null,
+      "stopReason": null
     }
   ],
   "history": [
@@ -49,10 +62,18 @@
       "paths": [
         "index.html"
       ]
+    },
+    {
+      "type": "challenger-added",
+      "actor": "user:30b3b3bd-e4c9-4ac3-b0f1-17ce45223906",
+      "timestamp": "2026-12-02T10:06:03.536Z",
+      "arm": "c",
+      "branch": "experiments/homepage-promo-intensity/c-bold-winter-promo",
+      "actorName": "Ilyas Turkben"
     }
   ],
   "mainPublishedMarkers": [],
   "finalSnapshot": null,
   "createdAt": "2026-12-02T10:05:56.506Z",
-  "updatedAt": "2026-12-02T10:05:56.506Z"
+  "updatedAt": "2026-12-02T10:06:03.536Z"
 }
