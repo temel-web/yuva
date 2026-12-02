@@ -2,7 +2,7 @@
   "id": "homepage-active-discounts",
   "title": "Homepage active discounts",
   "mode": "bounded",
-  "state": "running",
+  "state": "ended",
   "paths": [
     "index.html"
   ],
@@ -31,14 +31,14 @@
       "branch": "experiments/homepage-active-discounts/b-active-discounts-section",
       "title": "Active discounts section",
       "sourceKind": "main",
-      "state": "active",
+      "state": "stopped",
       "baseMainOid": "17f46fffe6ecb903c1696fe4be8f66967b3c8190",
       "frozenOid": "348ebb06b240a52c8efeabd073a67cdab1e2e0a8",
       "changedPaths": [
         "index.html"
       ],
       "startedAt": "2026-12-02T09:46:33.308Z",
-      "stoppedAt": null,
+      "stoppedAt": "2026-12-02T09:57:38.574Z",
       "stopReason": null
     }
   ],
@@ -74,10 +74,80 @@
       "type": "resumed",
       "actor": "user:30b3b3bd-e4c9-4ac3-b0f1-17ce45223906",
       "timestamp": "2026-12-02T09:47:09.537Z"
+    },
+    {
+      "type": "ended",
+      "actor": "user:30b3b3bd-e4c9-4ac3-b0f1-17ce45223906",
+      "timestamp": "2026-12-02T09:57:38.574Z",
+      "arm": null
     }
   ],
   "mainPublishedMarkers": [],
-  "finalSnapshot": null,
+  "finalSnapshot": {
+    "experimentId": "homepage-active-discounts",
+    "evaluatedAt": "2026-12-02T09:57:37.519Z",
+    "sampleRatioMismatch": {
+      "isMismatch": false,
+      "chiSquare": 0,
+      "pValue": 1,
+      "totalVisitors": 0
+    },
+    "arms": [
+      {
+        "letter": "b",
+        "title": "Active discounts section",
+        "state": "active",
+        "startedAt": "2026-12-02T09:46:33.308Z",
+        "stoppedAt": null,
+        "stopReason": null,
+        "mainInterest": {
+          "visitors": 0,
+          "engagedRate": 0,
+          "avgActiveTimeMs": 0,
+          "avgScrollPercent": 0,
+          "avgInteractions": 0,
+          "exitRate": 0
+        },
+        "armInterest": {
+          "visitors": 0,
+          "engagedRate": 0,
+          "avgActiveTimeMs": 0,
+          "avgScrollPercent": 0,
+          "avgInteractions": 0,
+          "exitRate": 0
+        },
+        "mainVisitors": 0,
+        "armVisitors": 0,
+        "mainConversions": 0,
+        "armConversions": 0,
+        "primary": {
+          "chanceToBeatMain": 0.5,
+          "relativeLift": 0,
+          "credibleInterval": [
+            -1.6003038921184367,
+            1.6003038921184367
+          ],
+          "sequentialPValue": 1,
+          "isWinnerEligible": false,
+          "isClearLoser": false
+        },
+        "guardrails": {
+          "breachedReasons": [],
+          "metrics": {
+            "mainLcpMs": null,
+            "armLcpMs": null,
+            "mainAtfReadyMs": null,
+            "armAtfReadyMs": null,
+            "mainErrorRate": 0,
+            "armErrorRate": 0,
+            "mainExitRate": 0,
+            "armExitRate": 0
+          }
+        }
+      }
+    ],
+    "actions": []
+  },
   "createdAt": "2026-12-02T09:23:11.490Z",
-  "updatedAt": "2026-12-02T09:47:09.537Z"
+  "updatedAt": "2026-12-02T09:57:38.574Z"
 }
