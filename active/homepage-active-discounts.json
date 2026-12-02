@@ -2,7 +2,7 @@
   "id": "homepage-active-discounts",
   "title": "Homepage active discounts",
   "mode": "bounded",
-  "state": "running",
+  "state": "paused",
   "paths": [
     "index.html"
   ],
@@ -63,10 +63,16 @@
           "frozenOid": "348ebb06b240a52c8efeabd073a67cdab1e2e0a8"
         }
       ]
+    },
+    {
+      "type": "paused",
+      "actor": "user:30b3b3bd-e4c9-4ac3-b0f1-17ce45223906",
+      "timestamp": "2026-12-02T09:47:04.510Z",
+      "reason": "manual"
     }
   ],
   "mainPublishedMarkers": [],
   "finalSnapshot": null,
   "createdAt": "2026-12-02T09:23:11.490Z",
-  "updatedAt": "2026-12-02T09:46:33.308Z"
+  "updatedAt": "2026-12-02T09:47:04.510Z"
 }
