@@ -2,7 +2,7 @@
   "id": "homepage-promo-intensity",
   "title": "Homepage promo intensity",
   "mode": "continuous",
-  "state": "draft",
+  "state": "running",
   "paths": [
     "index.html"
   ],
@@ -21,9 +21,9 @@
     "stopLosers": true,
     "stopGuardrails": true
   },
-  "trafficPercent": 0,
-  "startedAt": null,
-  "startedMainOid": null,
+  "trafficPercent": 100,
+  "startedAt": "2026-12-02T10:07:58.432Z",
+  "startedMainOid": "17f46fffe6ecb903c1696fe4be8f66967b3c8190",
   "winnerArm": null,
   "arms": [
     {
@@ -31,11 +31,13 @@
       "branch": "experiments/homepage-promo-intensity/b-moderate-winter-promo",
       "title": "Moderate winter promo",
       "sourceKind": "main",
-      "state": "draft",
+      "state": "active",
       "baseMainOid": "17f46fffe6ecb903c1696fe4be8f66967b3c8190",
-      "frozenOid": null,
-      "changedPaths": [],
-      "startedAt": null,
+      "frozenOid": "a0b66b6ce00c59387db363e5d095d2f99774da31",
+      "changedPaths": [
+        "index.html"
+      ],
+      "startedAt": "2026-12-02T10:07:58.432Z",
       "stoppedAt": null,
       "stopReason": null
     },
@@ -44,11 +46,13 @@
       "branch": "experiments/homepage-promo-intensity/c-bold-winter-promo",
       "title": "Bold winter promo",
       "sourceKind": "ai",
-      "state": "draft",
+      "state": "active",
       "baseMainOid": "17f46fffe6ecb903c1696fe4be8f66967b3c8190",
-      "frozenOid": null,
-      "changedPaths": [],
-      "startedAt": null,
+      "frozenOid": "3dbbfe1e22dd9d30be2c4ef0efdc10eb3c063b70",
+      "changedPaths": [
+        "index.html"
+      ],
+      "startedAt": "2026-12-02T10:07:58.432Z",
       "stoppedAt": null,
       "stopReason": null
     }
@@ -70,10 +74,26 @@
       "arm": "c",
       "branch": "experiments/homepage-promo-intensity/c-bold-winter-promo",
       "actorName": "Ilyas Turkben"
+    },
+    {
+      "type": "started",
+      "actor": "user:30b3b3bd-e4c9-4ac3-b0f1-17ce45223906",
+      "timestamp": "2026-12-02T10:07:58.432Z",
+      "trafficPercent": 100,
+      "arms": [
+        {
+          "letter": "b",
+          "frozenOid": "a0b66b6ce00c59387db363e5d095d2f99774da31"
+        },
+        {
+          "letter": "c",
+          "frozenOid": "3dbbfe1e22dd9d30be2c4ef0efdc10eb3c063b70"
+        }
+      ]
     }
   ],
   "mainPublishedMarkers": [],
   "finalSnapshot": null,
   "createdAt": "2026-12-02T10:05:56.506Z",
-  "updatedAt": "2026-12-02T10:06:03.536Z"
+  "updatedAt": "2026-12-02T10:07:58.432Z"
 }
