@@ -2,7 +2,7 @@
   "id": "homepage-active-discounts-50-50",
   "title": "Homepage active discounts (50/50)",
   "mode": "bounded",
-  "state": "draft",
+  "state": "running",
   "paths": [
     "index.html"
   ],
@@ -21,9 +21,9 @@
     "stopLosers": true,
     "stopGuardrails": true
   },
-  "trafficPercent": 0,
-  "startedAt": null,
-  "startedMainOid": null,
+  "trafficPercent": 100,
+  "startedAt": "2026-12-02T09:58:08.131Z",
+  "startedMainOid": "17f46fffe6ecb903c1696fe4be8f66967b3c8190",
   "winnerArm": null,
   "arms": [
     {
@@ -31,11 +31,13 @@
       "branch": "experiments/homepage-active-discounts-50-50/b-active-discounts-section",
       "title": "Active discounts section",
       "sourceKind": "main",
-      "state": "draft",
+      "state": "active",
       "baseMainOid": "17f46fffe6ecb903c1696fe4be8f66967b3c8190",
-      "frozenOid": null,
-      "changedPaths": [],
-      "startedAt": null,
+      "frozenOid": "966d56e32c6d02721761238fd3d8cb396c156924",
+      "changedPaths": [
+        "index.html"
+      ],
+      "startedAt": "2026-12-02T09:58:08.131Z",
       "stoppedAt": null,
       "stopReason": null
     }
@@ -49,10 +51,22 @@
       "paths": [
         "index.html"
       ]
+    },
+    {
+      "type": "started",
+      "actor": "user:30b3b3bd-e4c9-4ac3-b0f1-17ce45223906",
+      "timestamp": "2026-12-02T09:58:08.131Z",
+      "trafficPercent": 100,
+      "arms": [
+        {
+          "letter": "b",
+          "frozenOid": "966d56e32c6d02721761238fd3d8cb396c156924"
+        }
+      ]
     }
   ],
   "mainPublishedMarkers": [],
   "finalSnapshot": null,
   "createdAt": "2026-12-02T09:50:08.049Z",
-  "updatedAt": "2026-12-02T09:50:08.049Z"
+  "updatedAt": "2026-12-02T09:58:08.131Z"
 }
