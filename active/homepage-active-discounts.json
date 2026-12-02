@@ -1,0 +1,58 @@
+{
+  "id": "homepage-active-discounts",
+  "title": "Homepage active discounts",
+  "mode": "bounded",
+  "state": "draft",
+  "paths": [
+    "index.html"
+  ],
+  "goal": {
+    "type": "engaged_visit",
+    "target": null
+  },
+  "rules": {
+    "mode": "bounded",
+    "rampMode": "gradual",
+    "trafficCapPercent": 100,
+    "confidence": 0.95,
+    "minimumLiftPercent": 3,
+    "minimumDays": 7,
+    "maximumDays": 42,
+    "stopLosers": true,
+    "stopGuardrails": true
+  },
+  "trafficPercent": 0,
+  "startedAt": null,
+  "startedMainOid": null,
+  "winnerArm": null,
+  "arms": [
+    {
+      "letter": "b",
+      "branch": "experiments/homepage-active-discounts/b-active-discounts-section",
+      "title": "Active discounts section",
+      "sourceKind": "main",
+      "state": "draft",
+      "baseMainOid": "17f46fffe6ecb903c1696fe4be8f66967b3c8190",
+      "frozenOid": null,
+      "changedPaths": [],
+      "startedAt": null,
+      "stoppedAt": null,
+      "stopReason": null
+    }
+  ],
+  "history": [
+    {
+      "type": "created",
+      "actor": "user:30b3b3bd-e4c9-4ac3-b0f1-17ce45223906",
+      "timestamp": "2026-12-02T09:23:11.490Z",
+      "actorName": "Ilyas Turkben",
+      "paths": [
+        "index.html"
+      ]
+    }
+  ],
+  "mainPublishedMarkers": [],
+  "finalSnapshot": null,
+  "createdAt": "2026-12-02T09:23:11.490Z",
+  "updatedAt": "2026-12-02T09:23:11.490Z"
+}
