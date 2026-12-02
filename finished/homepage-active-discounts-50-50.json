@@ -1,0 +1,153 @@
+{
+  "id": "homepage-active-discounts-50-50",
+  "title": "Homepage active discounts (50/50)",
+  "mode": "bounded",
+  "state": "ended",
+  "paths": [
+    "index.html"
+  ],
+  "goal": {
+    "type": "engaged_visit",
+    "target": null
+  },
+  "rules": {
+    "mode": "bounded",
+    "rampMode": "once",
+    "trafficCapPercent": 100,
+    "confidence": 0.95,
+    "minimumLiftPercent": 3,
+    "minimumDays": 7,
+    "maximumDays": 42,
+    "stopLosers": true,
+    "stopGuardrails": true
+  },
+  "trafficPercent": 100,
+  "startedAt": "2026-12-02T09:58:08.131Z",
+  "startedMainOid": "17f46fffe6ecb903c1696fe4be8f66967b3c8190",
+  "winnerArm": null,
+  "arms": [
+    {
+      "letter": "b",
+      "branch": "experiments/homepage-active-discounts-50-50/b-active-discounts-section",
+      "title": "Active discounts section",
+      "sourceKind": "main",
+      "state": "stopped",
+      "baseMainOid": "17f46fffe6ecb903c1696fe4be8f66967b3c8190",
+      "frozenOid": "966d56e32c6d02721761238fd3d8cb396c156924",
+      "changedPaths": [
+        "index.html"
+      ],
+      "startedAt": "2026-12-02T09:58:08.131Z",
+      "stoppedAt": "2026-12-02T10:04:17.236Z",
+      "stopReason": null
+    }
+  ],
+  "history": [
+    {
+      "type": "created",
+      "actor": "user:30b3b3bd-e4c9-4ac3-b0f1-17ce45223906",
+      "timestamp": "2026-12-02T09:50:08.049Z",
+      "actorName": "Ilyas Turkben",
+      "paths": [
+        "index.html"
+      ]
+    },
+    {
+      "type": "started",
+      "actor": "user:30b3b3bd-e4c9-4ac3-b0f1-17ce45223906",
+      "timestamp": "2026-12-02T09:58:08.131Z",
+      "trafficPercent": 100,
+      "arms": [
+        {
+          "letter": "b",
+          "frozenOid": "966d56e32c6d02721761238fd3d8cb396c156924"
+        }
+      ]
+    },
+    {
+      "type": "paused",
+      "actor": "user:30b3b3bd-e4c9-4ac3-b0f1-17ce45223906",
+      "timestamp": "2026-12-02T10:02:23.677Z",
+      "reason": "manual"
+    },
+    {
+      "type": "resumed",
+      "actor": "user:30b3b3bd-e4c9-4ac3-b0f1-17ce45223906",
+      "timestamp": "2026-12-02T10:02:29.524Z"
+    },
+    {
+      "type": "ended",
+      "actor": "user:30b3b3bd-e4c9-4ac3-b0f1-17ce45223906",
+      "timestamp": "2026-12-02T10:04:17.236Z",
+      "arm": null
+    }
+  ],
+  "mainPublishedMarkers": [],
+  "finalSnapshot": {
+    "experimentId": "homepage-active-discounts-50-50",
+    "evaluatedAt": "2026-12-02T10:03:49.115Z",
+    "sampleRatioMismatch": {
+      "isMismatch": false,
+      "chiSquare": 0,
+      "pValue": 1,
+      "totalVisitors": 8
+    },
+    "arms": [
+      {
+        "letter": "b",
+        "title": "Active discounts section",
+        "state": "active",
+        "startedAt": "2026-12-02T09:58:08.131Z",
+        "stoppedAt": null,
+        "stopReason": null,
+        "mainInterest": {
+          "visitors": 3,
+          "engagedRate": 0,
+          "avgActiveTimeMs": 0,
+          "avgScrollPercent": 0,
+          "avgInteractions": 0,
+          "exitRate": 1
+        },
+        "armInterest": {
+          "visitors": 5,
+          "engagedRate": 0.2,
+          "avgActiveTimeMs": 807.2,
+          "avgScrollPercent": 5.4,
+          "avgInteractions": 0.4,
+          "exitRate": 0.8
+        },
+        "mainVisitors": 3,
+        "armVisitors": 5,
+        "mainConversions": 0,
+        "armConversions": 1,
+        "primary": {
+          "chanceToBeatMain": 0.6462605777497487,
+          "relativeLift": 0.4285714285714284,
+          "credibleInterval": [
+            -1.8099286293483368,
+            2.6670714864911935
+          ],
+          "sequentialPValue": 1,
+          "isWinnerEligible": false,
+          "isClearLoser": false
+        },
+        "guardrails": {
+          "breachedReasons": [],
+          "metrics": {
+            "mainLcpMs": null,
+            "armLcpMs": 572,
+            "mainAtfReadyMs": null,
+            "armAtfReadyMs": 691,
+            "mainErrorRate": 0,
+            "armErrorRate": 0,
+            "mainExitRate": 1,
+            "armExitRate": 0.8
+          }
+        }
+      }
+    ],
+    "actions": []
+  },
+  "createdAt": "2026-12-02T09:50:08.049Z",
+  "updatedAt": "2026-12-02T10:04:17.236Z"
+}
