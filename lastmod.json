@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "commitOid": "8ec1d0a1ebe3369710154a111dbc37d7385910af",
+  "commitOid": "5bb7e6da99be088162720b29904d2d88da287d7b",
   "pages": {
     "yuva.demo.temel.page/": {
-      "contentHash": "925db18b93dc7d23719aafa31af29556",
-      "lastmod": "2026-12-01T21:06:35Z"
+      "contentHash": "c66b2e31d8ce8bfbb1ed11b7a9243904",
+      "lastmod": "2026-12-16T20:57:38Z"
     },
     "yuva.demo.temel.page/bedroom/": {
       "contentHash": "cb477b3b2d83800e64abe9bb9e7d9ca4",
@@ -399,8 +399,8 @@
       "lastmod": "2026-11-28T11:45:17Z"
     },
     "yuva.demo.temel.page/decor/": {
-      "contentHash": "95b83eaacc9b9b2f64f924d06bb504ec",
-      "lastmod": "2026-11-28T11:45:17Z"
+      "contentHash": "86070d796c9802c30c08fd0a6f19740d",
+      "lastmod": "2026-12-16T20:57:38Z"
     },
     "yuva.demo.temel.page/fr-ch/products/decor/rivet-bohemian-stripe-pillow.html": {
       "contentHash": "a311643d37b6fb1266247db55cb7d308",
@@ -907,8 +907,8 @@
       "lastmod": "2026-11-28T11:45:17Z"
     },
     "yuva.demo.temel.page/products/decor/rivet-velvet-throw-pillow.html": {
-      "contentHash": "844dfbb2574b27d9a1e1b250198690c5",
-      "lastmod": "2026-11-28T11:45:17Z"
+      "contentHash": "4a8924a23c2136215bf695e36176f3a7",
+      "lastmod": "2026-12-16T20:57:38Z"
     },
     "yuva.demo.temel.page/products/decor/stone-beam-abstract-wall-art.html": {
       "contentHash": "11a502f2cb778ec5ba657daa59c2a859",
@@ -1139,8 +1139,8 @@
       "lastmod": "2026-11-28T11:45:17Z"
     },
     "yuva.demo.temel.page/products/tables/movian-corona-nesting-tables.html": {
-      "contentHash": "e59e8601bfb7a55f3c93bef9ae8261a7",
-      "lastmod": "2026-11-28T11:45:17Z"
+      "contentHash": "4ccdb0612b0144c5222cd811b5ce418f",
+      "lastmod": "2026-12-16T20:57:38Z"
     },
     "yuva.demo.temel.page/products/tables/movian-haven-desk.html": {
       "contentHash": "4185a8dfe79759c228d1161d7f652e00",
@@ -1179,8 +1179,8 @@
       "lastmod": "2026-11-28T11:45:17Z"
     },
     "yuva.demo.temel.page/tables/": {
-      "contentHash": "064907ee03d810d15a90dd1d3ad4f7f3",
-      "lastmod": "2026-11-28T11:45:17Z"
+      "contentHash": "38e91919fb680cceb585695b33106a9c",
+      "lastmod": "2026-12-16T20:57:38Z"
     }
   }
 }
