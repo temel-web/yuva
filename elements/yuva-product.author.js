@@ -99,3 +99,28 @@ function productImages(element) {
   );
 }
 export { YuvaProduct };
+
+export function getStructuredData() {
+  return {
+    "@type": "Product",
+    name: { slot: "title" },
+    description: { slot: "summary" },
+    image: { slots: ["image", "gallery"], as: "imageUrl" },
+    brand: { "@type": "Brand", name: { slot: "brand" }, required: ["name"] },
+    offers: {
+      "@type": "Offer",
+      priceCurrency: { slot: "price", attr: "data-currency" },
+      price: {
+        firstOf: [
+          { slot: "price", attr: "data-reduced", as: "number" },
+          { slot: "price", as: "number" },
+        ],
+      },
+      url: { page: "url" },
+      availability: "https://schema.org/InStock",
+      description: { slot: "notice" },
+      required: ["price", "priceCurrency"],
+    },
+    required: ["name"],
+  };
+}

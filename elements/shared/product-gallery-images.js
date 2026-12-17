@@ -7,12 +7,6 @@ export function photoFallbackImage(photo) {
     : /** @type {HTMLImageElement} */ (photo);
 }
 
-/** Product metadata uses the resolved image file rather than its HTML asset.
- * @param {HTMLElement} photo @returns {string} */
-export function photoSourceUrl(photo) {
-  return photoFallbackImage(photo)?.getAttribute("src") ?? "";
-}
-
 /**
  * Thumbnails use one small file from the resolved web image. Responsive delivery stays owned by
  * the web image; the gallery never copies or rewrites its picture or source set.
