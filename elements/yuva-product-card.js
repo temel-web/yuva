@@ -1,5 +1,5 @@
 import { css, html } from "/@/runtime/temel-element.js";
-import { PricedStoreElement } from "./shared/priced-store-element.js";
+import { StoreElement } from "./shared/store-element.js";
 import {
   PRODUCT_FIELDS,
   productPageHref,
@@ -20,6 +20,7 @@ const styles = css`
   .action slot { display: block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
   .heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-6); align-items: baseline; padding-block-start: var(--space-7); }
   .meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); font: var(--type-ui); font-size: var(--text-sm); color: var(--text-secondary); }
+  .meta[hidden], .meta slot[hidden], .price[hidden] { display: none; }
   .meta slot, .price slot { display: block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
   .title-link { color: var(--text-primary); text-decoration: none; font: var(--weight-semibold) var(--text-lg)/var(--leading-snug) var(--font-ui); text-wrap: pretty; }
   .title-link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
@@ -28,7 +29,6 @@ const styles = css`
   .title-link.has-display-name .catalogue-title slot { inline-size: var(--space-1); block-size: var(--space-1); }
   ::slotted(:is([slot="title"], [slot^="title@"], [slot="display-name"], [slot^="display-name@"])) { margin: 0; font: inherit; }
   .price { align-self: start; font: var(--weight-medium) var(--text-md)/var(--leading-snug) var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .price:has(slot) { grid-column: 1 / -1; white-space: normal; }
   @container (max-width: 14rem) { .heading { grid-template-columns: minmax(0, 1fr); } }
   @container (min-width: 28rem) {
     .image-link { aspect-ratio: auto; flex: 1 1 0; min-block-size: 20rem; }
@@ -52,6 +52,7 @@ export function getReferences() {
         "display-name",
         "category",
         "brand",
+        "price",
         "price-error",
       ],
       imageAttributes: { loading: "lazy" },
@@ -61,7 +62,7 @@ export function getReferences() {
 }
 
 /** A compact projection of one product's source fields. */
-export class YuvaProductCard extends PricedStoreElement {
+export class YuvaProductCard extends StoreElement {
   static preferenceTopics = Object.freeze(["currency"]);
   static temelSlots = [
     ...PRODUCT_FIELDS,
@@ -108,6 +109,14 @@ export class YuvaProductCard extends PricedStoreElement {
       "aria-labelledby",
       hasDisplayName ? "display-name" : "catalogue-title",
     );
+    const hasBrand = Boolean(this.text("brand"));
+    const hasCategory = Boolean(this.text("category"));
+    const brandSlot = this.slotFor("brand");
+    const categorySlot = this.slotFor("category");
+    if (brandSlot) brandSlot.hidden = !hasBrand;
+    if (categorySlot) categorySlot.hidden = !hasCategory;
+    const meta = this.shadowRoot.querySelector(".meta");
+    if (meta) meta.hidden = !hasBrand && !hasCategory;
     const path = productPath(this);
     const href = productPageHref(this);
     this.#link.href = href || "#";

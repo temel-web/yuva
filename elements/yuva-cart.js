@@ -1,5 +1,5 @@
 import { css, html } from "/@/runtime/temel-element.js";
-import { PricedStoreElement } from "./shared/priced-store-element.js";
+import { StoreElement } from "./shared/store-element.js";
 import {
   money,
   readCart,
@@ -7,7 +7,6 @@ import {
   setQuantity,
 } from "./shared/store-preferences.js";
 import { CartContentController } from "./shared/cart-content-controller.js";
-import { priceClient } from "./shared/price-client.js";
 import "./yuva-cart-line.js";
 
 const documentStyles = css`
@@ -50,7 +49,7 @@ const unavailableTemplate = html`<div class="unavailable"><span></span><button t
 const retryButtonTemplate = html`<button type="button"></button>`;
 
 /** Read saved product documents and compose their cart rows in the browser. */
-export class YuvaCart extends PricedStoreElement {
+export class YuvaCart extends StoreElement {
   static temelSlots = [
     "",
     "heading",
@@ -66,7 +65,6 @@ export class YuvaCart extends PricedStoreElement {
     "retry",
     "remove",
     "error",
-    "price-error",
     "notice",
     "provenance",
   ];
@@ -175,24 +173,7 @@ export class YuvaCart extends PricedStoreElement {
     if (wasLoadingFocused && !isLoading)
       this.#focusItem(this.#items.firstElementChild);
     this.setState("empty", items.length === 0);
-    this.#updateInitialReadiness(items, content, isLoading);
-  }
-
-  /** @param {import("./shared/store-preferences.js").CartItem[]} items
-   * @param {import("./shared/cart-content-controller.js").CartContent[]} content
-   * @param {boolean} isLoading */
-  #updateInitialReadiness(items, content, isLoading) {
-    const hasReadyContent = content.some((entry) => entry.status === "ready");
-    const isPricePending =
-      hasReadyContent && ["idle", "loading"].includes(priceClient.status);
-    if (!isLoading && !isPricePending) this.#settleInitialReady();
-    if (items.length > 0 && priceClient.status === "idle") {
-      priceClient.fetchPrices().catch(function reportPriceFailure(cause) {
-        document.dispatchEvent(
-          new CustomEvent("prices-error", { detail: cause }),
-        );
-      });
-    }
+    if (!isLoading) this.#settleInitialReady();
   }
 
   #settleInitialReady() {
@@ -297,9 +278,7 @@ export class YuvaCart extends PricedStoreElement {
     const hasContent = content.every((entry) => entry.status === "ready");
     const lines = content.map((entry) => entry.line);
     const hasPrices =
-      hasContent &&
-      priceClient.status === "ready" &&
-      lines.every((line) => line.amount !== null);
+      hasContent && lines.every((line) => line.amount !== null);
     const subtotal = hasPrices
       ? items.reduce(
           (total, item, index) => total + item.quantity * lines[index].amount,
@@ -311,16 +290,11 @@ export class YuvaCart extends PricedStoreElement {
       ? money(subtotal, readCurrency(this), this)
       : "";
     this.#summary.hidden = items.length === 0 || !hasSubtotal;
-    const shouldReport =
-      items.length > 0 &&
-      hasContent &&
-      !hasSubtotal &&
-      !["idle", "loading"].includes(priceClient.status);
-    const message = hasPrices ? "error" : "price-error";
+    const shouldReport = items.length > 0 && hasPrices && !hasSubtotal;
     const current = this.#status.querySelector("slot")?.name;
-    if (current !== (shouldReport ? message : undefined)) {
+    if (current !== (shouldReport ? "error" : undefined)) {
       this.#status.replaceChildren(
-        ...(shouldReport ? [this.temelSlot(message)] : []),
+        ...(shouldReport ? [this.temelSlot("error")] : []),
       );
     }
   }

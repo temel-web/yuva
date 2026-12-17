@@ -1,19 +1,15 @@
 import { css, html } from "/@/runtime/temel-element.js";
-import { PricedStoreElement } from "./shared/priced-store-element.js";
+import { StoreElement } from "./shared/store-element.js";
 import {
   PRODUCT_FIELDS,
-  productAmount,
-  productPageHref,
   productPath,
   showPrice,
 } from "./shared/product-fields.js";
 import "./yuva-spin-viewer.js";
 import "./yuva-add-to-cart.js";
-import { productStructuredData } from "./shared/product-structured-data.js";
 import { isRoomPhotograph } from "./shared/photograph-kind.js";
 import {
   photoFallbackImage,
-  photoSourceUrl,
   syncThumbnailImage,
 } from "./shared/product-gallery-images.js";
 
@@ -42,6 +38,7 @@ const styles = css`
   .catalogue { color: var(--text-muted); font: var(--type-caption); padding-block-start: var(--space-7); border-block-start: var(--border-width) solid var(--border-subtle); }
   .catalogue slot::slotted(*) { font: inherit; margin: 0; }
   .meta { order: -1; display: flex; flex-wrap: wrap; gap: var(--space-6); font: var(--weight-medium) var(--text-ui)/var(--leading-ui) var(--font-ui); color: var(--text-secondary); }
+  .meta[hidden], .meta slot[hidden], .price[hidden] { display: none; }
   .heading slot::slotted(:is([slot="title"], [slot^="title@"], [slot="display-name"], [slot^="display-name@"])) { margin: 0; font: var(--weight-regular) clamp(var(--text-4xl), 6.4cqi, 5rem)/0.96 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
   ::slotted(:is([slot="summary"], [slot^="summary@"])) { font: var(--weight-regular) var(--text-xl)/var(--leading-body) var(--font-ui); color: var(--text-primary); max-inline-size: 46ch; }
   ::slotted(:is([slot="notice"], [slot^="notice@"])) { font: var(--type-ui); font-size: var(--text-sm); color: var(--text-muted); }
@@ -65,8 +62,8 @@ const styles = css`
 
 const thumbnailTemplate = html`<button type="button"><img></button>`;
 
-/** Product source, visitor gallery, illustrative prices, and structured product facts. */
-export class YuvaProduct extends PricedStoreElement {
+/** Product source, visitor gallery, and resolved illustrative prices. */
+export class YuvaProduct extends StoreElement {
   static preferenceTopics = Object.freeze(["currency"]);
   static temelSlots = [
     ...PRODUCT_FIELDS,
@@ -238,6 +235,14 @@ export class YuvaProduct extends PricedStoreElement {
     if (titleSlot && titleSlot.parentElement !== titleOwner)
       titleOwner.append(titleSlot);
     this.#catalogue.hidden = !hasDisplayName;
+    const brandSlot = this.slotFor("brand");
+    const categorySlot = this.slotFor("category");
+    const hasBrand = Boolean(this.text("brand"));
+    const hasCategory = Boolean(this.text("category"));
+    if (brandSlot) brandSlot.hidden = !hasBrand;
+    if (categorySlot) categorySlot.hidden = !hasCategory;
+    const meta = this.shadowRoot.querySelector(".meta");
+    if (meta) meta.hidden = !hasBrand && !hasCategory;
     for (const [name, row] of this.#factByName) row.hidden = !this.text(name);
     this.#images = Array.from(
       this.querySelectorAll(
@@ -258,7 +263,6 @@ export class YuvaProduct extends PricedStoreElement {
       };
       action.update();
     }
-    this.#writeStructuredData();
   }
 
   #syncThumbnails() {
@@ -438,44 +442,5 @@ export class YuvaProduct extends PricedStoreElement {
     } else if (button.parentElement === this.#thumbnails)
       this.selectedImage = Number(button.value);
   }
-  #writeStructuredData() {
-    const name = authoredText(this, "title");
-    const scripts = Array.from(
-      this.querySelectorAll(':scope > script[type="application/ld+json"]'),
-    );
-    if (!name) {
-      for (const script of scripts) script.remove();
-      return;
-    }
-    const usdPrice = productAmount(this, "usd");
-    if (usdPrice === null) return;
-    const source = productStructuredData({
-      name,
-      description: authoredText(this, "summary"),
-      images: this.#images.map(photoSourceUrl),
-      brand: this.text("brand"),
-      pageHref: productPageHref(this),
-      usdPrice,
-      notice: this.text("notice"),
-    });
-    let script = scripts[0];
-    if (!script) {
-      script = document.createElement("script");
-      script.type = "application/ld+json";
-    }
-    if (script.textContent !== source) script.textContent = source;
-    if (script.parentElement !== this) this.append(script);
-    for (const duplicate of scripts.slice(1)) duplicate.remove();
-  }
-}
-
-/** Structured text follows the browser's whitespace collapse. @param {YuvaProduct} host @param {string} slot */
-function authoredText(host, slot) {
-  return (
-    host
-      .querySelector(`:scope > [slot='${slot}']`)
-      ?.textContent.trim()
-      .replace(/\s+/gu, " ") ?? ""
-  );
 }
 customElements.define("yuva-product", YuvaProduct);

@@ -101,6 +101,15 @@ export function ignoreStoredCurrency() {
 }
 
 /**
+ * Default currency for the region of the content showing `element`, ignoring stored preferences.
+ * @param {Element} element
+ * @returns {string}
+ */
+export function defaultCurrency(element) {
+  return regionCurrency(safeLocaleRegion(contentLanguage(element)));
+}
+
+/**
  * Current visitor preference, independent of an audience: the currency they chose, otherwise that
  * of the region of the content showing `element`. A language that names no region has its default
  * locale, CLDR's likely region for it, so French and German pages show EUR, Swiss pages CHF, and
@@ -114,7 +123,7 @@ export function readCurrency(element) {
     if (stored !== null && CURRENCIES.includes(stored)) return stored;
     if (stored !== null) localStorage.removeItem(CURRENCY_KEY);
   } catch {}
-  return regionCurrency(safeLocaleRegion(contentLanguage(element)));
+  return defaultCurrency(element);
 }
 
 /** @param {string} language */

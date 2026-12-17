@@ -37,6 +37,7 @@ export function productSlots() {
     title: textSlot("Product name", "rte-document-v1"),
     category: listSlot("Category"),
     brand: listSlot("Brand"),
+    price: listSlot("Price"),
     "price-error": textSlot("Price unavailable message"),
   };
 }

@@ -1,6 +1,5 @@
 import { css, html } from "/@/runtime/temel-element.js";
-import { PricedStoreElement } from "./shared/priced-store-element.js";
-import { priceClient } from "./shared/price-client.js";
+import { StoreElement } from "./shared/store-element.js";
 import {
   PRODUCT_FIELDS,
   productAmount,
@@ -36,6 +35,7 @@ const styles = css`
   .copy button[value="remove"] { min-block-size: var(--space-9); padding: 0; background: transparent; border: 0; color: var(--text-secondary); font: var(--type-ui); text-decoration: underline; text-underline-offset: var(--space-2); }
   .copy button[value="remove"]:hover { color: var(--text-primary); }
   .unit { grid-column: 2; align-self: center; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .unit[hidden], .copy slot[hidden] { display: none; }
   .controls { grid-column: 2; display: flex; align-items: center; }
   .controls button, .controls input { border-radius: 0; }
   .controls button { inline-size: var(--h-control); padding: 0; }
@@ -64,6 +64,7 @@ export function getReferences() {
         "display-name",
         "category",
         "brand",
+        "price",
         "price-error",
       ],
       targets: ["yuva-product"],
@@ -72,7 +73,7 @@ export function getReferences() {
 }
 
 /** One projected product with cart-owned quantity and removal controls. */
-export class YuvaCartLine extends PricedStoreElement {
+export class YuvaCartLine extends StoreElement {
   static temelSlots = [
     ...PRODUCT_FIELDS,
     "display-name",
@@ -149,6 +150,8 @@ export class YuvaCartLine extends PricedStoreElement {
 
   update() {
     const hasDisplayName = Boolean(this.text("display-name"));
+    const brandSlot = this.slotFor("brand");
+    if (brandSlot) brandSlot.hidden = !this.text("brand");
     this.#titleLink.classList.toggle("has-display-name", hasDisplayName);
     this.#titleLink.setAttribute(
       "aria-labelledby",
@@ -167,8 +170,8 @@ export class YuvaCartLine extends PricedStoreElement {
     this.#remove.disabled = this.#isPending;
     if (!this.#isPending && quantity === 0) this.#status.replaceChildren();
     const currency = readCurrency(this);
-    showPrice(this, { path, currency });
-    const amount = priceClient.amount(path, currency);
+    showPrice(this, { currency });
+    const amount = productAmount(this, currency);
     const total = amount === null ? NaN : amount * quantity;
     this.#total.textContent = Number.isSafeInteger(total)
       ? money(total, currency, this)

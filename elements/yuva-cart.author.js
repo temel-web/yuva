@@ -22,7 +22,6 @@ YuvaCart.temel = createAuthorContract({
     retry: textSlot("Retry loading"),
     remove: textSlot("Remove unavailable product"),
     error: textSlot("Error"),
-    "price-error": textSlot("Price unavailable message"),
     notice: textSlot("Demonstration notice", "rte-document-v1"),
   },
 });
