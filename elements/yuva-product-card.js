@@ -20,7 +20,8 @@ const styles = css`
   .action slot { display: block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
   .heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-6); align-items: baseline; padding-block-start: var(--space-7); }
   .meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); font: var(--type-ui); font-size: var(--text-sm); color: var(--text-secondary); }
-  .meta[hidden], .meta slot[hidden], .price[hidden] { display: none; }
+  .meta[hidden], .meta slot[hidden], .price[hidden], .price-slot[hidden] { display: none; }
+  .price-slot { align-self: start; font: var(--type-ui); font-size: var(--text-sm); color: var(--text-secondary); }
   .meta slot, .price slot { display: block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
   .title-link { color: var(--text-primary); text-decoration: none; font: var(--weight-semibold) var(--text-lg)/var(--leading-snug) var(--font-ui); text-wrap: pretty; }
   .title-link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
@@ -86,6 +87,7 @@ export class YuvaProductCard extends StoreElement {
         <span id="catalogue-title" class="catalogue-title"><slot name="title"></slot></span>
       </a>
       <output class="price" data-price></output>
+      <slot name="price" class="price-slot" hidden></slot>
       <div class="meta">
         <slot name="brand"></slot>
         <slot name="category"></slot>

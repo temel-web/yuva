@@ -378,8 +378,8 @@ function parseProductFragmentSummary(documentPath, html) {
     (node) => node.localName === "data" && node.getAttribute("slot") === "price",
   );
   const itemId =
-    product.getAttribute("data-item-id")?.trim() ||
     priceData?.getAttribute("value")?.trim() ||
+    product.getAttribute("data-item-id")?.trim() ||
     "";
   if (!itemId) return null;
   const normalizedPath = `/${documentPath.replace(/^\/+/u, "")}`;

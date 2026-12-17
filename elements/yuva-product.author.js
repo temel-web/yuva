@@ -74,16 +74,31 @@ YuvaProduct.temel = {
   },
   /** @param {YuvaProduct} element @param {Element} target */
   getSelectionTarget(element, target) {
+    if (target.closest("[data-price]")?.getRootNode() === element.shadowRoot) {
+      return element.querySelector(':scope > data[slot="price"]');
+    }
     const button = target.closest(".thumbnails > button");
     if (!button || button.getRootNode() !== element.shadowRoot) return null;
     return productImages(element)[Number(button.getAttribute("value"))] ?? null;
   },
   /** @param {YuvaProduct} element @param {string} slotName */
   getSlotSelectionTarget(element, slotName) {
+    if (slotName === "price") {
+      return (
+        element.shadowRoot.querySelector("[data-price]:not([hidden])") ??
+        element.shadowRoot.querySelector('slot[name="price"]')
+      );
+    }
     return slotName === "gallery" ? element.shadowRoot.querySelector(".thumbnails") : null;
   },
   /** @param {YuvaProduct} element @param {Element} item */
   getItemSelectionTarget(element, item) {
+    if (item.matches?.('data[slot="price"]')) {
+      return (
+        element.shadowRoot.querySelector("[data-price]:not([hidden])") ??
+        element.shadowRoot.querySelector('slot[name="price"]')
+      );
+    }
     const index = productImages(element).indexOf(item);
     if (index < 0) return null;
     return element.shadowRoot.querySelector(`.thumbnails > button[value="${index}"]`);

@@ -1997,7 +1997,8 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     if (itemIdInput) itemIdInput.setAttribute("aria-invalid", String(isInvalidId));
     if (hintEl) {
       if (!itemId) {
-        hintEl.textContent = "Matches any product fragment carrying this data-item-id.";
+        hintEl.textContent =
+          "Matches any product fragment using this price key (or data-item-id if unpriced).";
       } else if (isDuplicate) {
         hintEl.textContent = `Source item ID ${itemId} already has prices.`;
       } else if (!isValidItemId(itemId)) {
