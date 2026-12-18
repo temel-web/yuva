@@ -35,7 +35,7 @@ const styles = css`
   .copy button[value="remove"] { min-block-size: var(--space-9); padding: 0; background: transparent; border: 0; color: var(--text-secondary); font: var(--type-ui); text-decoration: underline; text-underline-offset: var(--space-2); }
   .copy button[value="remove"]:hover { color: var(--text-primary); }
   .unit { grid-column: 2; align-self: center; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-  .unit[hidden], .copy slot[hidden], .price-slot[hidden] { display: none; }
+  .unit[hidden], .price-slot[hidden] { display: none; }
   .price-slot { grid-column: 2; align-self: center; font: var(--type-ui); font-size: var(--text-sm); color: var(--text-secondary); }
   .controls { grid-column: 2; display: flex; align-items: center; }
   .controls button, .controls input { border-radius: 0; }
@@ -152,8 +152,6 @@ export class YuvaCartLine extends StoreElement {
 
   update() {
     const hasDisplayName = Boolean(this.text("display-name"));
-    const brandSlot = this.slotFor("brand");
-    if (brandSlot) brandSlot.hidden = !this.text("brand");
     this.#titleLink.classList.toggle("has-display-name", hasDisplayName);
     this.#titleLink.setAttribute(
       "aria-labelledby",

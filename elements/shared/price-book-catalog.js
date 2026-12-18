@@ -186,13 +186,17 @@ function isProductFragmentPath(documentPath) {
 
 /**
  * Discovers Yuva product fragments from the active Editor workspace (`products/<category>/*.html`)
- * and indexes them by Source item ID (`data-item-id`) so `prices.html` never stores product paths.
+ * and indexes linked products strictly by their `<data slot="price" value="...">` key so removing
+ * a product's price slot immediately marks the product as unpriced and the price entry as unlinked.
  * Thumbnail images resolve lazily on demand for visible and selected products.
  */
 export class ProductCatalogIndex {
   #onUpdate;
   #bridge = null;
-  #byItemId = new Map();
+  #allProducts = [];
+  #byPriceKey = new Map();
+  #bySourceItemId = new Map();
+  #byPath = new Map();
   #imageCache = new Map();
   #imageQueue = [];
   #imageQueued = new Set();
@@ -219,13 +223,50 @@ export class ProductCatalogIndex {
     return this.#errorMessage;
   }
 
-  /** @param {string} itemId */
-  getByItemId(itemId) {
-    return this.#byItemId.get(itemId) ?? null;
+  /**
+   * First product fragment whose `<data slot="price" value="...">` explicitly references `priceKey`.
+   * Never falls back to `data-item-id` alone.
+   * @param {string} priceKey
+   */
+  getLinkedProduct(priceKey) {
+    return (this.#byPriceKey.get(priceKey) ?? [])[0] ?? null;
+  }
+
+  /**
+   * All product fragments whose `<data slot="price" value="...">` explicitly references `priceKey`.
+   * @param {string} priceKey
+   */
+  getLinkedProducts(priceKey) {
+    return this.#byPriceKey.get(priceKey) ?? [];
+  }
+
+  /**
+   * First product fragment carrying `data-item-id === sourceItemId` (informational only; does not
+   * imply the product has a `<data slot="price">` slot).
+   * @param {string} sourceItemId
+   */
+  getBySourceItemId(sourceItemId) {
+    return (this.#bySourceItemId.get(sourceItemId) ?? [])[0] ?? null;
+  }
+
+  /** @param {string} path */
+  getByPath(path) {
+    return this.#byPath.get(path) ?? null;
   }
 
   allProducts() {
-    return [...this.#byItemId.values()];
+    return this.#allProducts;
+  }
+
+  /**
+   * Product fragments that either have no `<data slot="price" value="...">` or reference a price
+   * key not present in `pricedKeys`.
+   * @param {ReadonlyMap<string, unknown> | ReadonlySet<string>} pricedKeys
+   */
+  unpricedProducts(pricedKeys) {
+    return this.#allProducts.filter(
+      (product) => !product.priceKey || !pricedKeys.has(product.priceKey),
+    );
   }
 
   /** @param {string} imageRef */
@@ -302,7 +343,10 @@ export class ProductCatalogIndex {
       const documents = await this.#bridge.listDocuments("products");
       if (signal.aborted) return;
       const productDocs = documents.filter((doc) => isProductFragmentPath(doc.path));
-      const nextByItemId = new Map();
+      const nextAll = [];
+      const nextByPriceKey = new Map();
+      const nextBySourceItemId = new Map();
+      const nextByPath = new Map();
       let cursor = 0;
       const workerCount = Math.min(MAX_CONCURRENT_READS, Math.max(1, productDocs.length));
       await Promise.all(
@@ -310,14 +354,28 @@ export class ProductCatalogIndex {
           while (!signal.aborted && cursor < productDocs.length) {
             const doc = productDocs[cursor++];
             const summary = await this.#readProductSummary(doc.path, signal);
-            if (summary?.itemId) {
-              nextByItemId.set(summary.itemId, summary);
+            if (!summary) continue;
+            nextAll.push(summary);
+            nextByPath.set(summary.path, summary);
+            if (summary.priceKey) {
+              const linked = nextByPriceKey.get(summary.priceKey) ?? [];
+              linked.push(summary);
+              nextByPriceKey.set(summary.priceKey, linked);
+            }
+            if (summary.sourceItemId) {
+              const sourced = nextBySourceItemId.get(summary.sourceItemId) ?? [];
+              sourced.push(summary);
+              nextBySourceItemId.set(summary.sourceItemId, sourced);
             }
           }
         }),
       );
       if (signal.aborted) return;
-      this.#byItemId = nextByItemId;
+      nextAll.sort((left, right) => left.path.localeCompare(right.path));
+      this.#allProducts = nextAll;
+      this.#byPriceKey = nextByPriceKey;
+      this.#bySourceItemId = nextBySourceItemId;
+      this.#byPath = nextByPath;
       this.#status = "ready";
       this.#errorMessage = "";
       this.#scheduleNotify();
@@ -377,11 +435,8 @@ function parseProductFragmentSummary(documentPath, html) {
   const priceData = [...product.children].find(
     (node) => node.localName === "data" && node.getAttribute("slot") === "price",
   );
-  const itemId =
-    priceData?.getAttribute("value")?.trim() ||
-    product.getAttribute("data-item-id")?.trim() ||
-    "";
-  if (!itemId) return null;
+  const priceKey = priceData?.getAttribute("value")?.trim() ?? "";
+  const sourceItemId = product.getAttribute("data-item-id")?.trim() ?? "";
   const normalizedPath = `/${documentPath.replace(/^\/+/u, "")}`;
   const category = productCategoryFromPath(normalizedPath);
   const displayName = directSlotText(product, "display-name");
@@ -396,7 +451,8 @@ function parseProductFragmentSummary(documentPath, html) {
   const imageRef = directSrc ? "" : (imageSlot?.getAttribute("src") ?? "");
   const imageAlt = imageSlot?.getAttribute("alt") ?? directImg?.getAttribute("alt") ?? "";
   return {
-    itemId,
+    priceKey,
+    sourceItemId,
     path: normalizedPath,
     category,
     categoryLabel: CATEGORY_LABELS[category] ?? humanizeSegment(category || "catalog"),

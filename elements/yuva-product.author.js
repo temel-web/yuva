@@ -13,7 +13,7 @@ const productSlotsByName = productSlots();
 const productAuthor = createAuthorContract({
   tag: "yuva-product",
   label: "Product",
-  logicVersion: 25,
+  logicVersion: 26,
   description: "The shared product source and its gallery, facts, prices, and cart action.",
   attributes: {
     "data-item-id": {

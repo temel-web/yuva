@@ -8,7 +8,7 @@ import {
 import "./shared/store-preferences.author.js";
 YuvaCartLine.temel = createAuthorContract({
   tag: "yuva-cart-line",
-  logicVersion: 12,
+  logicVersion: 13,
   label: "Cart line",
   description: "One product reference with quantity and removal controls.",
   getReferences,
