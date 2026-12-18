@@ -25,17 +25,15 @@ const foundation = css`
 
 const slottedPriceStyles = css`
   :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"]:empty { display: none; }
-  :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"][data-regular],
-  :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"] > .temel-ref[data-regular] {
-    color: var(--accent-text);
-  }
-  :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"][data-regular]::before,
-  :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"] > .temel-ref[data-regular]::before {
-    content: attr(data-regular);
+  :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"] del {
     color: var(--text-secondary);
     font-weight: var(--weight-regular);
-    text-decoration: line-through;
-    margin-inline-end: var(--space-3);
+  }
+  :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"] ins {
+    padding: 0 var(--space-3);
+    background: var(--accent);
+    color: var(--text-on-accent);
+    text-decoration: none;
   }
 `;
 

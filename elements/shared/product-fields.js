@@ -24,7 +24,7 @@ export const PRODUCT_FIELDS = Object.freeze([
 
 /** @type {"idle" | "loading" | "ready" | "error"} */
 let runtimePricesStatus = "idle";
-/** @type {Map<string, Map<string, {label: string, regular: number, reduced: number | null, regularLabel: string}>> | null} */
+/** @type {Map<string, Map<string, {label: string, regular: number, reduced: number | null, regularText: string, reducedText: string}>> | null} */
 let runtimePricesByCurrency = null;
 let lastRequestedCurrency = "";
 
@@ -74,8 +74,9 @@ function domPriceRecord(host) {
     parseWholeAmount(metadataSource?.getAttribute("data-amount")) ??
     parseWholeAmount(label);
   const reduced = parseWholeAmount(metadataSource?.getAttribute("data-reduced"));
-  const regularLabel = metadataSource?.getAttribute("data-regular")?.trim() ?? "";
-  return { key, currency, label, regular, reduced, regularLabel };
+  const regularText = dataElement.querySelector("del")?.textContent?.trim() ?? "";
+  const reducedText = dataElement.querySelector("ins")?.textContent?.trim() ?? "";
+  return { key, currency, label, regular, reduced, regularText, reducedText };
 }
 
 /**
@@ -113,14 +114,14 @@ async function fetchRuntimePrices() {
 /** @param {string} htmlText */
 function parseRuntimePriceLists(htmlText) {
   const doc = new DOMParser().parseFromString(htmlText, "text/html");
-  /** @type {Map<string, Map<string, {label: string, regular: number, reduced: number | null, regularLabel: string}>>} */
+  /** @type {Map<string, Map<string, {label: string, regular: number, reduced: number | null, regularText: string, reducedText: string}>>} */
   const byCurrency = new Map();
   for (const list of doc.querySelectorAll("temel-data-list[data-currency]")) {
     const currency = (list.getAttribute("data-currency") ?? "")
       .trim()
       .toLowerCase();
     if (!currency) continue;
-    /** @type {Map<string, {label: string, regular: number, reduced: number | null, regularLabel: string}>} */
+    /** @type {Map<string, {label: string, regular: number, reduced: number | null, regularText: string, reducedText: string}>} */
     const entries = new Map();
     for (const item of list.children) {
       if (item.localName !== "data") continue;
@@ -131,8 +132,9 @@ function parseRuntimePriceLists(htmlText) {
         parseWholeAmount(label);
       if (!key || regular === null) continue;
       const reduced = parseWholeAmount(item.getAttribute("data-reduced"));
-      const regularLabel = item.getAttribute("data-regular")?.trim() ?? "";
-      entries.set(key, { label, regular, reduced, regularLabel });
+      const regularText = item.querySelector("del")?.textContent?.trim() ?? "";
+      const reducedText = item.querySelector("ins")?.textContent?.trim() ?? "";
+      entries.set(key, { label, regular, reduced, regularText, reducedText });
     }
     byCurrency.set(currency, entries);
   }
@@ -144,50 +146,43 @@ function parseRuntimePriceLists(htmlText) {
  * or lazily fetched from `/data/pricing/prices.e.html` when toggled to another currency. Missing
  * entries stay cleanly absent without breaking the page.
  * @param {HTMLElement} host @param {string} currency
- * @returns {{status: "ready" | "loading" | "missing", label: string, regular: number | null, reduced: number | null, regularLabel: string}}
+ * @returns {{status: "ready" | "loading" | "missing", label: string, regular: number | null, reduced: number | null, regularText: string, reducedText: string}}
  */
 function resolvedPriceState(host, currency) {
+  const empty = { status: "missing", label: "", regular: null, reduced: null, regularText: "", reducedText: "" };
   const dom = domPriceRecord(host);
-  if (!dom) {
-    return { status: "missing", label: "", regular: null, reduced: null, regularLabel: "" };
-  }
+  if (!dom) return empty;
   if (dom.currency === currency && (dom.regular !== null || dom.label !== "")) {
     return {
       status: "ready",
       label: dom.label,
       regular: dom.regular,
       reduced: dom.reduced,
-      regularLabel: dom.regularLabel,
+      regularText: dom.regularText,
+      reducedText: dom.reducedText,
     };
   }
-  if (dom.currency === "" && dom.label === "" && currency === defaultCurrency(host)) {
-    return { status: "missing", label: "", regular: null, reduced: null, regularLabel: "" };
-  }
-  if (!dom.key) {
-    return { status: "missing", label: "", regular: null, reduced: null, regularLabel: "" };
-  }
+  if (dom.currency === "" && dom.label === "" && currency === defaultCurrency(host)) return empty;
+  if (!dom.key) return empty;
   if (currency !== lastRequestedCurrency && runtimePricesStatus === "error") {
     runtimePricesStatus = "idle";
   }
   lastRequestedCurrency = currency;
   if (runtimePricesStatus === "ready") {
     const entry = runtimePricesByCurrency?.get(currency)?.get(dom.key) ?? null;
-    if (!entry) {
-      return { status: "missing", label: "", regular: null, reduced: null, regularLabel: "" };
-    }
+    if (!entry) return empty;
     return {
       status: "ready",
       label: entry.label,
       regular: entry.regular,
       reduced: entry.reduced,
-      regularLabel: entry.regularLabel,
+      regularText: entry.regularText,
+      reducedText: entry.reducedText,
     };
   }
-  if (runtimePricesStatus === "error") {
-    return { status: "missing", label: "", regular: null, reduced: null, regularLabel: "" };
-  }
+  if (runtimePricesStatus === "error") return empty;
   ensureRuntimePrices();
-  return { status: "loading", label: "", regular: null, reduced: null, regularLabel: "" };
+  return { ...empty, status: "loading" };
 }
 
 /** Effective price amount for a product or projected line: reduced if present, else regular.
@@ -245,7 +240,7 @@ export function showPrice(host, options = {}) {
   if (amount === null && state.label === "") {
     output.replaceChildren();
     output.hidden = true;
-    if (priceSlot) priceSlot.hidden = true;
+    if (priceSlot) priceSlot.hidden = false;
     return;
   }
   if (priceSlot) priceSlot.hidden = true;
@@ -258,8 +253,8 @@ export function showPrice(host, options = {}) {
     reducedPriceTemplate.content.cloneNode(true)
   );
   fragment.querySelector("del").textContent =
-    state.regularLabel || money(/** @type {number} */ (state.regular), currency, host);
+    state.regularText || money(/** @type {number} */ (state.regular), currency, host);
   fragment.querySelector("ins").textContent =
-    state.label || money(/** @type {number} */ (amount), currency, host);
+    state.reducedText || money(/** @type {number} */ (amount), currency, host);
   output.replaceChildren(fragment);
 }
