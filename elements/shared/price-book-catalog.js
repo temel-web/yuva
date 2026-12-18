@@ -62,15 +62,21 @@ function indexCurrencyList(listElement, currencyCode, recordsByItemId) {
       recordsByItemId.set(itemId, record);
     }
     const amountAttr = entry.getAttribute("data-amount")?.trim() ?? "";
-    const textRaw = entry.textContent?.trim() ?? "";
-    const regularRaw = amountAttr || textRaw;
-    const reducedRaw = entry.getAttribute("data-reduced")?.trim() ?? "";
+    const delRaw = digitsOfText(entry.querySelector("del")?.textContent ?? "");
+    const insRaw = digitsOfText(entry.querySelector("ins")?.textContent ?? "");
+    const textRaw = digitsOfText(entry.textContent ?? "");
+    const regularRaw = amountAttr || delRaw || textRaw;
+    const reducedRaw = entry.getAttribute("data-reduced")?.trim() || insRaw;
     record.regular[currencyCode] = parseAmountText(regularRaw);
     record.regularRaw[currencyCode] = regularRaw;
     record.reduced[currencyCode] = parseAmountText(reducedRaw);
     record.reducedRaw[currencyCode] = reducedRaw;
     record.nodes[currencyCode] = entry;
   }
+}
+
+function digitsOfText(raw) {
+  return raw.replace(/[^\d]/gu, "");
 }
 
 function createPriceRecord(itemId) {

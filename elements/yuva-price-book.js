@@ -1825,12 +1825,22 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     const amountAttr = String(regularAmount);
     const regularLabel = formatCanonicalPrice(regularAmount, currency.code);
     const reducedAttr = reducedAmount === null ? null : String(reducedAmount);
-    const regularAttr = reducedAmount === null ? null : regularLabel;
-    const displayText =
-      reducedAmount === null ? regularLabel : formatCanonicalPrice(reducedAmount, currency.code);
+    const reducedLabel =
+      reducedAmount === null ? null : formatCanonicalPrice(reducedAmount, currency.code);
+    const desiredHtml =
+      reducedLabel === null ? regularLabel : `<del>${regularLabel}</del> <ins>${reducedLabel}</ins>`;
+    const children =
+      reducedLabel === null
+        ? [{ type: "text", textContent: regularLabel }]
+        : [
+            { tag: "del", children: [{ type: "text", textContent: regularLabel }] },
+            { type: "text", textContent: " " },
+            { tag: "ins", children: [{ type: "text", textContent: reducedLabel }] },
+          ];
     if (existingNode) {
-      if ((existingNode.textContent?.trim() ?? "") !== displayText) {
-        mutation.updateElementText(existingNode, displayText);
+      if (existingNode.innerHTML.trim() !== desiredHtml) {
+        if (reducedLabel === null) mutation.updateElementText(existingNode, regularLabel);
+        else mutation.updateElementChildren(existingNode, children);
       }
       const attrPatch = {};
       if (existingNode.getAttribute("data-amount") !== amountAttr) {
@@ -1839,8 +1849,8 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       if (existingNode.getAttribute("data-reduced") !== reducedAttr) {
         attrPatch["data-reduced"] = reducedAttr;
       }
-      if (existingNode.getAttribute("data-regular") !== regularAttr) {
-        attrPatch["data-regular"] = regularAttr;
+      if (existingNode.hasAttribute("data-regular")) {
+        attrPatch["data-regular"] = null;
       }
       if (Object.keys(attrPatch).length > 0) {
         mutation.updateElementAttributes(existingNode, attrPatch);
@@ -1852,22 +1862,9 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     const attrs =
       reducedAttr === null
         ? { value: itemId, "data-amount": amountAttr }
-        : {
-            value: itemId,
-            "data-amount": amountAttr,
-            "data-reduced": reducedAttr,
-            "data-regular": regularAttr,
-          };
+        : { value: itemId, "data-amount": amountAttr, "data-reduced": reducedAttr };
     const position = sortedInsertPosition(listElement, itemId);
-    mutation.insertElement(
-      {
-        tag: "data",
-        attrs,
-        children: [{ type: "text", textContent: displayText }],
-      },
-      listElement,
-      position,
-    );
+    mutation.insertElement({ tag: "data", attrs, children }, listElement, position);
   }
 
   #publishDraftState() {
