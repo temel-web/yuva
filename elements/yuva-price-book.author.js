@@ -5,7 +5,7 @@ function getSchema() {
   return {
     schemaVersion: 1,
     element: {
-      logicVersion: 1,
+      logicVersion: 2,
       label: "Product pricing",
       description:
         "Visual product lookup and multi-currency price editor backed by EUR, USD, and CHF price lists.",

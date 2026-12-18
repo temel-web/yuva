@@ -11,7 +11,7 @@ import "./shared/store-preferences.author.js";
 const productSlotsByName = productSlots();
 YuvaProductCard.temel = createAuthorContract({
   tag: "yuva-product-card",
-  logicVersion: 19,
+  logicVersion: 20,
   label: "Product card",
   description: "A reference to one product, displayed as a shopping card.",
   getReferences,

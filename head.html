@@ -68,28 +68,24 @@
       visibility: hidden;
     }
   }
+  :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"]:empty {
+    display: none;
+  }
+  :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"][data-regular],
+  :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"] > .temel-ref[data-regular] {
+    color: var(--accent-text);
+  }
+  :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"][data-regular]::before,
+  :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"] > .temel-ref[data-regular]::before {
+    content: attr(data-regular);
+    color: var(--text-secondary);
+    font-weight: var(--weight-regular);
+    text-decoration: line-through;
+    margin-inline-end: var(--space-3);
+  }
   @media (scripting: none) {
-    :is(yuva-product, yuva-product-card, yuva-cart-line) > [slot="price-error"] {
-      display: none;
-    }
     :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"] {
       display: block;
-    }
-    :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"]:empty {
-      display: none;
-    }
-    :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"][data-currency="USD"]::before {
-      content: "$";
-    }
-    :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"][data-currency="EUR"]::before {
-      content: "€";
-    }
-    :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"][data-currency="CHF"]::before {
-      content: "CHF ";
-    }
-    :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"][data-reduced]::after {
-      content: " → " attr(data-reduced);
-      font-weight: 600;
     }
   }
 </style>

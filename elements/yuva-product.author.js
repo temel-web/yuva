@@ -13,7 +13,7 @@ const productSlotsByName = productSlots();
 const productAuthor = createAuthorContract({
   tag: "yuva-product",
   label: "Product",
-  logicVersion: 26,
+  logicVersion: 27,
   description: "The shared product source and its gallery, facts, prices, and cart action.",
   attributes: {
     "data-item-id": {
@@ -128,6 +128,7 @@ export function getStructuredData() {
       price: {
         firstOf: [
           { slot: "price", attr: "data-reduced", as: "number" },
+          { slot: "price", attr: "data-amount", as: "number" },
           { slot: "price", as: "number" },
         ],
       },

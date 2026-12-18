@@ -38,8 +38,7 @@ const styles = css`
   .catalogue { color: var(--text-muted); font: var(--type-caption); padding-block-start: var(--space-7); border-block-start: var(--border-width) solid var(--border-subtle); }
   .catalogue slot::slotted(*) { font: inherit; margin: 0; }
   .meta { order: -1; display: flex; flex-wrap: wrap; gap: var(--space-6); font: var(--weight-medium) var(--text-ui)/var(--leading-ui) var(--font-ui); color: var(--text-secondary); }
-  .copy slot[hidden], .price[hidden], .price-slot[hidden] { display: none; }
-  .price-slot { font: var(--type-ui); font-size: var(--text-sm); color: var(--text-secondary); }
+  .copy slot[hidden], .price[hidden] { display: none; }
   .heading slot::slotted(:is([slot="title"], [slot^="title@"], [slot="display-name"], [slot^="display-name@"])) { margin: 0; font: var(--weight-regular) clamp(var(--text-4xl), 6.4cqi, 5rem)/0.96 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
   ::slotted(:is([slot="summary"], [slot^="summary@"])) { font: var(--weight-regular) var(--text-xl)/var(--leading-body) var(--font-ui); color: var(--text-primary); max-inline-size: 46ch; }
   ::slotted(:is([slot="notice"], [slot^="notice@"])) { font: var(--type-ui); font-size: var(--text-sm); color: var(--text-muted); }
@@ -112,8 +111,8 @@ export class YuvaProduct extends StoreElement {
       </div>
       <div class="copy">
         <slot name="summary"></slot>
-        <output class="price" data-price></output>
-        <slot name="price" class="price-slot" hidden></slot>
+        <slot name="price" class="price"></slot>
+        <output class="price" data-price hidden></output>
         <slot name="action"></slot>
         <slot name="notice"></slot>
         <dl class="facts">

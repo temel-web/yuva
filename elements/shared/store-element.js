@@ -17,9 +17,26 @@ const foundation = css`
   [data-price] { min-block-size: 1lh; }
   [data-price] del { color: var(--text-secondary); font-weight: var(--weight-regular); }
   [data-price] ins { padding: 0 var(--space-3); background: var(--accent); color: var(--text-on-accent); text-decoration: none; }
+  ::slotted(data[slot="price"]:not([value])) { font: var(--type-ui); font-size: var(--text-sm); color: var(--text-secondary); }
   .muted { color: var(--text-muted); }
   .status { font: var(--type-caption); }
   .sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+`;
+
+const slottedPriceStyles = css`
+  :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"]:empty { display: none; }
+  :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"][data-regular],
+  :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"] > .temel-ref[data-regular] {
+    color: var(--accent-text);
+  }
+  :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"][data-regular]::before,
+  :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"] > .temel-ref[data-regular]::before {
+    content: attr(data-regular);
+    color: var(--text-secondary);
+    font-weight: var(--weight-regular);
+    text-decoration: line-through;
+    margin-inline-end: var(--space-3);
+  }
 `;
 
 /**
@@ -54,6 +71,13 @@ export class StoreElement extends TemelElement(HTMLElement) {
   }
 
   connectedCallback() {
+    const root = this.getRootNode();
+    if (
+      (root instanceof Document || root instanceof ShadowRoot) &&
+      !root.adoptedStyleSheets.includes(slottedPriceStyles)
+    ) {
+      root.adoptedStyleSheets = [...root.adoptedStyleSheets, slottedPriceStyles];
+    }
     customElements.upgrade(this);
     this.#subscriptions?.abort();
     this.#subscriptions = new AbortController();
