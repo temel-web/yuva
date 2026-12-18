@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commitOid": "c00b49aad41396682a8f6919f77be0516d410855",
+  "commitOid": "cfb710e0287aabfb5d9d1012f2d2847d2166c2f6",
   "pages": {
     "yuva.demo.temel.page/": {
       "contentHash": "6bfab120ef6a4cfaa135af9d6f82d823",
@@ -1039,8 +1039,8 @@
       "lastmod": "2026-12-17T16:51:48Z"
     },
     "yuva.demo.temel.page/products/seating/amazonbasics-storage-ottoman-bench.html": {
-      "contentHash": "91f744341760e17eb96a79074feaacb8",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "905b7b0233010c8372d1a044d3f45a9a",
+      "lastmod": "2026-12-18T12:30:22Z"
     },
     "yuva.demo.temel.page/products/seating/ashley-leahlyn-dining-chairs.html": {
       "contentHash": "54cf8ffdfe104ab836880b581e224d9c",
@@ -1175,8 +1175,8 @@
       "lastmod": "2026-12-17T16:51:48Z"
     },
     "yuva.demo.temel.page/seating/": {
-      "contentHash": "5bed6c17b3b61c980c78966beca22e41",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "aaa3a6e2db2c506d6e11ec762439ebbc",
+      "lastmod": "2026-12-18T12:30:22Z"
     },
     "yuva.demo.temel.page/tables/": {
       "contentHash": "74de02b7fbcddf1372efec1ec63f905f",
