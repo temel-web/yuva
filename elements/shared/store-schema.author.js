@@ -38,7 +38,6 @@ export function productSlots() {
     category: listSlot("Category"),
     brand: listSlot("Brand"),
     price: listSlot("Price"),
-    "price-error": textSlot("Price unavailable message"),
   };
 }
 

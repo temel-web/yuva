@@ -23,7 +23,7 @@ const styles = css`
   .image slot { display: block; inline-size: 100%; block-size: 100%; }
   ::slotted(:is(img, temel-picture)) { box-sizing: border-box; aspect-ratio: 1; object-fit: contain; padding: var(--space-4); mix-blend-mode: multiply; }
   .copy { grid-column: 2 / -1; display: grid; gap: var(--space-2); justify-items: start; }
-  .copy slot, .status slot, .unit slot, .controls slot { display: block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
+  .copy slot, .status slot, slot.unit, .controls slot { display: block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
   button slot { display: inline-block; }
   ::slotted([slot="title"]) { font: inherit; margin: 0; }
   ::slotted([slot="brand"]) { color: var(--text-secondary); font: var(--type-ui); }
@@ -34,9 +34,8 @@ const styles = css`
   ::slotted([slot="display-name"]) { font: inherit; margin: 0; }
   .copy button[value="remove"] { min-block-size: var(--space-9); padding: 0; background: transparent; border: 0; color: var(--text-secondary); font: var(--type-ui); text-decoration: underline; text-underline-offset: var(--space-2); }
   .copy button[value="remove"]:hover { color: var(--text-primary); }
-  .unit { grid-column: 2; align-self: center; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-  .unit[hidden], .price-slot[hidden] { display: none; }
-  .price-slot { grid-column: 2; align-self: center; font: var(--type-ui); font-size: var(--text-sm); color: var(--text-secondary); }
+  .unit { grid-column: 2; align-self: center; color: var(--text-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .unit[hidden] { display: none; }
   .controls { grid-column: 2; display: flex; align-items: center; }
   .controls button, .controls input { border-radius: 0; }
   .controls button { inline-size: var(--h-control); padding: 0; }
@@ -66,7 +65,6 @@ export function getReferences() {
         "category",
         "brand",
         "price",
-        "price-error",
       ],
       targets: ["yuva-product"],
     },
@@ -98,8 +96,8 @@ export class YuvaCartLine extends StoreElement {
         <slot name="brand"></slot>
         <button type="button" value="remove"><slot name="remove"></slot></button>
       </div>
-      <output class="unit" data-price></output>
-      <slot name="price" class="price-slot" hidden></slot>
+      <slot name="price" class="unit"></slot>
+      <output class="unit" data-price hidden></output>
       <div class="controls">
         <span id="quantity-label" class="sr-only"><slot name="quantity"></slot></span>
         <button type="button" value="decrease"><slot name="decrease"></slot></button>

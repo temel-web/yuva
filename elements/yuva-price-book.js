@@ -6,6 +6,7 @@ import {
   PRODUCT_CATEGORIES,
   ProductCatalogIndex,
   buildProductFragmentHtml,
+  formatCanonicalPrice,
   formatCurrencyAmount,
   hasActiveReduction,
   isValidItemId,
@@ -1675,16 +1676,15 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       label: `Add price for ${itemId}`,
       apply: (mutation) => {
         for (const currency of PRICE_CURRENCIES) {
-          const regularText = String(parseAmountText(draft.regular[currency.code]));
-          const reducedParsed = parseAmountText(draft.reduced[currency.code]);
-          const reducedAttr = reducedParsed === null ? null : String(reducedParsed);
+          const regularAmount = parseAmountText(draft.regular[currency.code]);
+          const reducedAmount = parseAmountText(draft.reduced[currency.code]);
           this.#writeCurrencyEntry(
             mutation,
-            currency.listId,
+            currency,
             null,
             itemId,
-            regularText,
-            reducedAttr,
+            /** @type {number} */ (regularAmount),
+            reducedAmount,
           );
         }
       },
@@ -1802,16 +1802,15 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       label,
       apply: (mutation) => {
         for (const currency of PRICE_CURRENCIES) {
-          const regularText = String(parseAmountText(this.#draft.regular[currency.code]));
-          const reducedParsed = parseAmountText(this.#draft.reduced[currency.code]);
-          const reducedAttr = reducedParsed === null ? null : String(reducedParsed);
+          const regularAmount = parseAmountText(this.#draft.regular[currency.code]);
+          const reducedAmount = parseAmountText(this.#draft.reduced[currency.code]);
           this.#writeCurrencyEntry(
             mutation,
-            currency.listId,
+            currency,
             record.nodes[currency.code],
             record.itemId,
-            regularText,
-            reducedAttr,
+            /** @type {number} */ (regularAmount),
+            reducedAmount,
           );
         }
       },
@@ -1822,27 +1821,49 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     return true;
   }
 
-  #writeCurrencyEntry(mutation, listId, existingNode, itemId, regularText, reducedAttr) {
+  #writeCurrencyEntry(mutation, currency, existingNode, itemId, regularAmount, reducedAmount) {
+    const amountAttr = String(regularAmount);
+    const regularLabel = formatCanonicalPrice(regularAmount, currency.code);
+    const reducedAttr = reducedAmount === null ? null : String(reducedAmount);
+    const regularAttr = reducedAmount === null ? null : regularLabel;
+    const displayText =
+      reducedAmount === null ? regularLabel : formatCanonicalPrice(reducedAmount, currency.code);
     if (existingNode) {
-      if ((existingNode.textContent?.trim() ?? "") !== regularText) {
-        mutation.updateElementText(existingNode, regularText);
+      if ((existingNode.textContent?.trim() ?? "") !== displayText) {
+        mutation.updateElementText(existingNode, displayText);
       }
-      const currentReduced = existingNode.getAttribute("data-reduced");
-      if (currentReduced !== reducedAttr) {
-        mutation.updateElementAttributes(existingNode, { "data-reduced": reducedAttr });
+      const attrPatch = {};
+      if (existingNode.getAttribute("data-amount") !== amountAttr) {
+        attrPatch["data-amount"] = amountAttr;
+      }
+      if (existingNode.getAttribute("data-reduced") !== reducedAttr) {
+        attrPatch["data-reduced"] = reducedAttr;
+      }
+      if (existingNode.getAttribute("data-regular") !== regularAttr) {
+        attrPatch["data-regular"] = regularAttr;
+      }
+      if (Object.keys(attrPatch).length > 0) {
+        mutation.updateElementAttributes(existingNode, attrPatch);
       }
       return;
     }
-    const listElement = this.#listsById.get(listId);
+    const listElement = this.#listsById.get(currency.listId);
     if (!listElement) return;
     const attrs =
-      reducedAttr === null ? { value: itemId } : { value: itemId, "data-reduced": reducedAttr };
+      reducedAttr === null
+        ? { value: itemId, "data-amount": amountAttr }
+        : {
+            value: itemId,
+            "data-amount": amountAttr,
+            "data-reduced": reducedAttr,
+            "data-regular": regularAttr,
+          };
     const position = sortedInsertPosition(listElement, itemId);
     mutation.insertElement(
       {
         tag: "data",
         attrs,
-        children: [{ type: "text", textContent: regularText }],
+        children: [{ type: "text", textContent: displayText }],
       },
       listElement,
       position,
@@ -2126,10 +2147,10 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       const reduced = record.reduced[currencyCode];
       if (reduced !== null) {
         const strong = document.createElement("strong");
-        strong.textContent = formatCurrencyAmount(reduced, currencyCode, this);
+        strong.textContent = formatCurrencyAmount(reduced, currencyCode);
         item.append(strong);
       } else {
-        item.textContent = formatCurrencyAmount(regular, currencyCode, this);
+        item.textContent = formatCurrencyAmount(regular, currencyCode);
       }
       pricesEl.append(item);
     }
@@ -2502,13 +2523,13 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
   #renderFormattedPrice(container, regular, reduced, currency) {
     if (reduced !== null && regular !== null) {
       const del = document.createElement("del");
-      del.textContent = formatCurrencyAmount(regular, currency, this);
+      del.textContent = formatCurrencyAmount(regular, currency);
       const ins = document.createElement("ins");
-      ins.textContent = formatCurrencyAmount(reduced, currency, this);
+      ins.textContent = formatCurrencyAmount(reduced, currency);
       container.replaceChildren(del, ins);
       return;
     }
-    container.textContent = formatCurrencyAmount(reduced ?? regular, currency, this);
+    container.textContent = formatCurrencyAmount(reduced ?? regular, currency);
   }
 
   #populateThumb(thumb, image, fallbackText) {

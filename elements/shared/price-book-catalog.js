@@ -1,10 +1,12 @@
-import { money } from "./store-preferences.js";
-
 export const PRICE_CURRENCIES = Object.freeze([
-  { code: "eur", label: "EUR", symbol: "€", listId: "prices-eur" },
-  { code: "usd", label: "USD", symbol: "$", listId: "prices-usd" },
-  { code: "chf", label: "CHF", symbol: "CHF", listId: "prices-chf" },
+  { code: "eur", label: "EUR", symbol: "€", listId: "prices-eur", locale: "de-DE" },
+  { code: "usd", label: "USD", symbol: "$", listId: "prices-usd", locale: "en-US" },
+  { code: "chf", label: "CHF", symbol: "CHF", listId: "prices-chf", locale: "de-CH" },
 ]);
+
+const LOCALE_BY_CURRENCY = Object.freeze(
+  Object.fromEntries(PRICE_CURRENCIES.map(({ code, locale }) => [code, locale])),
+);
 
 export const PRODUCT_CATEGORIES = Object.freeze([
   { id: "seating", label: "Seating" },
@@ -59,7 +61,9 @@ function indexCurrencyList(listElement, currencyCode, recordsByItemId) {
       record = createPriceRecord(itemId);
       recordsByItemId.set(itemId, record);
     }
-    const regularRaw = entry.textContent?.trim() ?? "";
+    const amountAttr = entry.getAttribute("data-amount")?.trim() ?? "";
+    const textRaw = entry.textContent?.trim() ?? "";
+    const regularRaw = amountAttr || textRaw;
     const reducedRaw = entry.getAttribute("data-reduced")?.trim() ?? "";
     record.regular[currencyCode] = parseAmountText(regularRaw);
     record.regularRaw[currencyCode] = regularRaw;
@@ -99,14 +103,35 @@ export function hasActiveReduction(record) {
 }
 
 /**
+ * Canonical pre-formatted price text stored in `data/pricing/prices.html` (e.g. `$99`, `89 €`,
+ * `CHF 89`) so pages can slot light-DOM prices directly without client-side formatting.
+ * @param {number} amount
+ * @param {string} currency
+ */
+export function formatCanonicalPrice(amount, currency) {
+  const code = currency.toLowerCase();
+  const locale = LOCALE_BY_CURRENCY[code] ?? "en-US";
+  try {
+    return new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: code.toUpperCase(),
+      maximumFractionDigits: 0,
+    })
+      .format(amount)
+      .replace(/[\u00a0\u202f]/gu, " ");
+  } catch {
+    return `${code.toUpperCase()} ${amount}`;
+  }
+}
+
+/**
  * Format one currency amount for display inside the price book.
  * @param {number | null} amount
  * @param {string} currency
- * @param {Element} host
  */
-export function formatCurrencyAmount(amount, currency, host) {
+export function formatCurrencyAmount(amount, currency) {
   if (amount === null) return "-";
-  return money(amount, currency, host);
+  return formatCanonicalPrice(amount, currency);
 }
 
 /** @param {string} productPath */
