@@ -1,0 +1,221 @@
+{
+  "id": "homepage-promo-intensity",
+  "title": "Homepage promo intensity",
+  "mode": "continuous",
+  "state": "ended",
+  "paths": [
+    "index.html"
+  ],
+  "goal": {
+    "type": "page_reach",
+    "target": "campaigns/winter.html"
+  },
+  "rules": {
+    "mode": "continuous",
+    "rampMode": "once",
+    "trafficCapPercent": 100,
+    "confidence": 0.95,
+    "minimumLiftPercent": 3,
+    "minimumDays": 7,
+    "maximumDays": null,
+    "stopLosers": true,
+    "stopGuardrails": true
+  },
+  "trafficPercent": 100,
+  "startedAt": "2026-12-02T10:07:58.432Z",
+  "startedMainOid": "17f46fffe6ecb903c1696fe4be8f66967b3c8190",
+  "winnerArm": null,
+  "arms": [
+    {
+      "letter": "b",
+      "branch": "experiments/homepage-promo-intensity/b-moderate-winter-promo",
+      "title": "Moderate winter promo",
+      "sourceKind": "main",
+      "state": "stopped",
+      "baseMainOid": "17f46fffe6ecb903c1696fe4be8f66967b3c8190",
+      "frozenOid": "a0b66b6ce00c59387db363e5d095d2f99774da31",
+      "changedPaths": [
+        "index.html"
+      ],
+      "startedAt": "2026-12-02T10:07:58.432Z",
+      "stoppedAt": "2026-12-18T21:38:02.434Z",
+      "stopReason": null
+    },
+    {
+      "letter": "c",
+      "branch": "experiments/homepage-promo-intensity/c-bold-winter-promo",
+      "title": "Bold winter promo",
+      "sourceKind": "ai",
+      "state": "stopped",
+      "baseMainOid": "17f46fffe6ecb903c1696fe4be8f66967b3c8190",
+      "frozenOid": "3dbbfe1e22dd9d30be2c4ef0efdc10eb3c063b70",
+      "changedPaths": [
+        "index.html"
+      ],
+      "startedAt": "2026-12-02T10:07:58.432Z",
+      "stoppedAt": "2026-12-18T21:38:02.434Z",
+      "stopReason": null
+    }
+  ],
+  "history": [
+    {
+      "type": "created",
+      "actor": "user:30b3b3bd-e4c9-4ac3-b0f1-17ce45223906",
+      "timestamp": "2026-12-02T10:05:56.506Z",
+      "actorName": "Ilyas Turkben",
+      "paths": [
+        "index.html"
+      ]
+    },
+    {
+      "type": "challenger-added",
+      "actor": "user:30b3b3bd-e4c9-4ac3-b0f1-17ce45223906",
+      "timestamp": "2026-12-02T10:06:03.536Z",
+      "arm": "c",
+      "branch": "experiments/homepage-promo-intensity/c-bold-winter-promo",
+      "actorName": "Ilyas Turkben"
+    },
+    {
+      "type": "started",
+      "actor": "user:30b3b3bd-e4c9-4ac3-b0f1-17ce45223906",
+      "timestamp": "2026-12-02T10:07:58.432Z",
+      "trafficPercent": 100,
+      "arms": [
+        {
+          "letter": "b",
+          "frozenOid": "a0b66b6ce00c59387db363e5d095d2f99774da31"
+        },
+        {
+          "letter": "c",
+          "frozenOid": "3dbbfe1e22dd9d30be2c4ef0efdc10eb3c063b70"
+        }
+      ]
+    },
+    {
+      "type": "ended",
+      "actor": "user:30b3b3bd-e4c9-4ac3-b0f1-17ce45223906",
+      "timestamp": "2026-12-18T21:38:02.434Z",
+      "arm": null
+    }
+  ],
+  "mainPublishedMarkers": [],
+  "finalSnapshot": {
+    "experimentId": "homepage-promo-intensity",
+    "evaluatedAt": "2026-12-18T21:38:00.576Z",
+    "sampleRatioMismatch": {
+      "isMismatch": false,
+      "chiSquare": 0,
+      "pValue": 1,
+      "totalVisitors": 16
+    },
+    "arms": [
+      {
+        "letter": "b",
+        "title": "Moderate winter promo",
+        "state": "active",
+        "startedAt": "2026-12-02T10:07:58.432Z",
+        "stoppedAt": null,
+        "stopReason": null,
+        "mainInterest": {
+          "visitors": 6,
+          "engagedRate": 0,
+          "avgActiveTimeMs": 207.66666666666666,
+          "avgScrollPercent": 0,
+          "avgInteractions": 0,
+          "exitRate": 1
+        },
+        "armInterest": {
+          "visitors": 7,
+          "engagedRate": 0.2857142857142857,
+          "avgActiveTimeMs": 43686.42857142857,
+          "avgScrollPercent": 30.428571428571427,
+          "avgInteractions": 1.7142857142857142,
+          "exitRate": 0.7142857142857143
+        },
+        "mainVisitors": 6,
+        "armVisitors": 7,
+        "mainConversions": 0,
+        "armConversions": 0,
+        "primary": {
+          "chanceToBeatMain": 0.4627227152378342,
+          "relativeLift": -0.11111111111111116,
+          "credibleInterval": [
+            -2.4383375038377237,
+            2.2161152816155014
+          ],
+          "sequentialPValue": 1,
+          "isWinnerEligible": false,
+          "isClearLoser": false
+        },
+        "guardrails": {
+          "breachedReasons": [],
+          "metrics": {
+            "mainLcpMs": 474.6666666666667,
+            "armLcpMs": 936.6666666666666,
+            "mainAtfReadyMs": 492.1666666666667,
+            "armAtfReadyMs": 984.3333333333334,
+            "mainErrorRate": 0,
+            "armErrorRate": 0,
+            "mainExitRate": 1,
+            "armExitRate": 0.7142857142857143
+          }
+        }
+      },
+      {
+        "letter": "c",
+        "title": "Bold winter promo",
+        "state": "active",
+        "startedAt": "2026-12-02T10:07:58.432Z",
+        "stoppedAt": null,
+        "stopReason": null,
+        "mainInterest": {
+          "visitors": 6,
+          "engagedRate": 0,
+          "avgActiveTimeMs": 207.66666666666666,
+          "avgScrollPercent": 0,
+          "avgInteractions": 0,
+          "exitRate": 1
+        },
+        "armInterest": {
+          "visitors": 3,
+          "engagedRate": 0.6666666666666666,
+          "avgActiveTimeMs": 6887.666666666667,
+          "avgScrollPercent": 24,
+          "avgInteractions": 3.3333333333333335,
+          "exitRate": 0.6666666666666666
+        },
+        "mainVisitors": 6,
+        "armVisitors": 3,
+        "mainConversions": 0,
+        "armConversions": 0,
+        "primary": {
+          "chanceToBeatMain": 0.6482719591902555,
+          "relativeLift": 0.6000000000000001,
+          "credibleInterval": [
+            -2.4893188611141497,
+            3.68931886111415
+          ],
+          "sequentialPValue": 1,
+          "isWinnerEligible": false,
+          "isClearLoser": false
+        },
+        "guardrails": {
+          "breachedReasons": [],
+          "metrics": {
+            "mainLcpMs": 474.6666666666667,
+            "armLcpMs": 872,
+            "mainAtfReadyMs": 492.1666666666667,
+            "armAtfReadyMs": 895.6666666666666,
+            "mainErrorRate": 0,
+            "armErrorRate": 0,
+            "mainExitRate": 1,
+            "armExitRate": 0.6666666666666666
+          }
+        }
+      }
+    ],
+    "actions": []
+  },
+  "createdAt": "2026-12-02T10:05:56.506Z",
+  "updatedAt": "2026-12-18T21:38:02.434Z"
+}
