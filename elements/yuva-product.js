@@ -38,7 +38,8 @@ const styles = css`
   .catalogue { color: var(--text-muted); font: var(--type-caption); padding-block-start: var(--space-7); border-block-start: var(--border-width) solid var(--border-subtle); }
   .catalogue slot::slotted(*) { font: inherit; margin: 0; }
   .meta { order: -1; display: flex; flex-wrap: wrap; gap: var(--space-6); font: var(--weight-medium) var(--text-ui)/var(--leading-ui) var(--font-ui); color: var(--text-secondary); }
-  .meta[hidden], .meta slot[hidden], .price[hidden] { display: none; }
+  .copy slot[hidden], .price[hidden], .price-slot[hidden] { display: none; }
+  .price-slot { font: var(--type-ui); font-size: var(--text-sm); color: var(--text-secondary); }
   .heading slot::slotted(:is([slot="title"], [slot^="title@"], [slot="display-name"], [slot^="display-name@"])) { margin: 0; font: var(--weight-regular) clamp(var(--text-4xl), 6.4cqi, 5rem)/0.96 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
   ::slotted(:is([slot="summary"], [slot^="summary@"])) { font: var(--weight-regular) var(--text-xl)/var(--leading-body) var(--font-ui); color: var(--text-primary); max-inline-size: 46ch; }
   ::slotted(:is([slot="notice"], [slot^="notice@"])) { font: var(--type-ui); font-size: var(--text-sm); color: var(--text-muted); }
@@ -112,6 +113,7 @@ export class YuvaProduct extends StoreElement {
       <div class="copy">
         <slot name="summary"></slot>
         <output class="price" data-price></output>
+        <slot name="price" class="price-slot" hidden></slot>
         <slot name="action"></slot>
         <slot name="notice"></slot>
         <dl class="facts">
@@ -141,7 +143,6 @@ export class YuvaProduct extends StoreElement {
   #spin;
   #photosButton;
   #spinButton;
-  #factByName = new Map();
   #selectedImage = 0;
   #isSpinSelected = false;
   #images = [];
@@ -173,9 +174,6 @@ export class YuvaProduct extends StoreElement {
     this.#spinButton = this.shadowRoot.querySelector(
       '.modes button[value="spin"]',
     );
-    for (const row of this.shadowRoot.querySelectorAll(".fact[data-fact]")) {
-      this.#factByName.set(/** @type {HTMLElement} */ (row).dataset.fact, row);
-    }
     this.shadowRoot.addEventListener(
       "click",
       this.handleGalleryClick.bind(this),
@@ -235,15 +233,6 @@ export class YuvaProduct extends StoreElement {
     if (titleSlot && titleSlot.parentElement !== titleOwner)
       titleOwner.append(titleSlot);
     this.#catalogue.hidden = !hasDisplayName;
-    const brandSlot = this.slotFor("brand");
-    const categorySlot = this.slotFor("category");
-    const hasBrand = Boolean(this.text("brand"));
-    const hasCategory = Boolean(this.text("category"));
-    if (brandSlot) brandSlot.hidden = !hasBrand;
-    if (categorySlot) categorySlot.hidden = !hasCategory;
-    const meta = this.shadowRoot.querySelector(".meta");
-    if (meta) meta.hidden = !hasBrand && !hasCategory;
-    for (const [name, row] of this.#factByName) row.hidden = !this.text(name);
     this.#images = Array.from(
       this.querySelectorAll(
         ":scope > :is(img, temel-picture)[slot='image'], :scope > :is(img, temel-picture)[slot='gallery']",

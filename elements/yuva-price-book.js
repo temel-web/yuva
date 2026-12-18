@@ -15,6 +15,7 @@ import {
 } from "./shared/price-book-catalog.js";
 
 const PAGE_SIZE = 24;
+const UNPRICED_FILTER = "__unpriced__";
 const UNLINKED_FILTER = "__unlinked__";
 
 const styles = css`
@@ -316,6 +317,28 @@ const styles = css`
     background: var(--status-warning-bg);
     color: var(--status-warning);
     font-weight: var(--weight-semibold);
+  }
+  .card-prices.is-unpriced {
+    color: var(--status-warning);
+    font-weight: var(--weight-medium);
+  }
+  .source-match-note {
+    margin: 0;
+    padding: var(--space-4) var(--space-5);
+    border: var(--border-width) solid var(--border-subtle);
+    background: var(--surface-card);
+    color: var(--text-secondary);
+    font: var(--type-caption);
+    line-height: var(--leading-body);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .source-match-note code {
+    font: var(--type-code);
+    font-size: var(--text-xs);
+    color: var(--text-primary);
   }
   .show-more {
     justify-self: start;
@@ -660,6 +683,7 @@ const shellTemplate = html`
         <span class="stat" data-stat="products"></span>
         <span class="stat">EUR · USD · CHF</span>
         <span class="stat" data-stat="reduced"></span>
+        <span class="stat is-warning" data-stat="unpriced" hidden></span>
         <span class="stat is-warning" data-stat="missing" hidden></span>
       </div>
     </header>
@@ -747,10 +771,16 @@ const selectedDetailTemplate = html`
     </div>
   </div>
   <section class="create-fragment-panel" data-create-panel hidden>
-    <h3>No product fragment yet</h3>
+    <h3>No product fragment linked</h3>
+    <p class="source-match-note" data-source-match-note hidden>
+      <span data-source-match-text></span>
+      <button type="button" class="link-button" data-action="open-source-match">
+        Edit product
+      </button>
+    </p>
     <p class="create-fragment-copy">
-      Create a product fragment linked to this source item ID so storefront pages can display it
-      with these prices.
+      Create a new product fragment linked to this price key so storefront pages can display it with
+      these prices.
     </p>
     <div class="field-row">
       <label class="field">
@@ -796,6 +826,38 @@ const selectedDetailTemplate = html`
     <button type="button" data-action="clear-reduced">Clear reductions</button>
     <button type="button" class="danger" data-action="remove">Remove price</button>
   </div>
+`;
+
+const unpricedDetailTemplate = html`
+  <div class="selected-head">
+    <div class="thumb">
+      <img alt="" />
+      <span class="thumb-fallback" aria-hidden="true"></span>
+    </div>
+    <div class="selected-meta">
+      <h2></h2>
+      <p class="selected-catalog-title"></p>
+      <div class="selected-links">
+        <code class="selected-code" hidden></code>
+        <code class="selected-path"></code>
+        <button type="button" class="link-button" data-action="open-unpriced-product" hidden>
+          Edit product
+        </button>
+        <a class="product-link" target="_blank" rel="noopener">View live page</a>
+      </div>
+    </div>
+  </div>
+  <section class="create-fragment-panel" data-unpriced-panel>
+    <h3 data-unpriced-heading>No price on product fragment</h3>
+    <p class="create-fragment-copy" data-unpriced-copy></p>
+    <div class="actions">
+      <button type="button" class="primary" data-action="open-unpriced-product" hidden>
+        Edit product
+      </button>
+      <button type="button" data-action="select-suggested-price" hidden></button>
+      <button type="button" data-action="add-for-unpriced" hidden></button>
+    </div>
+  </section>
 `;
 
 const addPriceTemplate = html`
@@ -870,6 +932,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
   #reducedOnly = false;
   #visibleLimit = PAGE_SIZE;
   #selectedItemId = null;
+  #selectedUnpricedPath = null;
   #isAdding = false;
   #addDraft = null;
   #addError = "";
@@ -896,6 +959,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
   #reducedLabel;
   #statProducts;
   #statReduced;
+  #statUnpriced;
   #statMissing;
   #productGrid;
   #emptyLookup;
@@ -913,6 +977,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     this.#reducedLabel = root.querySelector("[data-reduced-label]");
     this.#statProducts = root.querySelector('[data-stat="products"]');
     this.#statReduced = root.querySelector('[data-stat="reduced"]');
+    this.#statUnpriced = root.querySelector('[data-stat="unpriced"]');
     this.#statMissing = root.querySelector('[data-stat="missing"]');
     this.#productGrid = root.querySelector("[data-product-grid]");
     this.#emptyLookup = root.querySelector("[data-empty-lookup]");
@@ -940,8 +1005,19 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       options,
     );
     this.addEventListener("temel-changed", this.handleContentChange.bind(this), options);
+    this.ownerDocument.addEventListener(
+      "visibilitychange",
+      this.handleVisibilityChange.bind(this),
+      options,
+    );
     this.#catalog.connect(this.#editorBridge);
     this.#syncFromDom();
+  }
+
+  handleVisibilityChange() {
+    if (this.ownerDocument.visibilityState === "visible" && this.#catalog.isReady) {
+      this.#catalog.reload();
+    }
   }
 
   disconnectedCallback() {
@@ -1041,10 +1117,20 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
   }
 
   handleCatalogUpdated() {
+    if (this.#selectedUnpricedPath) {
+      const product = this.#catalog.getByPath(this.#selectedUnpricedPath);
+      const stillUnpriced = Boolean(
+        product && (!product.priceKey || !this.#recordsByItemId.has(product.priceKey)),
+      );
+      if (!stillUnpriced) {
+        this.#selectedUnpricedPath = null;
+      }
+    }
     this.#renderStats();
     this.#renderFilters();
     this.#renderProductList();
     if (this.#isAdding) this.#updateAddPricePreviews();
+    else if (this.#selectedUnpricedPath) this.#renderDetailPane();
     else this.#syncDetailCatalogState();
   }
 
@@ -1070,6 +1156,11 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     const cardButton = event.target.closest?.(".product-card[data-item-id]");
     if (cardButton) {
       this.#selectItem(cardButton.dataset.itemId, { toggle: true });
+      return;
+    }
+    const unpricedButton = event.target.closest?.(".product-card[data-unpriced-path]");
+    if (unpricedButton) {
+      this.#selectUnpricedProduct(unpricedButton.dataset.unpricedPath, { toggle: true });
       return;
     }
     const actionButton = event.target.closest?.("[data-action]");
@@ -1226,13 +1317,14 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       return;
     }
     if (this.#hasDirtyDraft() && !this.#commitDraft()) return;
+    this.#selectedUnpricedPath = null;
     this.#selectedItemId = itemId;
     this.#statusMessage = "";
     this.#createName = "";
     this.#createError = "";
     this.#resetRemoveState();
     this.#resetDraftFromRecord();
-    const product = this.#catalog.getByItemId(itemId);
+    const product = this.#catalog.getLinkedProduct(itemId);
     if (product?.imageRef) {
       this.#catalog.requestImages([product.imageRef], { prioritize: true });
     }
@@ -1240,6 +1332,54 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     this.#renderProductList();
     this.#renderDetailPane();
     this.#publishDraftState();
+  }
+
+  #selectUnpricedProduct(productPath, options = {}) {
+    if (this.#isAdding) {
+      if (this.#hasDirtyAddDraft() && !this.#commitAddPrice()) return;
+      this.#isAdding = false;
+      this.#addDraft = null;
+      this.#addError = "";
+    }
+    if (productPath === this.#selectedUnpricedPath) {
+      if (options.toggle) {
+        this.#clearUnpricedSelection(productPath);
+      }
+      return;
+    }
+    if (this.#hasDirtyDraft() && !this.#commitDraft()) return;
+    this.#selectedItemId = null;
+    this.#selectedUnpricedPath = productPath;
+    this.#draft = null;
+    this.#draftError = "";
+    this.#statusMessage = "";
+    this.#createError = "";
+    this.#resetRemoveState();
+    const product = this.#catalog.getByPath(productPath);
+    if (product?.imageRef) {
+      this.#catalog.requestImages([product.imageRef], { prioritize: true });
+    }
+    this.#renderHeaderActions();
+    this.#renderProductList();
+    this.#renderDetailPane();
+    this.#publishDraftState();
+  }
+
+  #clearUnpricedSelection(restoreFocusPath = null) {
+    const shouldRestoreFocus =
+      restoreFocusPath !== null &&
+      this.shadowRoot.activeElement?.closest?.(".product-card[data-unpriced-path]")?.dataset
+        .unpricedPath === restoreFocusPath;
+    this.#selectedUnpricedPath = null;
+    this.#renderProductList();
+    this.#renderDetailPane();
+    this.#publishDraftState();
+    if (shouldRestoreFocus) {
+      const card = [...this.#productGrid.querySelectorAll(".product-card[data-unpriced-path]")].find(
+        (element) => element.dataset.unpricedPath === restoreFocusPath,
+      );
+      card?.focus();
+    }
   }
 
   #clearSelection(restoreFocusItemId = null) {
@@ -1279,10 +1419,47 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       return;
     }
     if (action === "open-product") {
-      const product = this.#selectedItemId ? this.#catalog.getByItemId(this.#selectedItemId) : null;
+      const product = this.#selectedItemId
+        ? this.#catalog.getLinkedProduct(this.#selectedItemId)
+        : null;
       if (product?.path && this.#editorBridge?.openDocument) {
         void this.#editorBridge.openDocument(product.path);
       }
+      return;
+    }
+    if (action === "open-source-match") {
+      const product = this.#selectedItemId
+        ? this.#catalog.getBySourceItemId(this.#selectedItemId)
+        : null;
+      if (product?.path && this.#editorBridge?.openDocument) {
+        void this.#editorBridge.openDocument(product.path);
+      }
+      return;
+    }
+    if (action === "open-unpriced-product") {
+      const product = this.#selectedUnpricedPath
+        ? this.#catalog.getByPath(this.#selectedUnpricedPath)
+        : null;
+      if (product?.path && this.#editorBridge?.openDocument) {
+        void this.#editorBridge.openDocument(product.path);
+      }
+      return;
+    }
+    if (action === "select-suggested-price") {
+      const product = this.#selectedUnpricedPath
+        ? this.#catalog.getByPath(this.#selectedUnpricedPath)
+        : null;
+      if (product?.sourceItemId && this.#recordsByItemId.has(product.sourceItemId)) {
+        this.#selectItem(product.sourceItemId);
+      }
+      return;
+    }
+    if (action === "add-for-unpriced") {
+      const product = this.#selectedUnpricedPath
+        ? this.#catalog.getByPath(this.#selectedUnpricedPath)
+        : null;
+      const suggestedId = product?.priceKey || product?.sourceItemId || "";
+      this.#startAddPrice(suggestedId);
       return;
     }
     if (action === "create-fragment") {
@@ -1407,18 +1584,22 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
         value: itemId,
       });
     }
-    const product = this.#catalog.getByItemId(itemId);
-    return product ? [product.path.replace(/^\/+/u, "")] : [];
+    return this.#catalog.getLinkedProducts(itemId).map((product) => product.path.replace(/^\/+/u, ""));
   }
 
-  #startAddPrice() {
+  #startAddPrice(initialItemId = "") {
     if (!this.#isEditable) return;
     if (this.#isAdding) {
+      if (initialItemId && this.#addDraft) {
+        this.#addDraft.itemId = initialItemId;
+        this.#renderDetailPane();
+      }
       this.#detailPane.querySelector("[data-new-item-id]")?.focus();
       return;
     }
     if (this.#hasDirtyDraft() && !this.#commitDraft()) return;
     this.#selectedItemId = null;
+    this.#selectedUnpricedPath = null;
     this.#draft = null;
     this.#draftError = "";
     this.#statusMessage = "";
@@ -1426,7 +1607,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     this.#isAdding = true;
     this.#addError = "";
     this.#addDraft = {
-      itemId: "",
+      itemId: initialItemId,
       regular: { eur: "", usd: "", chf: "" },
       reduced: { eur: "", usd: "", chf: "" },
     };
@@ -1683,42 +1864,63 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
 
   #missingFragmentCount() {
     if (!this.#catalog.isReady) return 0;
-    return this.#entries.filter((record) => !this.#catalog.getByItemId(record.itemId)).length;
+    return this.#entries.filter((record) => !this.#catalog.getLinkedProduct(record.itemId)).length;
   }
 
-  #matchingEntries() {
+  #unpricedProducts() {
+    if (!this.#catalog.isReady) return [];
+    return this.#catalog.unpricedProducts(this.#recordsByItemId);
+  }
+
+  #matchingItems() {
     const tokens = this.#query.trim().toLowerCase().split(/\s+/u).filter(Boolean);
-    const matches = this.#entries.filter((record) => {
-      const product = this.#catalog.getByItemId(record.itemId);
-      if (this.#category === UNLINKED_FILTER) {
-        if (!this.#catalog.isReady || product) return false;
-      } else if (this.#category !== "all" && product?.category !== this.#category) {
-        return false;
+    const items = [];
+
+    if (!this.#reducedOnly && this.#category !== UNLINKED_FILTER) {
+      for (const product of this.#unpricedProducts()) {
+        if (
+          this.#category !== "all" &&
+          this.#category !== UNPRICED_FILTER &&
+          product.category !== this.#category
+        ) {
+          continue;
+        }
+        if (tokens.length > 0 && !matchesProductSearch(product, tokens, true)) continue;
+        items.push({ kind: "unpriced", product });
       }
-      if (this.#reducedOnly && !hasActiveReduction(record)) return false;
-      if (tokens.length === 0) return true;
-      const haystack = [
-        record.itemId,
-        product?.path ?? "",
-        product?.categoryLabel ?? "",
-        product?.slugTitle ?? "",
-        product?.displayName ?? "",
-        product?.title ?? "",
-      ]
-        .join(" ")
-        .toLowerCase();
-      return tokens.every((token) => haystack.includes(token));
+    }
+
+    if (this.#category !== UNPRICED_FILTER) {
+      for (const record of this.#entries) {
+        const product = this.#catalog.getLinkedProduct(record.itemId);
+        if (this.#category === UNLINKED_FILTER) {
+          if (!this.#catalog.isReady || product) continue;
+        } else if (this.#category !== "all" && product?.category !== this.#category) {
+          continue;
+        }
+        if (this.#reducedOnly && !hasActiveReduction(record)) continue;
+        if (tokens.length > 0 && !matchesRecordSearch(record, product, tokens)) continue;
+        items.push({ kind: "priced", record, product });
+      }
+    }
+
+    return items.toSorted((left, right) => {
+      const leftRank = itemSortRank(left, this.#catalog.isReady);
+      const rightRank = itemSortRank(right, this.#catalog.isReady);
+      if (leftRank !== rightRank) return leftRank - rightRank;
+      return this.#itemTitle(left).localeCompare(this.#itemTitle(right));
     });
-    return matches.toSorted((left, right) => {
-      const leftMissing = this.#catalog.isReady && !this.#catalog.getByItemId(left.itemId);
-      const rightMissing = this.#catalog.isReady && !this.#catalog.getByItemId(right.itemId);
-      if (leftMissing !== rightMissing) return leftMissing ? -1 : 1;
-      return this.#displayTitle(left).localeCompare(this.#displayTitle(right));
-    });
+  }
+
+  #itemTitle(item) {
+    if (item.kind === "unpriced") {
+      return item.product.displayName || item.product.title || item.product.slugTitle || item.product.path;
+    }
+    return this.#displayTitle(item.record);
   }
 
   #displayTitle(record) {
-    const product = this.#catalog.getByItemId(record.itemId);
+    const product = this.#catalog.getLinkedProduct(record.itemId);
     return product?.displayName || product?.title || product?.slugTitle || record.itemId;
   }
 
@@ -1735,35 +1937,53 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
   #renderStats() {
     const total = this.#entries.length;
     const reducedCount = this.#entries.filter(hasActiveReduction).length;
+    const unpricedCount = this.#unpricedProducts().length;
     const missingCount = this.#missingFragmentCount();
-    this.#statProducts.textContent = `${total} ${total === 1 ? "product" : "products"}`;
+    this.#statProducts.textContent = `${total} ${total === 1 ? "price entry" : "price entries"}`;
     this.#statReduced.textContent =
       reducedCount > 0
         ? `${reducedCount} active ${reducedCount === 1 ? "reduction" : "reductions"}`
         : "No active reductions";
     this.#statReduced.classList.toggle("is-accent", reducedCount > 0);
+    this.#statUnpriced.hidden = unpricedCount === 0;
+    if (unpricedCount > 0) {
+      this.#statUnpriced.textContent = `${unpricedCount} without price`;
+    }
     this.#statMissing.hidden = missingCount === 0;
     if (missingCount > 0) {
-      this.#statMissing.textContent = `${missingCount} missing ${
-        missingCount === 1 ? "fragment" : "fragments"
+      this.#statMissing.textContent = `${missingCount} unlinked ${
+        missingCount === 1 ? "price" : "prices"
       }`;
     }
   }
 
   #renderFilters() {
+    const unpriced = this.#unpricedProducts();
     const categories = [
-      ...new Set(
-        this.#entries
-          .map((record) => this.#catalog.getByItemId(record.itemId)?.category ?? "")
+      ...new Set([
+        ...this.#entries
+          .map((record) => this.#catalog.getLinkedProduct(record.itemId)?.category ?? "")
           .filter(Boolean),
-      ),
+        ...unpriced.map((product) => product.category).filter(Boolean),
+      ]),
     ];
     const reducedCount = this.#entries.filter(hasActiveReduction).length;
+    const unpricedCount = unpriced.length;
     const missingCount = this.#missingFragmentCount();
     if (reducedCount === 0 && this.#reducedOnly) this.#reducedOnly = false;
+    if (unpricedCount === 0 && this.#category === UNPRICED_FILTER) this.#category = "all";
     if (missingCount === 0 && this.#category === UNLINKED_FILTER) this.#category = "all";
     const pills = [
       this.#createFilterPill("all", "All", this.#category === "all"),
+      ...(unpricedCount > 0
+        ? [
+            this.#createFilterPill(
+              UNPRICED_FILTER,
+              `No price (${unpricedCount})`,
+              this.#category === UNPRICED_FILTER,
+            ),
+          ]
+        : []),
       ...(missingCount > 0
         ? [
             this.#createFilterPill(
@@ -1798,13 +2018,22 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
   }
 
   #renderProductList() {
-    const matches = this.#matchingEntries();
+    const matches = this.#matchingItems();
+    const unpricedCount = this.#unpricedProducts().length;
+    const totalCount = this.#entries.length + unpricedCount;
     const loadingSuffix = this.#catalog.isLoading ? " (loading catalog...)" : "";
-    this.#resultSummary.textContent = `Showing ${matches.length} of ${this.#entries.length} products${loadingSuffix}`;
+    this.#resultSummary.textContent =
+      this.#category === UNPRICED_FILTER
+        ? `Showing ${matches.length} ${matches.length === 1 ? "product" : "products"} without price${loadingSuffix}`
+        : `Showing ${matches.length} of ${totalCount} ${totalCount === 1 ? "item" : "items"}${loadingSuffix}`;
     const visible = matches.slice(0, this.#visibleLimit);
     this.#catalog.requestImages(
       visible
-        .map((record) => this.#catalog.getByItemId(record.itemId)?.imageRef ?? "")
+        .map((item) =>
+          item.kind === "unpriced"
+            ? item.product.imageRef
+            : (item.product?.imageRef ?? ""),
+        )
         .filter(Boolean),
       { prioritize: Boolean(this.#query.trim()) || this.#category !== "all" },
     );
@@ -1814,15 +2043,53 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       const remaining = matches.length - visible.length;
       this.#showMoreButton.textContent = `Show ${Math.min(PAGE_SIZE, remaining)} more (${remaining} left)`;
     }
-    const cards = visible.map((record) => this.#buildProductCard(record));
+    const cards = visible.map((item) =>
+      item.kind === "unpriced"
+        ? this.#buildUnpricedCard(item.product)
+        : this.#buildProductCard(item.record),
+    );
     this.#productGrid.replaceChildren(...cards);
+  }
+
+  #buildUnpricedCard(product) {
+    const card = /** @type {HTMLButtonElement} */ (
+      productCardTemplate.content.firstElementChild.cloneNode(true)
+    );
+    const title = product.displayName || product.title || product.slugTitle || product.path;
+    card.dataset.unpricedPath = product.path;
+    card.setAttribute("aria-pressed", String(product.path === this.#selectedUnpricedPath));
+    this.#populateThumb(
+      card.querySelector(".thumb"),
+      this.#imageFor(product),
+      product.categoryLabel.slice(0, 3),
+    );
+    card.querySelector(".card-title").textContent = title;
+    const meta = card.querySelector(".card-meta");
+    meta.replaceChildren(document.createTextNode(product.categoryLabel));
+    const chip = document.createElement("span");
+    chip.className = "missing-chip";
+    chip.textContent = "No price";
+    meta.append(chip);
+    const codeValue = product.priceKey || product.sourceItemId;
+    if (codeValue) {
+      const code = document.createElement("code");
+      code.className = "item-code";
+      code.textContent = codeValue;
+      meta.append(code);
+    }
+    const pricesEl = card.querySelector(".card-prices");
+    pricesEl.classList.add("is-unpriced");
+    pricesEl.textContent = product.priceKey
+      ? `Price key ${product.priceKey} not found`
+      : "No price authored in fragment";
+    return card;
   }
 
   #buildProductCard(record) {
     const card = /** @type {HTMLButtonElement} */ (
       productCardTemplate.content.firstElementChild.cloneNode(true)
     );
-    const product = this.#catalog.getByItemId(record.itemId);
+    const product = this.#catalog.getLinkedProduct(record.itemId);
     const title = this.#displayTitle(record);
     card.dataset.itemId = record.itemId;
     card.setAttribute("aria-pressed", String(record.itemId === this.#selectedItemId));
@@ -1872,6 +2139,10 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
   #renderDetailPane() {
     if (this.#isAdding && this.#addDraft) {
       this.#renderAddPricePane();
+      return;
+    }
+    if (this.#selectedUnpricedPath) {
+      this.#renderUnpricedDetailPane();
       return;
     }
     const record = this.#selectedItemId ? this.#recordsByItemId.get(this.#selectedItemId) : null;
@@ -1949,15 +2220,85 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     }
   }
 
+  #renderUnpricedDetailPane() {
+    const product = this.#selectedUnpricedPath
+      ? this.#catalog.getByPath(this.#selectedUnpricedPath)
+      : null;
+    if (!product) {
+      this.#selectedUnpricedPath = null;
+      this.#detailPane.replaceChildren(emptyDetailTemplate.content.cloneNode(true));
+      return;
+    }
+    const fragment = /** @type {DocumentFragment} */ (
+      unpricedDetailTemplate.content.cloneNode(true)
+    );
+    const title = product.displayName || product.title || product.slugTitle || product.path;
+    const head = fragment.querySelector(".selected-head");
+    this.#populateThumb(
+      head.querySelector(".thumb"),
+      this.#imageFor(product),
+      product.categoryLabel.slice(0, 3),
+    );
+    head.querySelector("h2").textContent = title;
+    head.querySelector(".selected-catalog-title").textContent =
+      product.title && product.title !== title ? product.title : product.categoryLabel;
+    const codeEl = head.querySelector(".selected-code");
+    const shownCode = product.priceKey || product.sourceItemId;
+    codeEl.hidden = !shownCode;
+    if (shownCode) codeEl.textContent = shownCode;
+    head.querySelector(".selected-path").textContent = product.path;
+    head.querySelector(".product-link").href = product.path;
+    const canOpen = Boolean(this.#editorBridge?.openDocument);
+    for (const btn of fragment.querySelectorAll('[data-action="open-unpriced-product"]')) {
+      btn.hidden = !canOpen;
+    }
+
+    const headingEl = fragment.querySelector("[data-unpriced-heading]");
+    const copyEl = fragment.querySelector("[data-unpriced-copy]");
+    const viewPriceBtn = fragment.querySelector('[data-action="select-suggested-price"]');
+    const addPriceBtn = fragment.querySelector('[data-action="add-for-unpriced"]');
+    const existingPrice =
+      !product.priceKey && product.sourceItemId && this.#recordsByItemId.has(product.sourceItemId)
+        ? product.sourceItemId
+        : null;
+
+    if (product.priceKey) {
+      headingEl.textContent = "Price key not found in this file";
+      copyEl.textContent = `This product fragment references price key ${product.priceKey}, which is missing from prices.html. Add a price entry for ${product.priceKey} here, or edit the product fragment to pick another price.`;
+      addPriceBtn.hidden = !this.#isEditable;
+      addPriceBtn.textContent = `Add price for ${product.priceKey}`;
+    } else if (existingPrice) {
+      headingEl.textContent = "No price authored in product fragment";
+      copyEl.textContent = `Price entry ${existingPrice} already exists in this file, but this product fragment does not have a price value pointing to it. Open the product to assign its price slot.`;
+      viewPriceBtn.hidden = false;
+      viewPriceBtn.textContent = `View price ${existingPrice}`;
+    } else {
+      headingEl.textContent = "No price authored in product fragment";
+      copyEl.textContent =
+        "This product fragment has no price slot yet. Add a price entry here, then assign it on the product fragment.";
+      addPriceBtn.hidden = !this.#isEditable;
+      addPriceBtn.textContent = product.sourceItemId
+        ? `Add price for ${product.sourceItemId}`
+        : "Add price";
+    }
+
+    this.#detailPane.replaceChildren(fragment);
+  }
+
   #renderAddPricePane() {
     const fragment = /** @type {DocumentFragment} */ (addPriceTemplate.content.cloneNode(true));
     const itemIdInput = fragment.querySelector("[data-new-item-id]");
     itemIdInput.value = this.#addDraft.itemId;
     const datalist = fragment.querySelector("#unpriced-item-ids");
-    for (const product of this.#catalog.allProducts()) {
-      if (this.#recordsByItemId.has(product.itemId)) continue;
+    const suggested = new Set();
+    for (const product of this.#unpricedProducts()) {
+      const candidateId = product.priceKey || product.sourceItemId;
+      if (!candidateId || this.#recordsByItemId.has(candidateId) || suggested.has(candidateId)) {
+        continue;
+      }
+      suggested.add(candidateId);
       const option = document.createElement("option");
-      option.value = product.itemId;
+      option.value = candidateId;
       option.label = product.displayName || product.title || product.slugTitle;
       datalist.append(option);
     }
@@ -1997,16 +2338,23 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     if (itemIdInput) itemIdInput.setAttribute("aria-invalid", String(isInvalidId));
     if (hintEl) {
       if (!itemId) {
-        hintEl.textContent = "Matches any product fragment carrying this data-item-id.";
+        hintEl.textContent =
+          "Matches any product fragment using this price key (or data-item-id if unpriced).";
       } else if (isDuplicate) {
         hintEl.textContent = `Source item ID ${itemId} already has prices.`;
       } else if (!isValidItemId(itemId)) {
         hintEl.textContent = "Use letters, digits, hyphens, or underscores only.";
       } else {
-        const matched = this.#catalog.getByItemId(itemId);
-        hintEl.textContent = matched
-          ? `Matches existing product: ${matched.displayName || matched.title || matched.slugTitle} (${matched.path})`
-          : "No product fragment with this ID yet. After saving, you can create one here.";
+        const linked = this.#catalog.getLinkedProduct(itemId);
+        const sourced = !linked ? this.#catalog.getBySourceItemId(itemId) : null;
+        if (linked) {
+          hintEl.textContent = `Matches linked product: ${linked.displayName || linked.title || linked.slugTitle} (${linked.path})`;
+        } else if (sourced) {
+          hintEl.textContent = `Product ${sourced.path} has this source item ID, but still needs its price slot linked after saving.`;
+        } else {
+          hintEl.textContent =
+            "No product fragment uses this price key yet. After saving, you can create or link one here.";
+        }
       }
     }
     for (const { code } of PRICE_CURRENCIES) {
@@ -2046,7 +2394,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     const record = this.#recordsByItemId.get(this.#selectedItemId);
     const head = this.#detailPane.querySelector(".selected-head");
     if (!record || !head) return;
-    const product = this.#catalog.getByItemId(record.itemId);
+    const product = this.#catalog.getLinkedProduct(record.itemId);
     this.#populateThumb(
       head.querySelector(".thumb"),
       this.#imageFor(product),
@@ -2079,6 +2427,18 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     if (createPanel) {
       createPanel.hidden = !this.#catalog.isReady || Boolean(product);
       if (!createPanel.hidden) {
+        const sourceMatch = this.#catalog.getBySourceItemId(record.itemId);
+        const noteEl = createPanel.querySelector("[data-source-match-note]");
+        const noteTextEl = createPanel.querySelector("[data-source-match-text]");
+        const noteBtn = createPanel.querySelector('[data-action="open-source-match"]');
+        if (noteEl && noteTextEl) {
+          noteEl.hidden = !sourceMatch;
+          if (sourceMatch) {
+            const label = sourceMatch.displayName || sourceMatch.title || sourceMatch.slugTitle;
+            noteTextEl.textContent = `${label} (${sourceMatch.path}) carries source item ID ${record.itemId}, but has no price value authored in its fragment.`;
+          }
+        }
+        if (noteBtn) noteBtn.hidden = !sourceMatch || !this.#editorBridge?.openDocument;
         this.#updateCreateFragmentPreview();
       }
     }
@@ -2167,6 +2527,43 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       fallback.textContent = fallbackText;
     }
   }
+}
+
+function itemSortRank(item, isCatalogReady) {
+  if (item.kind === "unpriced") return 0;
+  if (isCatalogReady && !item.product) return 1;
+  return 2;
+}
+
+function matchesProductSearch(product, tokens, includeUnpricedKeywords) {
+  const haystack = [
+    product.priceKey,
+    product.sourceItemId,
+    product.path,
+    product.categoryLabel,
+    product.slugTitle,
+    product.displayName,
+    product.title,
+    includeUnpricedKeywords ? "no price unpriced missing price" : "",
+  ]
+    .join(" ")
+    .toLowerCase();
+  return tokens.every((token) => haystack.includes(token));
+}
+
+function matchesRecordSearch(record, product, tokens) {
+  const haystack = [
+    record.itemId,
+    product?.path ?? "",
+    product?.categoryLabel ?? "",
+    product?.slugTitle ?? "",
+    product?.displayName ?? "",
+    product?.title ?? "",
+    !product ? "no fragment unlinked" : "",
+  ]
+    .join(" ")
+    .toLowerCase();
+  return tokens.every((token) => haystack.includes(token));
 }
 
 /** @param {Element} listElement @param {string} itemId */

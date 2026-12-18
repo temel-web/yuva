@@ -184,9 +184,13 @@ export function regularProductAmount(host, currency = readCurrency(host)) {
 /** @param {HTMLElement} host @param {{currency?: string}} [options] */
 export function showPrice(host, options = {}) {
   const output = host.shadowRoot.querySelector("[data-price]");
+  const priceSlot = host.shadowRoot.querySelector('slot[name="price"]');
+  const priceElement = host.field?.("price") ?? host.querySelector(':scope > [slot="price"]');
+  const isTemplatePlaceholder = Boolean(priceElement && !priceElement.hasAttribute("value"));
   const currency = options.currency ?? readCurrency(host);
   const state = resolvedPriceState(host, currency);
   if (state.status === "loading") {
+    if (priceSlot) priceSlot.hidden = true;
     output.hidden = false;
     output.setAttribute("aria-busy", "true");
     return;
@@ -196,8 +200,10 @@ export function showPrice(host, options = {}) {
   if (amount === null) {
     output.replaceChildren();
     output.hidden = true;
+    if (priceSlot) priceSlot.hidden = !isTemplatePlaceholder;
     return;
   }
+  if (priceSlot) priceSlot.hidden = true;
   output.hidden = false;
   if (state.reduced === null) {
     output.textContent = money(amount, currency, host);
