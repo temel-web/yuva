@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commitOid": "8af4a463005be5f7c228aaaeb2f5c88fcfb06068",
+  "commitOid": "b33583f1a1bd7e7d8962f89d4169ede2fa7c5fcc",
   "pages": {
     "yuva.demo.temel.page/": {
       "contentHash": "6bfab120ef6a4cfaa135af9d6f82d823",
@@ -815,8 +815,8 @@
       "lastmod": "2026-12-17T16:51:48Z"
     },
     "yuva.demo.temel.page/lighting/": {
-      "contentHash": "7e51731d18825026bd6d056f22e65f9b",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "bf65fd287068c5f64d620e0fb46a1dea",
+      "lastmod": "2026-12-19T17:19:39Z"
     },
     "yuva.demo.temel.page/products/bedroom/movian-corona-sideboard.html": {
       "contentHash": "8354d29a1089c6c6c21c06312d6383cb",
