@@ -102,6 +102,9 @@ export class YuvaProductCard extends StoreElement {
   }
 
   update() {
+    this.setRole(
+      this.parentElement?.localName === "yuva-product-grid" ? "listitem" : null,
+    );
     const hasDisplayName = Boolean(this.text("display-name"));
     this.#titleLink.classList.toggle("has-display-name", hasDisplayName);
     this.#titleLink.setAttribute(

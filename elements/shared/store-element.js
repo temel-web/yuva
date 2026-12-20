@@ -140,6 +140,11 @@ export class StoreElement extends TemelElement(HTMLElement) {
     else this.#internals.states.delete(name);
   }
 
+  /** @param {string | null} role */
+  setRole(role) {
+    this.#internals.role = role;
+  }
+
   /** @param {string} name @returns {HTMLSlotElement | null} */
   slotFor(name) {
     return findLayoutSlot(this.shadowRoot, name);
