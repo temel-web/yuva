@@ -1966,9 +1966,6 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       if (existingNode.getAttribute("data-reduced") !== reducedAttr) {
         attrPatch["data-reduced"] = reducedAttr;
       }
-      if (existingNode.hasAttribute("data-regular")) {
-        attrPatch["data-regular"] = null;
-      }
       if (Object.keys(attrPatch).length > 0) {
         mutation.updateElementAttributes(existingNode, attrPatch);
       }
