@@ -1,38 +1,38 @@
 {
   "version": 1,
-  "commitOid": "5f5d64ad9e9e25672a4a1507e25c58ce31948dea",
+  "commitOid": "abe3f176d28b164da1c5f756b39c64bcce8f221e",
   "pages": {
     "yuva.demo.temel.page/": {
-      "contentHash": "6bfab120ef6a4cfaa135af9d6f82d823",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "1bb0438f8f550f0c6f2ac8afbb57da57",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/bedroom/": {
-      "contentHash": "b1f0357caec55a6a98b62bee7fcec0d2",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "07515b9c8405b1e3701ff17fcc3d85cc",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/campaigns/winter.html": {
-      "contentHash": "2b7426a8983ef51e65a293f720e14526",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "c08895b76f7cd44163c13559dc725c21",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/de/": {
-      "contentHash": "a392da190cb027497232306ad726928c",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "035328374f18061fa2d6b310e8a2c700",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/de/bedroom/": {
-      "contentHash": "eb41944e64d4e4848f4c3f43ff980f19",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "1c0628fb92365ed128bf62ae1fffba17",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/de/campaigns/winter.html": {
-      "contentHash": "39b5eb0d90b9bc62d21bab43fbee1ab4",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "dfa617e833b703650c3ab59dddf063ae",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/de/decor/": {
-      "contentHash": "4f2cbaa450d4f0be12c374286bf03e46",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "2927c19074d711783b66dfdc9fbefb5a",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/de/lighting/": {
-      "contentHash": "7a2ee9966d794a867ef107f5376f5cc4",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "d24d451a553fbb92de9e0a7dac3866e5",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/de/products/bedroom/movian-corona-sideboard.html": {
       "contentHash": "b1a09856bb22626d5759cbed6fd90f51",
@@ -387,20 +387,20 @@
       "lastmod": "2026-12-17T16:51:48Z"
     },
     "yuva.demo.temel.page/de/rugs/": {
-      "contentHash": "c2069d2e7f1d7af09e543934d160c290",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "d9301dc5d47266dbd6638cc3dce247a7",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/de/seating/": {
-      "contentHash": "35da0b557d3ad32aa688a8ef0a79ad46",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "a3cea7a326511095411079a8f2b6f37e",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/de/tables/": {
-      "contentHash": "d72b9fd4b2058690b6d3f19235d71f6d",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "9b85a8537cef6eafa1c6945a6dcfd27d",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/decor/": {
-      "contentHash": "3d440b1ce7cefa005376c69876508d55",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "9cb094d226d9e19bebab9996931fc1cd",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/fr-ch/products/decor/rivet-bohemian-stripe-pillow.html": {
       "contentHash": "3a73c1aee0c9c0410226ff743687243f",
@@ -431,24 +431,24 @@
       "lastmod": "2026-12-17T16:51:48Z"
     },
     "yuva.demo.temel.page/fr/": {
-      "contentHash": "72859b0d4efeba89aa906652235b541a",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "8e23672b4134a7d32b2e1f128d457c17",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/fr/bedroom/": {
-      "contentHash": "3ab6ce89035042191580a4fe795c16f8",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "c7c53ded324a816c5d86b66d1a63ccd5",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/fr/campaigns/winter.html": {
-      "contentHash": "621a81538da9331c679673695d03ddcb",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "ae84294f2ae233f526ca32058c54cd40",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/fr/decor/": {
-      "contentHash": "c8bf9c0d9bb7b06cf1d9d760e2e230d4",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "ae3cf604686207ea742aec994699e3fc",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/fr/lighting/": {
-      "contentHash": "821c52ca99952e66f3b24f08544552b6",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "a3cdbacfbdd3ffc8296b8fcb8f38af0a",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/fr/products/bedroom/movian-corona-sideboard.html": {
       "contentHash": "de60617fb0651d3d17c34876ef4be903",
@@ -803,20 +803,20 @@
       "lastmod": "2026-12-17T16:51:48Z"
     },
     "yuva.demo.temel.page/fr/rugs/": {
-      "contentHash": "64e180818431239ae21b596a70785b42",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "f9473bbcd9886c2665e6a846ce1cee25",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/fr/seating/": {
-      "contentHash": "34e603329119c5a78189d478a8d66674",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "b625fbfd05c9f7dd4090ea33fc3a40ea",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/fr/tables/": {
-      "contentHash": "173902a4b990a6f54cfedc17fb066c0f",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "d693305cd9d351fd21986fb527c3fc1d",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/lighting/": {
-      "contentHash": "bf65fd287068c5f64d620e0fb46a1dea",
-      "lastmod": "2026-12-19T17:19:39Z"
+      "contentHash": "ded7d2e2c72d188b9516de941073adbb",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/products/bedroom/movian-corona-sideboard.html": {
       "contentHash": "8354d29a1089c6c6c21c06312d6383cb",
@@ -1171,16 +1171,16 @@
       "lastmod": "2026-12-17T16:51:48Z"
     },
     "yuva.demo.temel.page/rugs/": {
-      "contentHash": "749ed342fa1c09c11838486be20bd9be",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "c205ca330f5b31c22a1a06f2f2dfb99d",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/seating/": {
-      "contentHash": "80dafeeef14782ea5a15ea1026e843aa",
-      "lastmod": "2026-12-19T19:29:32Z"
+      "contentHash": "d92b03009c3946e45b3da754d2f71c39",
+      "lastmod": "2026-12-20T10:48:55Z"
     },
     "yuva.demo.temel.page/tables/": {
-      "contentHash": "74de02b7fbcddf1372efec1ec63f905f",
-      "lastmod": "2026-12-17T16:51:48Z"
+      "contentHash": "0de109a0f519665ff8cdb60301b7e12b",
+      "lastmod": "2026-12-20T10:48:55Z"
     }
   }
 }
