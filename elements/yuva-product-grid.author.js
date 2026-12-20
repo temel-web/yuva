@@ -26,7 +26,7 @@ YuvaProductGrid.temel = createAuthorContract({
     },
   },
   slots: {
-    default: elementSlot("Products", ["yuva-product-card", "temel-query"], null),
+    default: elementSlot("Products", ["yuva-product-card"], null),
     heading: textSlot("Heading", "rte-document-v1"),
     summary: textSlot("Introduction", "rte-document-v1"),
   },
