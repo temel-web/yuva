@@ -95,6 +95,18 @@ const styles = css`
     color: var(--status-warning);
     font-weight: var(--weight-semibold);
   }
+  .override-banner {
+    margin: 0;
+    padding: var(--space-3) var(--space-5);
+    background: var(--surface-panel);
+    color: var(--text-secondary);
+    font: var(--type-caption);
+  }
+  .override-banner.is-warning {
+    background: var(--status-warning-bg);
+    color: var(--status-warning);
+    font-weight: var(--weight-medium);
+  }
   .toolbar {
     display: grid;
     gap: var(--space-5);
@@ -318,6 +330,20 @@ const styles = css`
     background: var(--status-warning-bg);
     color: var(--status-warning);
     font-weight: var(--weight-semibold);
+  }
+  .override-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0 var(--space-2);
+    border: var(--border-width) solid var(--border-default);
+    background: var(--surface-panel);
+    color: var(--text-primary);
+    font-weight: var(--weight-semibold);
+  }
+  .override-chip.is-warning {
+    border-color: var(--status-warning);
+    background: var(--status-warning-bg);
+    color: var(--status-warning);
   }
   .card-prices.is-unpriced {
     color: var(--status-warning);
@@ -556,6 +582,22 @@ const styles = css`
     font: var(--type-caption);
     font-weight: var(--weight-medium);
   }
+  .override-banner {
+    margin: 0;
+    padding: var(--space-4) var(--space-5);
+    border: var(--border-width) solid var(--border-default);
+    border-radius: var(--radius-xs);
+    background: var(--surface-panel);
+    color: var(--text-primary);
+    font: var(--type-caption);
+    font-weight: var(--weight-medium);
+    line-height: var(--leading-body);
+  }
+  .override-banner.is-warning {
+    border-color: var(--status-warning);
+    background: var(--status-warning-bg);
+    color: var(--status-warning);
+  }
   .readonly-note {
     margin: 0;
     color: var(--text-muted);
@@ -687,6 +729,8 @@ const styles = css`
       forced-color-adjust: none;
     }
     .missing-chip,
+    .override-chip,
+    .override-banner,
     .error-banner,
     .remove-panel {
       border: 1px solid CanvasText;
@@ -848,6 +892,7 @@ const selectedDetailTemplate = html`
       </button>
     </div>
   </section>
+  <p class="override-banner" data-override-banner hidden></p>
   <div class="currency-grid"></div>
   <p id="price-error-banner" class="error-banner" data-price-error hidden></p>
   <p class="status-banner" hidden></p>
@@ -866,6 +911,7 @@ const selectedDetailTemplate = html`
   <div class="actions" data-primary-actions>
     <button type="button" class="primary" data-action="save">Save prices</button>
     <button type="button" data-action="reset">Reset</button>
+    <button type="button" data-action="reset-override" hidden>Reset to main</button>
     <button type="button" data-action="clear-reduced">Clear reductions</button>
     <button type="button" class="danger" data-action="remove">Remove price</button>
   </div>
@@ -1559,6 +1605,10 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       this.#detailPane.querySelector('input[data-kind="regular"]')?.focus();
       return;
     }
+    if (action === "reset-override") {
+      this.#resetSelectedOverride();
+      return;
+    }
     if (action === "clear-reduced" && this.#draft) {
       for (const { code } of PRICE_CURRENCIES) this.#draft.reduced[code] = "";
       this.#draftError = "";
@@ -1577,6 +1627,38 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     if (action === "cancel-remove") {
       this.#cancelRemovePrice({ restoreFocus: true });
     }
+  }
+
+  #resetSelectedOverride() {
+    if (!this.#isEditable || !this.#selectedItemId || !this.#editorBridge?.dataOverrides) return;
+    const itemId = this.#selectedItemId;
+    const record = this.#recordsByItemId.get(itemId);
+    if (!record) return;
+    const dataOverrides = this.#editorBridge.dataOverrides;
+    let didChange = false;
+    this.#editorBridge.transact({
+      label: `Reset price override for ${itemId}`,
+      apply: (mutation) => {
+        for (const { code } of PRICE_CURRENCIES) {
+          const node = record.nodes[code];
+          if (!node?.isConnected) continue;
+          const state = dataOverrides.entryState(node);
+          if (state?.kind === "added") {
+            mutation.deleteElement(node);
+            didChange = true;
+          } else if (mutation.resetEntry(node)) {
+            didChange = true;
+          }
+        }
+      },
+    });
+    if (!didChange) return;
+    this.#resetRemoveState();
+    this.#draft = null;
+    this.#draftError = "";
+    this.#statusMessage = `Reset ${itemId} to baseline prices.`;
+    this.#syncFromDom();
+    this.#announceStatus(this.#statusMessage);
   }
 
   #resetRemoveState() {
@@ -2274,6 +2356,13 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       chip.textContent = "Reduced";
       meta.append(document.createTextNode(" "), chip);
     }
+    const overrideBadge = this.#recordOverrideBadge(record);
+    if (overrideBadge) {
+      const chip = document.createElement("span");
+      chip.className = overrideBadge.isWarning ? "override-chip is-warning" : "override-chip";
+      chip.textContent = overrideBadge.label;
+      meta.append(document.createTextNode(" "), chip);
+    }
     const pricesEl = card.querySelector(".card-prices");
     for (const [index, { code: currencyCode }] of PRICE_CURRENCIES.entries()) {
       if (index > 0) pricesEl.append(document.createTextNode(" "));
@@ -2687,15 +2776,101 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     const isBusy = this.#removePhase === "checking";
     const saveButton = this.#detailPane.querySelector('[data-action="save"]');
     const resetButton = this.#detailPane.querySelector('[data-action="reset"]');
+    const resetOverrideButton = this.#detailPane.querySelector('[data-action="reset-override"]');
     const clearButton = this.#detailPane.querySelector('[data-action="clear-reduced"]');
     const removeButton = this.#detailPane.querySelector('[data-action="remove"]');
+    const overrideInfo = this.#selectedOverrideSummary();
+    this.#updateOverrideBanner(overrideInfo);
     if (saveButton) saveButton.disabled = !this.#isEditable || !isDirty || isBusy;
     if (resetButton) resetButton.disabled = !this.#isEditable || !isDirty || isBusy;
+    if (resetOverrideButton) {
+      resetOverrideButton.hidden = !overrideInfo.isOverrideMode;
+      resetOverrideButton.disabled = !this.#isEditable || !overrideInfo.hasOverridden || isBusy;
+    }
     if (clearButton) clearButton.disabled = !this.#isEditable || !hasReduced || isBusy;
     if (removeButton) {
-      removeButton.disabled = !this.#isEditable || isBusy;
+      const inheritedBlocked = overrideInfo.isOverrideMode && overrideInfo.hasInherited;
+      removeButton.hidden = inheritedBlocked;
+      removeButton.disabled = !this.#isEditable || isBusy || inheritedBlocked;
       removeButton.textContent = "Remove price";
     }
+  }
+
+  #recordOverrideBadge(record) {
+    const dataOverrides = this.#editorBridge?.dataOverrides ?? null;
+    if (!dataOverrides) return null;
+    let hasOverridden = false;
+    let hasAdded = false;
+    let isWarning = false;
+    for (const { code } of PRICE_CURRENCIES) {
+      const state = dataOverrides.entryState(record.nodes[code] ?? null);
+      if (!state) continue;
+      if (state.kind === "overridden") {
+        hasOverridden = true;
+        if (state.isUpstreamChanged) isWarning = true;
+      } else if (state.kind === "added") {
+        hasAdded = true;
+      }
+    }
+    if (hasOverridden) {
+      return { label: isWarning ? "Override (main changed)" : "Override", isWarning };
+    }
+    if (hasAdded) return { label: "Branch only", isWarning: false };
+    return null;
+  }
+
+  #selectedOverrideSummary() {
+    const dataOverrides = this.#editorBridge?.dataOverrides ?? null;
+    const record = this.#selectedItemId ? this.#recordsByItemId.get(this.#selectedItemId) : null;
+    if (!dataOverrides || !record) {
+      return {
+        isOverrideMode: false,
+        hasInherited: false,
+        hasOverridden: false,
+        isUpstreamChanged: false,
+        upstreamParts: [],
+      };
+    }
+    let hasInherited = false;
+    let hasOverridden = false;
+    let isUpstreamChanged = false;
+    const upstreamParts = [];
+    for (const { code, label } of PRICE_CURRENCIES) {
+      const state = dataOverrides.entryState(record.nodes[code] ?? null);
+      if (!state) continue;
+      if (state.kind !== "added") hasInherited = true;
+      if (state.kind === "overridden") {
+        hasOverridden = true;
+        if (state.isUpstreamChanged) isUpstreamChanged = true;
+        const formatted = formatUpstreamPrice(state.upstream, code);
+        if (formatted) upstreamParts.push(`${label} ${formatted}`);
+      }
+    }
+    return {
+      isOverrideMode: true,
+      hasInherited,
+      hasOverridden,
+      isUpstreamChanged,
+      upstreamParts,
+    };
+  }
+
+  #updateOverrideBanner(info) {
+    const banner = this.#detailPane.querySelector("[data-override-banner]");
+    if (!banner) return;
+    if (!info.isOverrideMode || !info.hasOverridden) {
+      banner.hidden = true;
+      banner.textContent = "";
+      banner.classList.remove("is-warning");
+      return;
+    }
+    const baseline =
+      info.upstreamParts.length > 0 ? ` Baseline: ${info.upstreamParts.join(", ")}.` : "";
+    banner.hidden = false;
+    banner.classList.toggle("is-warning", info.isUpstreamChanged);
+    banner.textContent = info.isUpstreamChanged
+      ? `Override active. Baseline changed since this override was saved.${baseline}`
+      : `Override active on this branch.${baseline}`;
   }
 
   #renderFormattedPrice(container, regular, reduced, currency) {
@@ -2732,6 +2907,17 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       fallback.textContent = fallbackText;
     }
   }
+}
+
+function formatUpstreamPrice(upstream, currencyCode) {
+  if (!upstream) return "";
+  const regular = parseAmountText(upstream.attributes?.["data-amount"] ?? "");
+  const reduced = parseAmountText(upstream.attributes?.["data-reduced"] ?? "");
+  if (regular !== null && reduced !== null) {
+    return `${formatCurrencyAmount(regular, currencyCode)} (sale ${formatCurrencyAmount(reduced, currencyCode)})`;
+  }
+  if (regular !== null) return formatCurrencyAmount(regular, currencyCode);
+  return upstream.label ?? "";
 }
 
 function itemSortRank(item, isCatalogReady) {
