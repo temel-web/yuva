@@ -30,6 +30,7 @@ const styles = css`
   ::slotted(:is([slot="summary"], [slot^="summary@"])) { color: var(--text-secondary); margin: 0; max-inline-size: 40ch; font-size: var(--text-xl); }
   .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-10) var(--space-8); align-items: stretch; }
   .grid slot { display: contents; }
+  .controls:not(.is-filled) { display: none; }
   @container (min-width: 20rem) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @container (min-width: 36rem) {
     .introduction:has(slot:is([name="heading"], [name^="heading@"]).is-filled):has(slot:is([name="summary"], [name^="summary@"]).is-filled) {
@@ -49,8 +50,8 @@ const styles = css`
 `;
 
 /**
- * A responsive collection of product cards. Rows fit their content, so a query's show-more or
- * paginator control takes only its own height below the cards.
+ * A responsive collection of product cards. Manual Slot assignment keeps query pagination controls
+ * outside the `role="list"` item grid while preserving light-DOM sibling order.
  */
 export class YuvaProductGrid extends StoreElement {
   static preferenceTopics = Object.freeze([]);
@@ -61,16 +62,20 @@ export class YuvaProductGrid extends StoreElement {
         <slot name="heading"></slot>
         <slot name="summary"></slot>
       </div>
-      <div class="grid">
+      <div class="grid" role="list">
         <slot></slot>
+      </div>
+      <div class="controls">
+        <slot name="controls"></slot>
       </div>
     </div>
     <slot name="provenance"></slot>
   `;
+  #handleQueryChangeBound = this.handleQueryChange.bind(this);
 
-  constructor() {
-    super();
-    this.shadowRoot.addEventListener("slotchange", () => this.#syncListSemantics());
+  /** Manual Slot assignment separates `<temel-query>` controls from the `role="list"` item grid. */
+  attachShadow(init) {
+    return super.attachShadow({ ...init, slotAssignment: "manual" });
   }
 
   connectedCallback() {
@@ -78,9 +83,23 @@ export class YuvaProductGrid extends StoreElement {
     if (!root.adoptedStyleSheets.includes(contentStyles)) {
       root.adoptedStyleSheets = [...root.adoptedStyleSheets, contentStyles];
     }
+    this.addEventListener("temel-query-resolved", this.#handleQueryChangeBound);
+    this.addEventListener("temel-query-error", this.#handleQueryChangeBound);
     super.connectedCallback();
   }
+
+  disconnectedCallback() {
+    this.removeEventListener("temel-query-resolved", this.#handleQueryChangeBound);
+    this.removeEventListener("temel-query-error", this.#handleQueryChangeBound);
+    super.disconnectedCallback();
+  }
+
+  handleQueryChange() {
+    this.#assignSlots();
+  }
+
   update() {
+    this.#assignSlots();
     const hasHeading = Boolean(this.text("heading"));
     const hasSummary = Boolean(this.text("summary"));
     const isIntroduced = hasHeading || hasSummary;
@@ -88,28 +107,45 @@ export class YuvaProductGrid extends StoreElement {
     const introduction = this.shadowRoot.querySelector(".introduction");
     introduction.hidden = !isIntroduced;
     introduction.classList.toggle("is-filled", isIntroduced);
-    this.slotFor("heading").classList.toggle("is-filled", hasHeading);
+    const headingSlot = this.slotFor("heading");
+    headingSlot.classList.toggle("is-filled", hasHeading);
     this.slotFor("summary").classList.toggle("is-filled", hasSummary);
-    this.#syncListSemantics();
+    const grid = this.shadowRoot.querySelector(".grid");
+    if (grid) grid.ariaLabelledByElements = headingSlot.assignedElements({ flatten: true });
   }
 
-  #syncListSemantics() {
-    const grid = this.shadowRoot.querySelector(".grid");
-    const defaultSlot = this.slotFor("");
-    if (!grid || !defaultSlot) return;
-    const assigned = defaultSlot
-      .assignedElements({ flatten: true })
-      .filter((element) => !element.hidden && element.localName !== "template");
-    const cards = assigned.filter((element) => element.localName === "yuva-product-card");
-    const isPureCardList = assigned.length > 0 && cards.length === assigned.length;
-    if (isPureCardList) {
-      grid.setAttribute("role", "list");
-    } else {
-      grid.removeAttribute("role");
+  #assignSlots() {
+    const controls = [];
+    for (const slot of this.shadowRoot.querySelectorAll("slot")) {
+      const assigned = [...this.childNodes].filter(function matchesSlot(node) {
+        if (!(node instanceof Element || node instanceof Text)) return false;
+        const slotAttr = node instanceof Element ? (node.getAttribute("slot") ?? "") : "";
+        if (slot.name === "") {
+          return slotAttr === "" && !(node instanceof Element && node.localName === "temel-query");
+        }
+        if (slot.name === "controls") {
+          return (
+            slotAttr === "controls" ||
+            (slotAttr === "" && node instanceof Element && node.localName === "temel-query")
+          );
+        }
+        return slotAttr === slot.name;
+      });
+      if (slot.name === "controls") controls.push(...assigned);
+      assignSlotNodes(slot, assigned);
     }
-    for (const card of cards) {
-      /** @type {any} */ (card).setListItem?.(isPureCardList);
-    }
+    this.shadowRoot
+      .querySelector(".controls")
+      ?.classList.toggle("is-filled", controls.length > 0);
   }
+}
+
+/** Assign only changed sequences, avoiding redundant slotchange work. */
+function assignSlotNodes(slot, nodes) {
+  const current = slot.assignedNodes();
+  if (current.length === nodes.length && current.every((node, index) => node === nodes[index])) {
+    return;
+  }
+  slot.assign(...nodes);
 }
 customElements.define("yuva-product-grid", YuvaProductGrid);

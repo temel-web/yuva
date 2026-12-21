@@ -101,7 +101,6 @@ export class YuvaProductCard extends StoreElement {
     </div>
     <slot name="provenance"></slot>
   `;
-  #item;
   #card;
   #link;
   #titleLink;
@@ -110,7 +109,6 @@ export class YuvaProductCard extends StoreElement {
 
   constructor() {
     super();
-    this.#item = this.shadowRoot.querySelector(".item");
     this.#card = this.shadowRoot.querySelector(".card");
     this.#link = this.shadowRoot.querySelector(".image-link");
     this.#titleLink = this.shadowRoot.querySelector(".title-link");
@@ -118,13 +116,10 @@ export class YuvaProductCard extends StoreElement {
     this.#catalogueTitleWrap = this.shadowRoot.querySelector("#catalogue-title");
   }
 
-  /** @param {boolean} isListItem */
-  setListItem(isListItem) {
-    if (isListItem) this.#item.setAttribute("role", "listitem");
-    else this.#item.removeAttribute("role");
-  }
-
   update() {
+    this.setRole(
+      this.parentElement?.localName === "yuva-product-grid" ? "listitem" : null,
+    );
     const hasDisplayName = Boolean(this.text("display-name"));
     const activeTitleId = hasDisplayName ? "display-name" : "catalogue-title";
     this.#displayNameWrap.hidden = !hasDisplayName;
