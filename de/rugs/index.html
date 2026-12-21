@@ -3,7 +3,7 @@
   <span slot="title">Teppiche — Yuva</span>
   <p slot="description">Gewebte Jute-, Sisal- und Wollteppiche in verschiedenen Strukturen und Größen für Wohn- und Schlafzimmer bei Yuva.</p>
   <header><temel-reference href="/de/header.html"></temel-reference></header>
-  <main>
+  <main id="main-content" tabindex="-1">
     <temel-hero padding="comfortable" width="wide" id="rugs-temel-hero">
       <h1 slot="heading">Teppiche</h1>
       <div slot="summary">
@@ -27,7 +27,7 @@
         contribution="generated"
       ></temel-provenance></temel-hero
     ><yuva-product-grid
-      ><temel-query path="/de/products/rugs/" limit="100" sort="path"
+      ><h2 slot="heading">Alle Teppiche</h2><temel-query path="/de/products/rugs/" limit="100" sort="path"
         ></temel-query
       ><temel-provenance
         slot="provenance"

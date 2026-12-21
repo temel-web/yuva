@@ -8,7 +8,7 @@ Yuva includes 88 real products with photography, 360° spin views, audience vari
 
 - **Storefront:** `index.html`, category pages (`seating/`, `tables/`, `lighting/`, `rugs/`, `decor/`, `bedroom/`), `campaigns/winter.html`, and `cart/`
 - **Catalog:** 88 products under `products/<category>/<slug>.html` and media under `assets/products/`
-- **Translations:** `de/`, `fr/`, and `fr-ch/`
+- **Translations:** `de/`, `de-ch/`, `fr/`, and `fr-ch/`
 - **Shared content:** `header.html`, `footer.html`, `templates/`, `data/lists.html`, and `data/pricing/prices.html` (source-only EUR, USD, and CHF price lists keyed by source item ID with optional `data-reduced` attributes and zero fragment paths; initial HTML resolves only the locale's currency and currency toggles fetch pure data from `/data/pricing/prices.e.html`)
 - **Components & design:** `elements/`, `import.library.js` (adopted `@temel` elements), `design-system/` (see [DESIGN.md](DESIGN.md)), and `themes/`
 

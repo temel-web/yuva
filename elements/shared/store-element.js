@@ -7,20 +7,24 @@ const foundation = css`
   [hidden] { display: none !important; }
   ::slotted(*) { max-inline-size: 100%; }
   ::slotted(:is(img, temel-picture)) { display: block; inline-size: 100%; block-size: auto; }
-  button, select, input { font: var(--button-font); color: var(--button-color); background: var(--button-background); border: var(--border-width) solid var(--button-border-color); border-radius: var(--radius-sm); min-block-size: var(--button-min-block-size); padding: var(--button-padding-block) var(--button-padding-inline); }
+  button, select, input { font: var(--button-font); color: var(--button-color); background: var(--button-background); border: var(--border-width) solid var(--button-border-color, var(--border-input)); border-radius: var(--radius-sm); min-block-size: var(--button-min-block-size); padding: var(--button-padding-block) var(--button-padding-inline); }
   button { cursor: pointer; }
   button:hover { background: var(--button-background-hover); }
   button:active { background: var(--button-background-active); }
-  button:disabled { cursor: default; opacity: 0.5; }
-  :is(button, select, input, a, canvas):focus-visible { outline: var(--focus-ring-width) solid var(--border-focus); outline-offset: var(--space-2); }
+  button:disabled, button[aria-disabled="true"] { cursor: default; opacity: 0.6; }
+  :is(button, select, input, a, canvas, [tabindex="-1"]):focus-visible { outline: var(--focus-ring-width) solid var(--border-focus); outline-offset: var(--space-2); }
   a { color: var(--text-link); }
   [data-price] { min-block-size: 1lh; }
   [data-price] del { color: var(--text-secondary); font-weight: var(--weight-regular); }
   [data-price] ins { padding: 0 var(--space-3); background: var(--accent); color: var(--text-on-accent); text-decoration: none; }
+  [data-price][data-price-error="true"] { color: var(--status-error); font: var(--type-ui); }
   ::slotted(data[slot="price"]:not([value])) { font: var(--type-ui); font-size: var(--text-sm); color: var(--text-secondary); }
   .muted { color: var(--text-muted); }
   .status { font: var(--type-caption); }
-  .sr-only { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .sr-only { position: absolute; inline-size: 1px; block-size: 1px; padding: 0; margin: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (forced-colors: active) {
+    [data-price] ins { border: 1px solid Highlight; background: Highlight; color: HighlightText; forced-color-adjust: none; }
+  }
 `;
 
 const slottedPriceStyles = css`
@@ -34,6 +38,25 @@ const slottedPriceStyles = css`
     background: var(--accent);
     color: var(--text-on-accent);
     text-decoration: none;
+  }
+  :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"] :is(.sr-only, [data-sr-only]) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @media (forced-colors: active) {
+    :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"] ins {
+      border: 1px solid Highlight;
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
   }
 `;
 

@@ -3,7 +3,7 @@
   <span slot="title">Wohndeko &amp; Accessoires — Yuva</span>
   <p slot="description">Pflanzgefäße aus Keramik, Kissen, Wandkunst und Spiegel für den letzten Schliff im Raum aus dem Demo-Shop Yuva.</p>
   <header><temel-reference href="/de/header.html"></temel-reference></header>
-  <main>
+  <main id="main-content" tabindex="-1">
     <temel-announcement
       padding="comfortable"
       tone="muted"
@@ -39,7 +39,7 @@
         contribution="generated"
       ></temel-provenance></temel-hero
     ><yuva-product-grid
-      ><temel-query path="/de/products/decor/" limit="8" sort="path"
+      ><h2 slot="heading">Alle Dekoartikel</h2><temel-query path="/de/products/decor/" limit="8" sort="path"
         ><yuva-show-more slot="show-more"></yuva-show-more></temel-query
       ><temel-provenance
         slot="provenance"

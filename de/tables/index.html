@@ -3,7 +3,7 @@
   <span slot="title">Couch- &amp; Esstische — Yuva</span>
   <p slot="description">Esstischgruppen aus Massivholz, Satztische, Nachttische und Konsolentische für jeden Raum im Demo-Shop Yuva.</p>
   <header><temel-reference href="/de/header.html"></temel-reference></header>
-  <main>
+  <main id="main-content" tabindex="-1">
     <temel-hero padding="comfortable" width="wide">
       <h1 slot="heading">Tische</h1>
       <div slot="summary">
@@ -27,7 +27,7 @@
         contribution="generated"
       ></temel-provenance></temel-hero
     ><yuva-product-grid
-      ><temel-query path="/de/products/tables/" limit="100" sort="path"
+      ><h2 slot="heading">Alle Tische</h2><temel-query path="/de/products/tables/" limit="100" sort="path"
         ></temel-query
       ><temel-provenance
         slot="provenance"

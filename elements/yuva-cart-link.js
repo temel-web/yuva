@@ -1,19 +1,15 @@
 import { languagePath } from "/@/runtime/language-paths.js";
+import { PageContextLinkController } from "/@/runtime/page-context.js";
 import { css, html } from "/@/runtime/temel-element.js";
 
 import { StoreElement } from "./shared/store-element.js";
-import { readCart } from "./shared/store-preferences.js";
-
-const compactQuantity = new Intl.NumberFormat(undefined, {
-  notation: "compact",
-  maximumSignificantDigits: 2,
-  useGrouping: false,
-});
+import { contentLanguage, readCart } from "./shared/store-preferences.js";
 
 const styles = css`
   :host { container-type: normal; display: inline-block; }
   a { display: inline-flex; align-items: center; gap: var(--space-4); padding: var(--space-4); min-block-size: var(--space-11); min-inline-size: var(--space-11); max-inline-size: 100%; color: var(--text-primary); text-decoration: none; font: var(--type-ui-strong); }
   a:hover { color: var(--text-link); }
+  a[aria-current="page"] { background: var(--surface-selected); }
   a:hover .label { text-decoration: underline; text-underline-offset: var(--space-2); }
   svg { flex: none; inline-size: var(--space-7); block-size: var(--space-7); fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
   .label { max-inline-size: 12ch; overflow-wrap: anywhere; }
@@ -21,7 +17,7 @@ const styles = css`
   .count { font: var(--type-ui); font-variant-numeric: tabular-nums; color: var(--text-secondary); }
   @container (max-width: 40rem) {
     a { gap: var(--space-3); padding-inline: var(--space-2); }
-    .label { position: absolute; inline-size: var(--space-1); block-size: var(--space-1); overflow: hidden; clip-path: inset(50%); }
+    .label { position: absolute; inline-size: var(--space-1); block-size: var(--space-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .count { font: var(--type-caption); font-variant-numeric: tabular-nums; }
   }
 `;
@@ -45,30 +41,58 @@ export class YuvaCartLink extends StoreElement {
   #link;
   #count;
   #accessibleCount;
+  #pageContextLinks;
   constructor() {
     super();
     this.#link = this.shadowRoot.querySelector("a");
     this.#count = this.shadowRoot.querySelector(".count");
     this.#accessibleCount = this.shadowRoot.querySelector(".sr-only");
+    this.#pageContextLinks = new PageContextLinkController(this);
+  }
+  connectedCallback() {
+    super.connectedCallback();
+    this.#syncPageContextLink();
+  }
+  disconnectedCallback() {
+    this.#pageContextLinks.disconnect();
+    super.disconnectedCallback();
   }
   attributeChangedCallback() {
     this.update();
   }
   update() {
     if (!this.#link) return;
-    this.#link.href = languagePath(
+    const href = languagePath(
       this.getAttribute("href") ?? "/cart/",
       this.ownerDocument,
     );
+    this.#link.href = href;
+    if (this.isConnected) this.#syncPageContextLink();
     let items = [];
     try {
       items = readCart();
-    } catch {}
+    } catch (error) {
+      if (!(error instanceof DOMException)) throw error;
+    }
     const count = items.reduce((total, item) => total + item.quantity, 0);
+    const formatter = new Intl.NumberFormat(contentLanguage(this) || undefined, {
+      notation: "compact",
+      maximumSignificantDigits: 2,
+      useGrouping: false,
+    });
     this.#count.textContent =
-      count < 1000 ? String(count) : compactQuantity.format(count);
-    this.#accessibleCount.textContent = String(count);
+      count < 1000 ? String(count) : formatter.format(count);
+    this.#accessibleCount.textContent = ` (${count})`;
     this.setState("empty", count === 0);
+  }
+  #syncPageContextLink() {
+    try {
+      this.#pageContextLinks.update();
+    } catch (error) {
+      if (error?.code !== "page_context_unavailable" && error?.code !== "page_context_invalid") {
+        throw error;
+      }
+    }
   }
 }
 customElements.define("yuva-cart-link", YuvaCartLink);

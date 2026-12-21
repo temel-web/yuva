@@ -23,8 +23,18 @@ const authorSchema = Object.freeze({
     },
   },
   slots: {
-    order: ["default"],
+    order: ["label", "default"],
     configs: {
+      label: {
+        isTemplatable: true,
+        kind: "text",
+        label: "Navigation label",
+        description: "Accessible landmark label for the category navigation.",
+        format: "plain",
+        minCharacters: 0,
+        maxCharacters: 60,
+        inlineEditable: true,
+      },
       default: {
         kind: "element",
         label: "Category links",

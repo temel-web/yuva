@@ -1,6 +1,7 @@
 import { YuvaProductCard, getReferences } from "./yuva-product-card.js";
 import {
   createAuthorContract,
+  priceLabelSlots,
   productSlots,
   referenceSlot,
   elementSlot,
@@ -22,6 +23,7 @@ YuvaProductCard.temel = createAuthorContract({
     title: productSlotsByName.title,
     image: productSlotsByName.image,
     ...productSlotsByName,
+    ...priceLabelSlots(),
     "display-name": textSlot("Display name"),
     action: elementSlot("Cart action", ["yuva-add-to-cart"]),
   },

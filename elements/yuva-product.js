@@ -1,6 +1,7 @@
 import { css, html } from "/@/runtime/temel-element.js";
 import { StoreElement } from "./shared/store-element.js";
 import {
+  PRICE_LABEL_SLOTS,
   PRODUCT_FIELDS,
   productPath,
   showPrice,
@@ -42,8 +43,9 @@ const styles = css`
   .heading slot::slotted(:is([slot="title"], [slot^="title@"], [slot="display-name"], [slot^="display-name@"])) { margin: 0; font: var(--weight-regular) clamp(var(--text-4xl), 6.4cqi, 5rem)/0.96 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
   ::slotted(:is([slot="summary"], [slot^="summary@"])) { font: var(--weight-regular) var(--text-xl)/var(--leading-body) var(--font-ui); color: var(--text-primary); max-inline-size: 46ch; }
   ::slotted(:is([slot="notice"], [slot^="notice@"])) { font: var(--type-ui); font-size: var(--text-sm); color: var(--text-muted); }
-  .price { font: var(--weight-regular) var(--text-4xl)/1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .price { margin: 0; font: var(--weight-regular) var(--text-4xl)/1 var(--font-display); font-variant-numeric: tabular-nums; }
   .facts { display: grid; margin: 0; border-block-start: var(--border-width) solid var(--text-primary); }
+  .facts[hidden], .fact[hidden], .modes[hidden] { display: none; }
   .fact { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(0, 2.4fr); gap: var(--space-7); padding-block: var(--space-6); border-block-end: var(--border-width) solid var(--border-subtle); }
   .fact dt { color: var(--text-secondary); }
   .fact dd { margin: 0; }
@@ -67,6 +69,7 @@ export class YuvaProduct extends StoreElement {
   static preferenceTopics = Object.freeze(["currency"]);
   static temelSlots = [
     ...PRODUCT_FIELDS,
+    ...PRICE_LABEL_SLOTS,
     "display-name",
     "summary",
     "description",
@@ -76,6 +79,8 @@ export class YuvaProduct extends StoreElement {
     "color-label",
     "material-label",
     "dimensions-label",
+    "views-label",
+    "photo-label",
     "gallery",
     "spin",
     "spin-label",
@@ -96,15 +101,16 @@ export class YuvaProduct extends StoreElement {
         </div>
       </header>
       <div class="media">
-        <div class="modes">
-          <button type="button" value="photos"><slot name="photos-label"></slot></button>
-          <button type="button" value="spin"><slot name="spin-label"></slot></button>
+        <span id="views-label" class="sr-only"><slot name="views-label"></slot></span>
+        <div class="modes" role="group" aria-labelledby="views-label">
+          <button type="button" value="photos" aria-controls="product-photos-panel"><slot name="photos-label"></slot></button>
+          <button type="button" value="spin" aria-controls="product-spin-panel"><slot name="spin-label"></slot></button>
         </div>
-        <div class="preview">
+        <div id="product-photos-panel" class="preview">
           <slot name="image"></slot>
           <slot name="gallery"></slot>
         </div>
-        <div class="spin-stage" hidden>
+        <div id="product-spin-panel" class="spin-stage" hidden>
           <slot name="spin"></slot>
         </div>
         <div class="thumbnails"></div>
@@ -112,7 +118,7 @@ export class YuvaProduct extends StoreElement {
       <div class="copy">
         <slot name="summary"></slot>
         <slot name="price" class="price"></slot>
-        <output class="price" data-price hidden></output>
+        <p class="price" data-price hidden></p>
         <slot name="action"></slot>
         <slot name="notice"></slot>
         <dl class="facts">
@@ -133,10 +139,18 @@ export class YuvaProduct extends StoreElement {
         <div class="catalogue"></div>
       </div>
     </article>
+    <div hidden>
+      <slot name="photo-label"></slot>
+      <slot name="regular-price-label"></slot>
+      <slot name="reduced-price-label"></slot>
+      <slot name="price-error"></slot>
+    </div>
     <slot name="provenance"></slot>
   `;
   #heading;
   #catalogue;
+  #modes;
+  #facts;
   #preview;
   #thumbnails;
   #spin;
@@ -164,6 +178,8 @@ export class YuvaProduct extends StoreElement {
     super();
     this.#heading = this.shadowRoot.querySelector(".heading");
     this.#catalogue = this.shadowRoot.querySelector(".catalogue");
+    this.#modes = this.shadowRoot.querySelector(".modes");
+    this.#facts = this.shadowRoot.querySelector(".facts");
     this.#preview = this.shadowRoot.querySelector(".preview");
     this.#thumbnails = this.shadowRoot.querySelector(".thumbnails");
     this.#spin = this.shadowRoot.querySelector(".spin-stage");
@@ -238,6 +254,7 @@ export class YuvaProduct extends StoreElement {
       ),
     );
     if (this.#selectedImage >= this.#images.length) this.#selectedImage = 0;
+    this.#syncFacts();
     this.#syncThumbnails();
     this.#renderGallery();
     this.#watchMainImage();
@@ -251,6 +268,26 @@ export class YuvaProduct extends StoreElement {
       };
       action.update();
     }
+  }
+
+  #syncFacts() {
+    let anyFilled = false;
+    for (const name of ["color", "material", "dimensions"]) {
+      const row = this.#facts.querySelector(`.fact[data-fact="${name}"]`);
+      const hasValue = Boolean(this.text(name));
+      if (row) row.hidden = !hasValue;
+      anyFilled ||= hasValue;
+    }
+    this.#facts.hidden = !anyFilled;
+  }
+
+  #thumbnailLabel(index, alt) {
+    const photoLabel = this.text("photo-label");
+    const total = this.#images.length;
+    const prefix = photoLabel
+      ? `${photoLabel} ${index + 1}/${total}`
+      : `${index + 1}/${total}`;
+    return alt ? `${prefix}: ${alt}` : prefix;
   }
 
   #syncThumbnails() {
@@ -270,9 +307,13 @@ export class YuvaProduct extends StoreElement {
         this.#thumbnailByImage.set(image, button);
         this.#photoByThumbnail.set(button, image);
       }
-      syncThumbnailImage(image, button.querySelector("img"), {
+      const thumbImg = button.querySelector("img");
+      syncThumbnailImage(image, thumbImg, {
         isRevealed: this.#revealedThumbnails.has(button),
       });
+      const alt = thumbImg.alt.trim();
+      thumbImg.alt = "";
+      button.setAttribute("aria-label", this.#thumbnailLabel(index, alt));
       if (this.isConnected && !this.#revealedThumbnails.has(button)) {
         this.#thumbnailObserver.observe(button);
       }
@@ -346,13 +387,20 @@ export class YuvaProduct extends StoreElement {
   }
 
   #revealThumbnail(button) {
+    const thumbImg = button.querySelector("img");
     syncThumbnailImage(
       this.#photoByThumbnail.get(button),
-      button.querySelector("img"),
+      thumbImg,
       {
         isRevealed: true,
       },
     );
+    const alt = thumbImg.alt.trim();
+    thumbImg.alt = "";
+    const index = Number(button.value);
+    if (Number.isInteger(index) && index >= 0) {
+      button.setAttribute("aria-label", this.#thumbnailLabel(index, alt));
+    }
     this.#revealedThumbnails.add(button);
     this.#thumbnailObserver.unobserve(button);
     this.#visibleThumbnails.delete(button);
@@ -384,8 +432,11 @@ export class YuvaProduct extends StoreElement {
         .get(image)
         .setAttribute("aria-pressed", String(index === this.#selectedImage));
     }
+    const hasSpin = Boolean(this.field("spin"));
+    if (!hasSpin) this.#isSpinSelected = false;
+    this.#modes.hidden = !hasSpin;
     this.#preview.hidden = this.#isSpinSelected;
-    this.#thumbnails.hidden = this.#isSpinSelected;
+    this.#thumbnails.hidden = this.#isSpinSelected || this.#images.length <= 1;
     this.#spin.hidden = !this.#isSpinSelected;
     this.#photosButton.setAttribute(
       "aria-pressed",

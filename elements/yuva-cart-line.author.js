@@ -1,6 +1,7 @@
 import { YuvaCartLine, getReferences } from "./yuva-cart-line.js";
 import {
   createAuthorContract,
+  priceLabelSlots,
   productSlots,
   referenceSlot,
   textSlot,
@@ -15,10 +16,13 @@ YuvaCartLine.temel = createAuthorContract({
   slots: {
     source: referenceSlot("Product source"),
     ...productSlots(),
+    ...priceLabelSlots(),
     "display-name": textSlot("Display name"),
     quantity: textSlot("Quantity label"),
     increase: textSlot("Increase"),
     decrease: textSlot("Decrease"),
+    "increase-label": textSlot("Increase quantity label"),
+    "decrease-label": textSlot("Decrease quantity label"),
     remove: textSlot("Remove"),
     updated: textSlot("Confirmation"),
     error: textSlot("Error"),

@@ -19,6 +19,7 @@
     navigation-mode="responsive"
     padding="compact"
     width="wide"
+    ><a slot="skip-link" href="#main-content">Aller au contenu principal</a
     ><temel-site-brand
       slot="brand"
       href="/fr/index.html"
@@ -40,6 +41,7 @@
         provider="openai"
       ></temel-provenance></temel-site-brand
     ><yuva-category-nav slot="navigation" color-scheme="inherit"
+      ><span slot="label">Catégories</span
       ><a href="/fr/seating/index.html">Assises</a
       ><a href="/fr/tables/index.html">Tables</a
       ><a href="/fr/lighting/index.html">Éclairage</a
@@ -64,13 +66,6 @@
     ><temel-language-selector slot="preferences" label-display="hidden"
       ><span>Langue</span
       ><temel-provenance
-        slot="provenance:default"
-        source="ai"
-        evidence="observed"
-        tool="html"
-        contribution="generated"
-      ></temel-provenance
-      ><temel-provenance
         slot="provenance"
         source="ai"
         evidence="observed"
@@ -91,13 +86,6 @@
       variant="quiet"
       label-display="hidden"
       ><span>Mode sombre</span
-      ><temel-provenance
-        slot="provenance:default"
-        source="ai"
-        evidence="observed"
-        tool="html"
-        contribution="generated"
-      ></temel-provenance
       ><temel-provenance
         slot="provenance"
         source="ai"

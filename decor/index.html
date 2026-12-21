@@ -3,7 +3,7 @@
   <span slot="title">Home Decor &amp; Objects — Yuva</span>
   <p slot="description">Ceramic planters, throw pillows, framed wall art, and mirrors to finish the room, from Yuva’s demonstration catalog.</p>
   <header><temel-reference href="/header.html"></temel-reference></header>
-  <main>
+  <main id="main-content" tabindex="-1">
     <temel-announcement
       padding="comfortable"
       tone="muted"
@@ -39,7 +39,7 @@
         contribution="generated"
       ></temel-provenance></temel-hero
     ><yuva-product-grid
-      ><temel-query path="/products/decor/" limit="8" sort="path"
+      ><h2 slot="heading">All decor</h2><temel-query path="/products/decor/" limit="8" sort="path"
         ><yuva-show-more slot="show-more"></yuva-show-more></temel-query
       ><temel-provenance
         slot="provenance"

@@ -16,7 +16,7 @@ const styles = css`
   }
   .links::slotted(a)::after { content: ""; inline-size: var(--space-4); block-size: var(--space-4); border-block-start: var(--border-width-thick) solid currentColor; border-inline-end: var(--border-width-thick) solid currentColor; rotate: 45deg; margin-inline: var(--space-4); flex: none; }
   .links::slotted(a:hover) { background: var(--surface-hover); }
-  .links::slotted(a:focus-visible) { outline: var(--border-width-thick) solid var(--border-focus); outline-offset: var(--space-1); }
+  .links::slotted(a:focus-visible) { outline: var(--focus-ring-width) solid var(--border-focus); outline-offset: var(--space-1); }
   .links::slotted(a[aria-current="page"]) { background: var(--surface-selected); }
   @container (min-width: 40rem) {
     .links { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
@@ -33,9 +33,11 @@ const styles = css`
 /** Native category links whose current-page state follows the surrounding page. */
 export class YuvaCategoryNav extends StoreElement {
   static preferenceTopics = Object.freeze([]);
+  static temelSlots = ["", "label", "provenance"];
   static styles = [...super.styles, styles];
   static template = html`
-    <nav>
+    <nav aria-labelledby="nav-label">
+      <span id="nav-label" class="sr-only"><slot name="label"></slot></span>
       <slot class="links"></slot>
     </nav>
     <slot name="provenance"></slot>

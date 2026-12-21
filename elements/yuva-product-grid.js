@@ -10,7 +10,10 @@ const contentStyles = css`
   yuva-product-grid temel-query-paginator:is(::part(page), ::part(previous), ::part(next)) {
     display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
     min-inline-size: var(--h-control); min-block-size: var(--h-control); padding-inline: var(--space-6);
-    border: var(--border-width) solid var(--border-default); color: var(--text-primary); text-decoration: none;
+    border: var(--border-width) solid var(--border-input); color: var(--text-primary); text-decoration: none;
+  }
+  yuva-product-grid temel-query-paginator:is(::part(page), ::part(previous), ::part(next)):focus-visible {
+    outline: var(--focus-ring-width) solid var(--border-focus); outline-offset: var(--space-2);
   }
   yuva-product-grid temel-query-paginator::part(current) {
     background: var(--text-primary); border-color: var(--text-primary); color: var(--background-color);
@@ -21,8 +24,7 @@ const styles = css`
   :host { padding: var(--space-12) max(clamp(var(--space-7), 4%, var(--space-11)), calc((100% - 80rem) / 2)) var(--space-13); }
   :host(:state(introduced)) { padding-block: var(--space-13) var(--space-13); }
   .introduction { display: grid; gap: var(--space-7); align-items: end; margin-block-end: var(--space-10); }
-  .introduction:not(.is-filled) { position: absolute; inline-size: var(--space-1); block-size: var(--space-1); margin: 0; gap: 0; overflow: clip; }
-  .introduction:not(.is-filled) slot { grid-area: 1 / 1; }
+  .introduction[hidden] { display: none; }
   .introduction slot { display: block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
   ::slotted(:is([slot="heading"], [slot^="heading@"])) { margin: 0; font: var(--weight-regular) clamp(var(--text-4xl), 5.6cqi, 5rem)/0.98 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; max-inline-size: 18ch; }
   ::slotted(:is([slot="summary"], [slot^="summary@"])) { color: var(--text-secondary); margin: 0; max-inline-size: 40ch; font-size: var(--text-xl); }
@@ -56,10 +58,10 @@ export class YuvaProductGrid extends StoreElement {
   static styles = [...super.styles, styles];
   static template = html`
     <div class="collection">
-      <header class="introduction">
+      <div class="introduction" hidden>
         <slot name="heading"></slot>
         <slot name="summary"></slot>
-      </header>
+      </div>
       <div class="grid" role="list">
         <slot></slot>
       </div>
@@ -100,9 +102,11 @@ export class YuvaProductGrid extends StoreElement {
     this.#assignSlots();
     const hasHeading = Boolean(this.text("heading"));
     const hasSummary = Boolean(this.text("summary"));
-    this.setState("introduced", hasHeading || hasSummary);
+    const isIntroduced = hasHeading || hasSummary;
+    this.setState("introduced", isIntroduced);
     const introduction = this.shadowRoot.querySelector(".introduction");
-    introduction.classList.toggle("is-filled", hasHeading || hasSummary);
+    introduction.hidden = !isIntroduced;
+    introduction.classList.toggle("is-filled", isIntroduced);
     const headingSlot = this.slotFor("heading");
     headingSlot.classList.toggle("is-filled", hasHeading);
     this.slotFor("summary").classList.toggle("is-filled", hasSummary);

@@ -81,6 +81,25 @@
     color: var(--text-on-accent);
     text-decoration: none;
   }
+  :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"] :is(.sr-only, [data-sr-only]) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @media (forced-colors: active) {
+    :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"] ins {
+      border: 1px solid Highlight;
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+  }
   @media (scripting: none) {
     :is(yuva-product, yuva-product-card, yuva-cart-line) > data[slot="price"] {
       display: block;

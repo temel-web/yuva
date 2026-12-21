@@ -10,7 +10,7 @@ web
 
 Yuva is a native Temel demonstration store for furniture, lighting, rugs, decor, and bedroom
 storage. Nothing is for sale. Prices are illustrative and the cart ends at a subtotal.
-These facts come from `/Users/ilyas/git/yuva/README.md` and the existing authored pages.
+These facts come from `README.md` and the existing authored pages.
 
 ## Users
 

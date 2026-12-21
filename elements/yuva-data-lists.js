@@ -1,39 +1,20 @@
 import { TemelElement, css, html } from "/@/runtime/temel-element.js";
 import "/@/runtime/temel-provenance.js";
 
-const LISTS = new Map([
-  [
-    "categories",
-    {
-      title: "Categories",
-      summary:
-        "The main groups for furniture and decor, from seating and tables to lighting, rugs, and bedroom storage. Choose the group that best describes the product.",
-    },
-  ],
-  [
-    "brands",
-    {
-      title: "Brands",
-      summary:
-        "The brand names used across the catalog. A shared list keeps the same brand written consistently on every product. Choose the name that matches the product's brand.",
-    },
-  ],
-  [
-    "colors",
-    {
-      title: "Colors & finishes",
-      summary:
-        "Colors, wood tones, and surface finishes, including single shades and combinations such as Black/Antique Brass. Choose the label that describes the product's appearance.",
-    },
-  ],
-  [
-    "materials",
-    {
-      title: "Materials",
-      summary:
-        "What a product is made from: wood, metal, glass, textiles, and mixed materials. Detailed entries retain the full construction or upholstery description. Choose the entry that matches the material specification.",
-    },
-  ],
+const LIST_IDS = Object.freeze(["categories", "brands", "colors", "materials"]);
+const LABEL_SLOTS = Object.freeze([
+  "heading",
+  "intro",
+  "entry-singular",
+  "entry-plural",
+  "categories-title",
+  "categories-summary",
+  "brands-title",
+  "brands-summary",
+  "colors-title",
+  "colors-summary",
+  "materials-title",
+  "materials-summary",
 ]);
 
 const styles = css`
@@ -45,8 +26,8 @@ const styles = css`
     color: var(--text-primary);
     font: var(--type-ui);
   }
-  main { max-inline-size: 70rem; margin-inline: auto; }
-  header { display: grid; gap: var(--space-4); padding-block-end: var(--space-9); }
+  .app { max-inline-size: 70rem; margin-inline: auto; }
+  .app-header { display: grid; gap: var(--space-4); padding-block-end: var(--space-9); }
   h1 { margin: 0; font: var(--type-title); }
   p { margin: 0; max-inline-size: 80ch; color: var(--text-secondary); line-height: var(--leading-body); }
   nav { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8); }
@@ -60,23 +41,20 @@ const styles = css`
   section p { margin-block-end: var(--space-7); }
   slot { display: block; min-inline-size: 0; }
   ::slotted(temel-data-list) { box-sizing: border-box; inline-size: 100%; margin: 0; }
-  @container (max-width: 25rem) { main { padding: 0; } }
+  @container (max-width: 25rem) { .app { padding: 0; } }
   @media (pointer: coarse) { a { min-block-size: 44px; display: inline-flex; align-items: center; } }
 `;
 
 const layout = html`
-  <main>
-    <header>
-      <h1 id="product-lists">Product lists</h1>
-      <p>
-        Shared choices for categories, brands, colors and finishes, and materials. Keep product
-        details consistent wherever the same values are selected.
-      </p>
+  <div class="app">
+    <div class="app-header">
+      <h1 id="product-lists"></h1>
+      <p class="intro"></p>
       <nav aria-labelledby="product-lists"></nav>
-    </header>
+    </div>
     <div class="entries"></div>
     <slot name="provenance"></slot>
-  </main>
+  </div>
 `;
 
 const navLinkTemplate = html`<a></a>`;
@@ -98,10 +76,13 @@ const sectionTemplate = html`
  * sections. This editing app represents no schema.org entity and emits no JSON-LD.
  */
 export class YuvaDataLists extends TemelElement(HTMLElement) {
-  static temelSlots = ["", "provenance"];
+  static temelSlots = ["", ...LABEL_SLOTS, "provenance"];
 
   #surface;
   #entries;
+  #heading;
+  #intro;
+  #nav;
   #sectionByList = new Map();
   #events = null;
 
@@ -115,15 +96,16 @@ export class YuvaDataLists extends TemelElement(HTMLElement) {
     const fragment = /** @type {DocumentFragment} */ (
       layout.content.cloneNode(true)
     );
-    const nav = fragment.querySelector("nav");
-    for (const [id, details] of LISTS) {
+    this.#heading = fragment.querySelector("#product-lists");
+    this.#intro = fragment.querySelector(".intro");
+    this.#nav = fragment.querySelector("nav");
+    for (const id of LIST_IDS) {
       const link = /** @type {HTMLAnchorElement} */ (
         navLinkTemplate.content.firstElementChild.cloneNode(true)
       );
       link.href = `#${id}`;
       link.dataset.listId = id;
-      link.textContent = details.title;
-      nav.append(link);
+      this.#nav.append(link);
     }
     this.#entries = fragment.querySelector(".entries");
     fragment
@@ -171,7 +153,30 @@ export class YuvaDataLists extends TemelElement(HTMLElement) {
     record?.heading.focus({ preventScroll: true });
   }
 
+  #slotText(name) {
+    for (const child of this.children) {
+      if (child.getAttribute("slot") === name) {
+        return child.textContent?.trim() ?? "";
+      }
+    }
+    return "";
+  }
+
+  #entriesLabel(count) {
+    const unit =
+      count === 1
+        ? this.#slotText("entry-singular")
+        : this.#slotText("entry-plural");
+    return unit ? `${count} ${unit}` : String(count);
+  }
+
   #syncLists() {
+    this.#heading.textContent = this.#slotText("heading");
+    this.#intro.textContent = this.#slotText("intro");
+    for (const link of this.#nav.querySelectorAll("a[data-list-id]")) {
+      const id = /** @type {HTMLElement} */ (link).dataset.listId;
+      link.textContent = this.#slotText(`${id}-title`) || id;
+    }
     const lists = [...this.children].filter(
       (child) => child.localName === "temel-data-list",
     );
@@ -186,13 +191,12 @@ export class YuvaDataLists extends TemelElement(HTMLElement) {
         record = this.#createSection(index);
         this.#sectionByList.set(list, record);
       }
-      const details = LISTS.get(list.id);
-      record.heading.textContent = details?.title ?? list.id;
-      record.summary.textContent = details?.summary ?? "";
+      record.heading.textContent = this.#slotText(`${list.id}-title`) || list.id;
+      record.summary.textContent = this.#slotText(`${list.id}-summary`);
       const count = [...list.children].filter(
         (child) => child.localName === "data" && !child.hidden,
       ).length;
-      record.count.textContent = `${count} entries`;
+      record.count.textContent = this.#entriesLabel(count);
       record.section.hidden = list.hidden;
       const current = this.#entries.children[index] ?? null;
       if (current !== record.section)

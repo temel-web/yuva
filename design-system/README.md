@@ -38,8 +38,8 @@ native scheme resolution while preserving the Light+ and Dark+ values.
 
 Third-party terms are included under `licenses/`:
 
-- Source Sans 3 — SIL Open Font License 1.1;
-- JetBrains Mono — SIL Open Font License 1.1.
+- Source Sans 3: SIL Open Font License 1.1;
+- JetBrains Mono: SIL Open Font License 1.1.
 
 The local Inter and Source Serif 4 variable Latin font assets are also available. Their faces are
 registered in `fonts.css`, their files are under `fonts/`, and their SIL Open Font License 1.1
@@ -97,12 +97,13 @@ The following 287 names are the complete public vocabulary. Exact values remain 
 
 ### Gradients
 
-- `--gradient-hero` adds a soft radial wash to hero backgrounds. Pair it with `--text-primary`.
-- `--gradient-panel` blends raised and panel surfaces. Pair it with `--text-primary`.
-- `--gradient-accent` adds a directional highlight to accent bands. Pair it with `--text-on-accent`.
+- `--gradient-hero` adds a soft radial wash to hero backgrounds. Pair it with primary body text.
+- `--gradient-panel` blends raised and panel surfaces. Pair it with primary body text.
+- `--gradient-accent` adds a directional highlight to accent bands. Pair it with on-accent text.
 
 Apply these tokens as `background-image` over the corresponding solid `background-color`.
-The gradients use semantic colors that resolve in both Light+ and Dark+.
+The gradients use semantic colors that resolve in both Light+ and Dark+. The comment directly above
+a declaration in `styles.css` describes it in the Editor's Background tool.
 
 ### Button presentation
 

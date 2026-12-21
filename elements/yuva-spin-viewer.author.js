@@ -24,6 +24,7 @@ YuvaSpinViewer.temel = createAuthorContract({
     next: textSlot("Next frame"),
     pause: textSlot("Pause"),
     play: textSlot("Play"),
+    "degree-unit": textSlot("Degree unit"),
     loading: textSlot("Loading"),
     error: textSlot("Load error"),
   },

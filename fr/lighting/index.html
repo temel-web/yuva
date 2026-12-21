@@ -6,7 +6,7 @@
   <span slot="title">Éclairage — Yuva</span>
   <p slot="description">Lampes à poser, suspensions et luminaires chaleureux pour les coins lecture et le salon chez Yuva.</p>
   <header><temel-reference href="/fr/header.html"></temel-reference></header>
-  <main>
+  <main id="main-content" tabindex="-1">
     <temel-hero padding="comfortable" width="wide">
       <h1 slot="heading">Éclairage</h1>
       <div slot="summary">
@@ -27,7 +27,7 @@
         contribution="generated"
       ></temel-provenance></temel-hero
     ><yuva-product-grid
-      ><temel-query path="/fr/products/lighting/" limit="100" sort="recent"
+      ><h2 slot="heading">Tous les luminaires</h2><temel-query path="/fr/products/lighting/" limit="100" sort="recent"
         ></temel-query
       ><temel-provenance
         slot="provenance"
