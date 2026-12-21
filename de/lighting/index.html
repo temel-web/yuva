@@ -1,0 +1,43 @@
+<temel-page
+  lang="de"
+  max-width="1440"
+  color-scheme="dark"
+  >
+  <span slot="title">Leuchten — Yuva</span>
+  <p slot="description">Tischleuchten, Pendelleuchten und warmes Raumlicht für Leseecken und Wohnzimmer im Demo-Shop von Yuva.</p>
+  <header><temel-reference href="/de/header.html"></temel-reference></header>
+  <main id="main-content" tabindex="-1">
+    <temel-hero padding="comfortable" width="wide">
+      <h1 slot="heading">Leuchten</h1>
+      <div slot="summary">
+        <p>Um noch eine Seite zu lesen, ohne gleich den ganzen Raum zu erhellen.</p>
+      </div>
+      <temel-provenance
+        slot="provenance:summary"
+        source="ai"
+        evidence="observed"
+        tool="html"
+        contribution="modified"
+      ></temel-provenance>
+      <temel-provenance
+        slot="provenance"
+        source="ai"
+        evidence="observed"
+        tool="html"
+        contribution="generated"
+      ></temel-provenance></temel-hero
+    ><yuva-product-grid
+      ><h2 slot="heading">Alle Leuchten</h2><temel-query path="/de/products/lighting/" limit="100" sort="recent"
+        ></temel-query
+      ><temel-provenance
+        slot="provenance"
+        source="ai"
+        evidence="observed"
+        tool="html"
+        contribution="generated"
+      ></temel-provenance
+    ></yuva-product-grid>
+    <temel-loading-boundary></temel-loading-boundary>
+  </main>
+  <footer><temel-reference href="/de/footer.html"></temel-reference></footer
+></temel-page>
