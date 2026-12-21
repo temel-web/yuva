@@ -41,6 +41,14 @@ export function productSlots() {
   };
 }
 
+export function priceLabelSlots() {
+  return {
+    "regular-price-label": textSlot("Original price label"),
+    "reduced-price-label": textSlot("Sale price label"),
+    "price-error": textSlot("Price error"),
+  };
+}
+
 export function enumAttribute(label, options, defaultValue) {
   return {
     type: "enum",

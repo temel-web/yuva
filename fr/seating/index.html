@@ -3,7 +3,7 @@
   <span slot="title">Canapés et fauteuils — Yuva</span>
   <p slot="description">Canapés en cuir, fauteuils d’appoint et poufs pour le salon et les coins lecture dans le catalogue Yuva.</p>
   <header><temel-reference href="/fr/header.html"></temel-reference></header>
-  <main>
+  <main id="main-content" tabindex="-1">
     <temel-hero padding="comfortable" width="wide">
       <h1 slot="heading">Assises</h1>
       <div slot="summary">
@@ -27,7 +27,7 @@
         contribution="generated"
       ></temel-provenance></temel-hero
     ><yuva-product-grid
-      ><temel-query path="/fr/products/seating/" limit="8" sort="path"
+      ><h2 slot="heading">Toutes les assises</h2><temel-query path="/fr/products/seating/" limit="8" sort="path"
         ><template name="item"
           ><yuva-product-card
             ><temel-reference

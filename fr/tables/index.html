@@ -3,7 +3,7 @@
   <span slot="title">Tables basses et repas — Yuva</span>
   <p slot="description">Tables à manger en bois massif, tables gigognes, chevets et consoles pour le quotidien dans la boutique Yuva.</p>
   <header><temel-reference href="/fr/header.html"></temel-reference></header>
-  <main>
+  <main id="main-content" tabindex="-1">
     <temel-hero padding="comfortable" width="wide">
       <h1 slot="heading">Tables</h1>
       <div slot="summary">
@@ -27,7 +27,7 @@
         contribution="generated"
       ></temel-provenance></temel-hero
     ><yuva-product-grid
-      ><temel-query path="/fr/products/tables/" limit="100" sort="path"
+      ><h2 slot="heading">Toutes les tables</h2><temel-query path="/fr/products/tables/" limit="100" sort="path"
         ><template name="item"
           ><yuva-product-card
             ><temel-reference

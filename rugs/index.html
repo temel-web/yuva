@@ -3,7 +3,7 @@
   <span slot="title">Woven Rugs &amp; Carpets — Yuva</span>
   <p slot="description">Woven jute, sisal, and wool area rugs in varied textures and sizes for living rooms and bedrooms at Yuva.</p>
   <header><temel-reference href="/header.html"></temel-reference></header>
-  <main>
+  <main id="main-content" tabindex="-1">
     <temel-hero padding="comfortable" width="wide" id="rugs-temel-hero">
       <h1 slot="heading">Rugs</h1>
       <div slot="summary">
@@ -27,7 +27,7 @@
         contribution="generated"
       ></temel-provenance></temel-hero
     ><yuva-product-grid
-      ><temel-query path="/products/rugs/" limit="100" sort="path"
+      ><h2 slot="heading">All rugs</h2><temel-query path="/products/rugs/" limit="100" sort="path"
         ><template name="item"
           ><yuva-product-card
             ><temel-reference

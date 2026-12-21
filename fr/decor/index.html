@@ -3,7 +3,7 @@
   <span slot="title">Décoration — Yuva</span>
   <p slot="description">Cache-pots en céramique, coussins, tableaux et miroirs pour parfaire chaque pièce dans la boutique de démo Yuva.</p>
   <header><temel-reference href="/fr/header.html"></temel-reference></header>
-  <main>
+  <main id="main-content" tabindex="-1">
     <temel-announcement
       padding="comfortable"
       tone="muted"
@@ -39,7 +39,7 @@
         contribution="generated"
       ></temel-provenance></temel-hero
     ><yuva-product-grid
-      ><temel-query path="/fr/products/decor/" limit="8" sort="path"
+      ><h2 slot="heading">Toute la décoration</h2><temel-query path="/fr/products/decor/" limit="8" sort="path"
         ><template name="item"
           ><yuva-product-card
             ><temel-reference slot="source"></temel-reference></yuva-product-card></template

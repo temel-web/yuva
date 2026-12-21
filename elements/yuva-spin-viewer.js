@@ -10,6 +10,8 @@ const styles = css`
   .controls button slot { display: inline-block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
   #spin-label { display: block; font: var(--type-caption); color: var(--text-muted); margin-block-end: var(--space-4); }
   #spin-label slot, .status slot { display: block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
+  .status.is-error { color: var(--status-error); }
+  .status:empty { display: none; }
 `;
 
 /** A lazy 36-frame turntable with one owned animation clock. */
@@ -21,6 +23,7 @@ export class YuvaSpinViewer extends StoreElement {
     "next",
     "pause",
     "play",
+    "degree-unit",
     "loading",
     "error",
     "provenance",
@@ -29,13 +32,27 @@ export class YuvaSpinViewer extends StoreElement {
   static styles = [...super.styles, styles];
   static template = html`
     <span id="spin-label"><slot></slot></span>
-    <canvas width="320" height="405" tabindex="0" aria-labelledby="spin-label"></canvas>
+    <canvas
+      width="320"
+      height="405"
+      tabindex="0"
+      role="slider"
+      aria-labelledby="spin-label"
+      aria-valuemin="0"
+      aria-valuemax="350"
+      aria-valuenow="0"
+    ></canvas>
     <div class="controls">
       <button type="button" value="previous"><slot name="previous"></slot></button>
       <button type="button" value="toggle"></button>
       <button type="button" value="next"><slot name="next"></slot></button>
     </div>
-    <div role="status" class="status"></div>
+    <div hidden>
+      <slot name="degree-unit"></slot>
+      <slot name="loading"></slot>
+      <slot name="error"></slot>
+    </div>
+    <div role="status" aria-live="polite" aria-atomic="true" class="status"></div>
     <slot name="provenance"></slot>
   `;
   #canvas;
@@ -46,8 +63,12 @@ export class YuvaSpinViewer extends StoreElement {
   #dragX = null;
   #loadId = 0;
   #loadedSrc = "";
+  #isLoading = false;
   #status;
+  #previousButton;
+  #nextButton;
   #toggle;
+  #controls;
   #controlSubscriptions;
   #animation = new AnimationController({
     element: this,
@@ -64,6 +85,11 @@ export class YuvaSpinViewer extends StoreElement {
     super();
     this.#canvas = this.shadowRoot.querySelector("canvas");
     this.#context = this.#canvas.getContext("2d");
+    this.#controls = this.shadowRoot.querySelector(".controls");
+    this.#previousButton = this.shadowRoot.querySelector(
+      'button[value="previous"]',
+    );
+    this.#nextButton = this.shadowRoot.querySelector('button[value="next"]');
     this.#toggle = this.shadowRoot.querySelector('button[value="toggle"]');
     this.#status = this.shadowRoot.querySelector(".status");
     this.shadowRoot.addEventListener(
@@ -115,9 +141,11 @@ export class YuvaSpinViewer extends StoreElement {
       this.handleAnimationStateChange.bind(this),
       options,
     );
+    this.#syncSliderValue();
   }
   disconnectedCallback() {
     this.#loadId += 1;
+    this.#isLoading = false;
     this.#visibility.disconnect();
     this.#controlSubscriptions.abort();
     this.#animation.disconnect();
@@ -131,6 +159,7 @@ export class YuvaSpinViewer extends StoreElement {
   }
   update() {
     this.#syncToggle();
+    this.#syncSliderValue();
   }
 
   handleAnimationStateChange() {
@@ -152,26 +181,34 @@ export class YuvaSpinViewer extends StoreElement {
 
   async #loadAtlas(src) {
     if (!SPIN_ATLAS_PATH_PATTERN.test(src)) {
-      this.#status.replaceChildren(this.temelSlot("error"));
+      this.#isLoading = false;
+      this.#setStatus(this.text("error"), true);
+      this.#syncToggle();
       return;
     }
     const loadId = ++this.#loadId;
     this.#loadedSrc = src;
+    this.#isLoading = true;
     this.#animation.pause("unloaded");
-    this.#status.replaceChildren(this.temelSlot("loading"));
+    this.#setStatus(this.text("loading"), false);
+    this.#syncToggle();
     const image = new Image();
     image.src = src;
     try {
       await image.decode();
       if (!this.isConnected || loadId !== this.#loadId) return;
       this.#image = image;
-      this.#status.replaceChildren();
+      this.#isLoading = false;
+      this.#setStatus("", false);
       this.#animation.resume("unloaded");
       this.#animation.redraw();
+      this.#syncSliderValue();
       this.#syncToggle();
     } catch (cause) {
       if (!this.isConnected || loadId !== this.#loadId) return;
-      this.#status.replaceChildren(this.temelSlot("error"));
+      this.#isLoading = false;
+      this.#setStatus(this.text("error"), true);
+      this.#syncToggle();
       this.dispatchEvent(
         new CustomEvent("spin-error", {
           bubbles: true,
@@ -180,6 +217,12 @@ export class YuvaSpinViewer extends StoreElement {
         }),
       );
     }
+  }
+
+  #setStatus(message, isError) {
+    this.#status.textContent = message;
+    this.#status.classList.toggle("is-error", isError);
+    this.#status.setAttribute("role", isError ? "alert" : "status");
   }
 
   drawFrame({ delta }) {
@@ -200,37 +243,87 @@ export class YuvaSpinViewer extends StoreElement {
       405,
     );
   }
-  #turn(amount) {
+
+  #syncSliderValue() {
+    if (!this.#canvas) return;
+    const degrees = this.#frame * 10;
+    const unit = this.text("degree-unit");
+    this.#canvas.setAttribute("aria-valuenow", String(degrees));
+    this.#canvas.setAttribute("aria-valuetext", unit ? `${degrees} ${unit}` : `${degrees}°`);
+  }
+
+  #setFrame(frameIndex) {
     this.#animation.pause("interaction");
-    this.#phase = (this.#frame + amount + 36) % 36;
+    this.#phase = ((frameIndex % 36) + 36) % 36;
+    this.#frame = Math.floor(this.#phase);
     this.#animation.redraw();
+    this.#syncSliderValue();
     this.#syncToggle();
   }
+
+  #turn(amount) {
+    this.#setFrame(this.#frame + amount);
+  }
+
+  #togglePlayback() {
+    if (!this.#image) return;
+    if (this.#animation.isPlaying) {
+      this.#animation.pause("interaction");
+    } else {
+      this.#animation.resume("reduced-motion");
+      this.#animation.resume("interaction");
+    }
+    this.#syncToggle();
+  }
+
   #syncToggle() {
     if (!this.#toggle) return;
+    const isUnavailable = !this.#image || this.#isLoading;
     this.#toggle.replaceChildren(
       this.temelSlot(this.#animation.isPlaying ? "pause" : "play"),
     );
-    this.#toggle.disabled = !this.#image;
+    this.#toggle.disabled = isUnavailable;
+    if (this.#previousButton) this.#previousButton.disabled = isUnavailable;
+    if (this.#nextButton) this.#nextButton.disabled = isUnavailable;
+    this.#canvas.setAttribute("aria-busy", String(this.#isLoading));
+    this.#controls?.setAttribute("aria-busy", String(this.#isLoading));
     this.setState("playing", this.#animation.isPlaying);
   }
+
   handleControlClick(event) {
     const button = event
       .composedPath()
       .find((entry) => entry instanceof HTMLButtonElement);
-    if (!button) return;
+    if (!button || button.disabled) return;
     if (button.value === "previous") this.#turn(-1);
     else if (button.value === "next") this.#turn(1);
-    else {
-      if (this.#animation.isPlaying) this.#animation.pause("interaction");
-      else this.#animation.resume("interaction");
-      this.#syncToggle();
-    }
+    else this.#togglePlayback();
   }
+
   handleCanvasKeydown(event) {
-    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-    event.preventDefault();
-    this.#turn(event.key === "ArrowLeft" ? -1 : 1);
+    if (!this.#image) return;
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      this.#turn(-1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      this.#turn(1);
+    } else if (event.key === "PageDown") {
+      event.preventDefault();
+      this.#turn(-3);
+    } else if (event.key === "PageUp") {
+      event.preventDefault();
+      this.#turn(3);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      this.#setFrame(0);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      this.#setFrame(35);
+    } else if (event.key === " ") {
+      event.preventDefault();
+      this.#togglePlayback();
+    }
   }
   handleCanvasPointerdown(event) {
     this.#dragX = event.clientX;

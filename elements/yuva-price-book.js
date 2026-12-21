@@ -114,7 +114,7 @@ const styles = css`
     inline-size: 100%;
     min-block-size: var(--h-control);
     padding: var(--space-4) var(--space-6);
-    border: var(--border-width) solid var(--border-default);
+    border: var(--border-width) solid var(--border-input);
     border-radius: var(--radius-xs);
     background: var(--surface-input);
     color: var(--text-primary);
@@ -167,7 +167,7 @@ const styles = css`
     cursor: default;
   }
   .filter-pill {
-    border: var(--border-width) solid var(--border-subtle);
+    border: var(--border-width) solid var(--border-input);
     background: var(--surface-card);
     color: var(--text-secondary);
     font: var(--type-caption);
@@ -223,7 +223,7 @@ const styles = css`
     inline-size: 100%;
     padding: var(--space-4);
     text-align: start;
-    border: var(--border-width) solid var(--border-subtle);
+    border: var(--border-width) solid var(--border-input);
     border-radius: var(--radius-md);
     background: var(--surface-card);
     color: var(--text-primary);
@@ -343,7 +343,7 @@ const styles = css`
   }
   .show-more {
     justify-self: start;
-    border: var(--border-width) solid var(--border-default);
+    border: var(--border-width) solid var(--border-input);
     background: var(--surface-card);
     color: var(--text-primary);
     font: var(--type-ui-strong);
@@ -422,8 +422,11 @@ const styles = css`
     overflow-wrap: anywhere;
   }
   .link-button {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 24px;
     border: 0;
-    padding: 0;
+    padding: var(--space-1) 0;
     background: transparent;
     color: var(--text-link);
     font: var(--type-caption);
@@ -433,6 +436,10 @@ const styles = css`
     cursor: pointer;
   }
   .product-link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 24px;
+    padding: var(--space-1) 0;
     color: var(--text-link);
     font: var(--type-caption);
     font-weight: var(--weight-semibold);
@@ -519,7 +526,7 @@ const styles = css`
     inline-size: 100%;
     min-block-size: var(--h-control);
     padding: var(--space-3) var(--space-5);
-    border: var(--border-width) solid var(--border-default);
+    border: var(--border-width) solid var(--border-input);
     border-radius: var(--radius-xs);
     background: var(--surface-input);
     color: var(--text-primary);
@@ -565,7 +572,7 @@ const styles = css`
   .add-price-button {
     min-block-size: var(--h-control);
     padding: var(--space-4) var(--space-6);
-    border: var(--border-width) solid var(--border-default);
+    border: var(--border-width) solid var(--border-input);
     border-radius: var(--radius-xs);
     background: transparent;
     color: var(--text-primary);
@@ -601,7 +608,7 @@ const styles = css`
   .actions button.danger-solid {
     background: var(--status-error);
     border-color: var(--status-error);
-    color: var(--background-color);
+    color: light-dark(#ffffff, #1b1020);
   }
   .actions button.danger-solid:hover:not(:disabled) {
     opacity: 0.9;
@@ -650,9 +657,40 @@ const styles = css`
     color: var(--text-secondary);
     text-align: center;
   }
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   :focus-visible {
     outline: var(--focus-ring-width) solid var(--border-focus);
     outline-offset: var(--focus-ring-offset);
+  }
+  @media (forced-colors: active) {
+    .filter-pill[aria-pressed="true"],
+    .product-card[aria-pressed="true"],
+    .actions button.primary,
+    .actions button.danger-solid,
+    .create-button,
+    .add-price-button,
+    .sale-chip,
+    .currency-preview ins {
+      border: 2px solid Highlight;
+      background: Highlight;
+      color: HighlightText;
+      forced-color-adjust: none;
+    }
+    .missing-chip,
+    .error-banner,
+    .remove-panel {
+      border: 1px solid CanvasText;
+    }
   }
   @container (max-width: 30rem) {
     :host {
@@ -666,7 +704,7 @@ const styles = css`
 
 const shellTemplate = html`
   <div class="shell">
-    <header class="header">
+    <div class="header">
       <div class="header-top">
         <div class="heading-copy">
           <h1>Product pricing</h1>
@@ -676,30 +714,30 @@ const shellTemplate = html`
             fragment.
           </p>
         </div>
-        <button type="button" class="add-price-button" data-action="start-add" hidden>
+        <button type="button" class="add-price-button" data-action="start-add" aria-pressed="false" hidden>
           Add price
         </button>
       </div>
-      <div class="stats" aria-live="polite">
+      <div class="stats">
         <span class="stat" data-stat="products"></span>
         <span class="stat">EUR · USD · CHF</span>
         <span class="stat" data-stat="reduced"></span>
         <span class="stat is-warning" data-stat="unpriced" hidden></span>
         <span class="stat is-warning" data-stat="missing" hidden></span>
       </div>
-    </header>
+    </div>
 
     <section class="toolbar" aria-label="Find a product">
       <div class="search-row">
-        <label class="search-box">
+        <div class="search-box">
           <input
             type="search"
             data-search
             aria-label="Search by product name, category, or item ID"
             placeholder="Search by product name, category, or item ID..."
           />
-        </label>
-        <p class="result-summary" data-result-summary></p>
+        </div>
+        <p class="result-summary" role="status" aria-live="polite" aria-atomic="true" data-result-summary></p>
       </div>
       <div class="filter-bar">
         <div class="filters" role="group" aria-label="Filter by category" data-filters></div>
@@ -709,6 +747,8 @@ const shellTemplate = html`
         </label>
       </div>
     </section>
+
+    <p class="error-banner" data-catalog-error hidden></p>
 
     <div class="workspace" data-view="lookup">
       <section class="lookup-pane" aria-label="Product lookup results">
@@ -721,6 +761,8 @@ const shellTemplate = html`
 
       <aside class="detail-pane" aria-label="Selected product prices" data-detail-pane></aside>
     </div>
+    <div class="sr-only" role="status" aria-live="polite" aria-atomic="true" data-live-status></div>
+    <div class="sr-only" role="alert" aria-atomic="true" data-live-alert></div>
   </div>
   <slot hidden></slot>
   <slot name="provenance"></slot>
@@ -728,15 +770,15 @@ const shellTemplate = html`
 
 const productCardTemplate = html`
   <button type="button" class="product-card">
-    <div class="thumb">
+    <span class="thumb">
       <img alt="" loading="lazy" />
       <span class="thumb-fallback" aria-hidden="true"></span>
-    </div>
-    <div class="card-body">
+    </span>
+    <span class="card-body">
       <span class="card-title"></span>
       <span class="card-meta"></span>
       <span class="card-prices"></span>
-    </div>
+    </span>
   </button>
 `;
 
@@ -744,10 +786,10 @@ const filterPillTemplate = html`<button type="button" class="filter-pill"></butt
 
 const emptyDetailTemplate = html`
   <div class="empty-detail">
-    <h2>Find a product to edit</h2>
+    <h2 tabindex="-1">Find a product to edit</h2>
     <p>
-      Search by name, category, or source item ID on the left, then select an entry to update its
-      EUR, USD, and CHF prices or create a missing product fragment.
+      Search by name, category, or source item ID in the catalog list, then select an entry to
+      update its EUR, USD, and CHF prices or create a missing product fragment.
     </p>
   </div>
 `;
@@ -759,15 +801,15 @@ const selectedDetailTemplate = html`
       <span class="thumb-fallback" aria-hidden="true"></span>
     </div>
     <div class="selected-meta">
-      <h2></h2>
+      <h2 tabindex="-1"></h2>
       <p class="selected-catalog-title"></p>
       <div class="selected-links">
         <code class="selected-code"></code>
         <code class="selected-path" hidden></code>
         <button type="button" class="link-button" data-action="open-product" hidden>
-          Edit product
+          Open product file
         </button>
-        <a class="product-link" target="_blank" rel="noopener" hidden>View live page</a>
+        <a class="product-link" target="_blank" rel="noopener" hidden>View live page<span class="sr-only"> (opens in a new tab)</span></a>
       </div>
     </div>
   </div>
@@ -776,7 +818,7 @@ const selectedDetailTemplate = html`
     <p class="source-match-note" data-source-match-note hidden>
       <span data-source-match-text></span>
       <button type="button" class="link-button" data-action="open-source-match">
-        Edit product
+        Open matching product
       </button>
     </p>
     <p class="create-fragment-copy">
@@ -799,7 +841,7 @@ const selectedDetailTemplate = html`
       </label>
     </div>
     <p class="create-preview-path" data-create-preview></p>
-    <p class="error-banner" role="alert" data-create-error hidden></p>
+    <p id="create-error-banner" class="error-banner" data-create-error hidden></p>
     <div class="actions">
       <button type="button" class="create-button" data-action="create-fragment">
         Create product fragment
@@ -807,10 +849,10 @@ const selectedDetailTemplate = html`
     </div>
   </section>
   <div class="currency-grid"></div>
-  <p class="error-banner" role="alert" data-price-error hidden></p>
-  <p class="status-banner" role="status" hidden></p>
+  <p id="price-error-banner" class="error-banner" data-price-error hidden></p>
+  <p class="status-banner" hidden></p>
   <section class="remove-panel" data-remove-panel hidden>
-    <p class="remove-message" role="alert" data-remove-message></p>
+    <p class="remove-message" data-remove-message></p>
     <div class="actions">
       <button type="button" class="danger-solid" data-action="confirm-remove" hidden>
         Confirm removal
@@ -836,15 +878,15 @@ const unpricedDetailTemplate = html`
       <span class="thumb-fallback" aria-hidden="true"></span>
     </div>
     <div class="selected-meta">
-      <h2></h2>
+      <h2 tabindex="-1"></h2>
       <p class="selected-catalog-title"></p>
       <div class="selected-links">
         <code class="selected-code" hidden></code>
         <code class="selected-path"></code>
         <button type="button" class="link-button" data-action="open-unpriced-product" hidden>
-          Edit product
+          Open product file
         </button>
-        <a class="product-link" target="_blank" rel="noopener">View live page</a>
+        <a class="product-link" target="_blank" rel="noopener">View live page<span class="sr-only"> (opens in a new tab)</span></a>
       </div>
     </div>
   </div>
@@ -853,7 +895,7 @@ const unpricedDetailTemplate = html`
     <p class="create-fragment-copy" data-unpriced-copy></p>
     <div class="actions">
       <button type="button" class="primary" data-action="open-unpriced-product" hidden>
-        Edit product
+        Edit product fragment
       </button>
       <button type="button" data-action="select-suggested-price" hidden></button>
       <button type="button" data-action="add-for-unpriced" hidden></button>
@@ -863,7 +905,7 @@ const unpricedDetailTemplate = html`
 
 const addPriceTemplate = html`
   <div class="add-panel-head">
-    <h2>Add price</h2>
+    <h2 tabindex="-1">Add price</h2>
     <p>
       Enter a source item ID and whole-number EUR, USD, and CHF prices. Use letters, digits,
       hyphens, or underscores (no file paths).
@@ -882,9 +924,9 @@ const addPriceTemplate = html`
   </label>
   <p class="add-match-hint" data-add-match-hint></p>
   <div class="currency-grid"></div>
-  <p class="error-banner" role="alert" data-add-error hidden></p>
+  <p id="add-error-banner" class="error-banner" data-add-error hidden></p>
   <div class="actions">
-    <button type="button" class="primary" data-action="commit-add">Add price</button>
+    <button type="button" class="primary" data-action="commit-add">Save new price</button>
     <button type="button" data-action="cancel-add">Cancel</button>
   </div>
 `;
@@ -893,7 +935,7 @@ const currencyCardTemplate = html`
   <div class="currency-card">
     <div class="currency-head">
       <span class="currency-code"></span>
-      <output class="currency-preview"></output>
+      <span class="currency-preview" role="group"></span>
     </div>
     <div class="field-row">
       <label class="field">
@@ -966,6 +1008,10 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
   #emptyLookup;
   #showMoreButton;
   #detailPane;
+  #catalogError;
+  #liveStatus;
+  #liveAlert;
+  #lastCatalogError = "";
 
   constructor() {
     super();
@@ -984,6 +1030,9 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     this.#emptyLookup = root.querySelector("[data-empty-lookup]");
     this.#showMoreButton = root.querySelector("[data-show-more]");
     this.#detailPane = root.querySelector("[data-detail-pane]");
+    this.#catalogError = root.querySelector("[data-catalog-error]");
+    this.#liveStatus = root.querySelector("[data-live-status]");
+    this.#liveAlert = root.querySelector("[data-live-alert]");
   }
 
   connectedCallback() {
@@ -1117,6 +1166,29 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     this.#syncFromDom();
   }
 
+  #announceStatus(message) {
+    if (!this.#liveStatus) return;
+    this.#liveStatus.textContent = "";
+    if (message) this.#liveStatus.textContent = message;
+  }
+
+  #announceAlert(message) {
+    if (!this.#liveAlert) return;
+    this.#liveAlert.textContent = "";
+    if (message) this.#liveAlert.textContent = message;
+  }
+
+  #syncCatalogError() {
+    if (!this.#catalogError) return;
+    const message = this.#catalog.errorMessage?.trim() ?? "";
+    this.#catalogError.hidden = !message;
+    this.#catalogError.textContent = message;
+    if (message && message !== this.#lastCatalogError) {
+      this.#announceAlert(message);
+    }
+    this.#lastCatalogError = message;
+  }
+
   handleCatalogUpdated() {
     if (this.#selectedUnpricedPath) {
       const product = this.#catalog.getByPath(this.#selectedUnpricedPath);
@@ -1127,6 +1199,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
         this.#selectedUnpricedPath = null;
       }
     }
+    this.#syncCatalogError();
     this.#renderStats();
     this.#renderFilters();
     this.#renderProductList();
@@ -1150,8 +1223,9 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       return;
     }
     if (event.target.closest?.("[data-show-more]")) {
+      const previousCount = this.#productGrid.children.length;
       this.#visibleLimit += PAGE_SIZE;
-      this.#renderProductList();
+      this.#renderProductList({ focusIndex: previousCount });
       return;
     }
     const cardButton = event.target.closest?.(".product-card[data-item-id]");
@@ -1262,10 +1336,14 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     } else if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
+      const focusKey = { currency: input.dataset.currency, kind: input.dataset.kind };
       this.#resetDraftFromRecord();
       this.#statusMessage = "";
       this.#publishDraftState();
       this.#renderDetailPane();
+      this.#detailPane
+        .querySelector(`input[data-currency="${focusKey.currency}"][data-kind="${focusKey.kind}"]`)
+        ?.focus();
     }
   }
 
@@ -1478,6 +1556,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       this.#statusMessage = "";
       this.#publishDraftState();
       this.#renderDetailPane();
+      this.#detailPane.querySelector('input[data-kind="regular"]')?.focus();
       return;
     }
     if (action === "clear-reduced" && this.#draft) {
@@ -1524,6 +1603,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     this.#removePhase = "checking";
     this.#removeMessage = `Checking whether any documents use ${itemId}...`;
     this.#statusMessage = "";
+    this.#announceStatus(this.#removeMessage);
     this.#updateRemovePanel();
     this.#updateLiveCurrencyPreviews();
     try {
@@ -1535,9 +1615,11 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
         const noun = referrers.length === 1 ? "document" : "documents";
         this.#removePhase = "refused";
         this.#removeMessage = `Cannot remove ${itemId}: used by ${referrers.length} ${noun} (${sample}${overflow}).`;
+        this.#announceAlert(this.#removeMessage);
       } else {
         this.#removePhase = "confirm";
         this.#removeMessage = `Remove EUR, USD, and CHF prices for ${itemId}? No document references this item.`;
+        this.#announceStatus(this.#removeMessage);
       }
       this.#updateRemovePanel();
       this.#updateLiveCurrencyPreviews();
@@ -1551,6 +1633,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
         error instanceof Error
           ? `Could not verify references before removing: ${error.message}`
           : "Could not verify references before removing.";
+      this.#announceAlert(this.#removeMessage);
       this.#updateRemovePanel();
       this.#updateLiveCurrencyPreviews();
     }
@@ -1576,6 +1659,9 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     this.#draftError = "";
     this.#statusMessage = "";
     this.#syncFromDom();
+    this.#announceStatus(`Removed prices for ${itemId}.`);
+    const nextFocus = this.#productGrid.querySelector(".product-card") ?? this.#searchInput;
+    if (nextFocus instanceof HTMLElement) nextFocus.focus();
   }
 
   async #findReferrersForItem(itemId) {
@@ -1591,6 +1677,10 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
   #startAddPrice(initialItemId = "") {
     if (!this.#isEditable) return;
     if (this.#isAdding) {
+      if (!initialItemId && !this.#hasDirtyAddDraft()) {
+        this.#cancelAddPrice();
+        return;
+      }
       if (initialItemId && this.#addDraft) {
         this.#addDraft.itemId = initialItemId;
         this.#renderDetailPane();
@@ -1620,6 +1710,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
   }
 
   #cancelAddPrice() {
+    const wasAdding = this.#isAdding;
     this.#isAdding = false;
     this.#addDraft = null;
     this.#addError = "";
@@ -1627,6 +1718,9 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     this.#renderProductList();
     this.#renderDetailPane();
     this.#publishDraftState();
+    if (wasAdding && this.#addPriceButton && !this.#addPriceButton.hidden) {
+      this.#addPriceButton.focus();
+    }
   }
 
   #hasDirtyAddDraft() {
@@ -1668,6 +1762,8 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       this.#addError = error;
       this.#publishDraftState();
       this.#updateAddPricePreviews();
+      this.#announceAlert(error);
+      this.#detailPane.querySelector('[aria-invalid="true"]')?.focus();
       return false;
     }
     const itemId = this.#addDraft.itemId.trim();
@@ -1703,6 +1799,8 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     if (this.#searchInput) this.#searchInput.value = "";
     this.#syncSearchHash();
     this.#syncFromDom();
+    this.#announceStatus(`Price added for ${itemId}.`);
+    this.#detailPane.querySelector("h2")?.focus();
     return true;
   }
 
@@ -1714,6 +1812,8 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     if (!displayName || !slug) {
       this.#createError = "Enter a product name using letters or numbers.";
       this.#updateCreateFragmentPreview();
+      this.#announceAlert(this.#createError);
+      this.#detailPane.querySelector("[data-create-name]")?.focus();
       return;
     }
     if (this.#hasDirtyDraft() && !this.#commitDraft()) return;
@@ -1738,6 +1838,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       this.#createError =
         error instanceof Error ? error.message : "Could not create product fragment.";
       this.#updateCreateFragmentPreview();
+      this.#announceAlert(this.#createError);
     }
   }
 
@@ -1783,11 +1884,17 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
   #commitDraft(customLabel = null) {
     if (!this.#selectedItemId || !this.#draft) return true;
     if (!this.#isEditable) return false;
+    const active = this.shadowRoot.activeElement;
+    const focusedInput = active?.matches?.("input[data-currency][data-kind]")
+      ? { currency: active.dataset.currency, kind: active.dataset.kind }
+      : null;
     const error = this.#validateDraft();
     if (error) {
       this.#draftError = error;
       this.#publishDraftState();
       this.#renderDetailPane();
+      this.#announceAlert(error);
+      this.#detailPane.querySelector('input[aria-invalid="true"]')?.focus();
       return false;
     }
     if (!this.#hasDirtyDraft()) {
@@ -1818,6 +1925,16 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     this.#statusMessage = "Prices saved.";
     this.#draftError = "";
     this.#syncFromDom();
+    this.#announceStatus("Prices saved.");
+    if (focusedInput) {
+      this.#detailPane
+        .querySelector(
+          `input[data-currency="${focusedInput.currency}"][data-kind="${focusedInput.kind}"]`,
+        )
+        ?.focus();
+    } else if (active instanceof HTMLElement && this.#detailPane.contains(active) === false) {
+      this.#detailPane.querySelector("h2")?.focus();
+    }
     return true;
   }
 
@@ -2019,7 +2136,15 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
         ),
       ),
     ];
+    const activeFilter =
+      this.shadowRoot.activeElement?.closest?.("[data-filter]")?.dataset.filter ?? null;
     this.#filtersEl.replaceChildren(...pills);
+    if (activeFilter) {
+      const restore =
+        this.#filtersEl.querySelector(`[data-filter="${CSS.escape(activeFilter)}"]`) ??
+        this.#filtersEl.querySelector('[data-filter="all"]');
+      if (restore instanceof HTMLElement) restore.focus({ preventScroll: true });
+    }
     this.#reducedCheckbox.checked = this.#reducedOnly;
     this.#reducedCheckbox.disabled = reducedCount === 0;
     this.#reducedLabel.textContent = `Only discounted (${reducedCount})`;
@@ -2035,7 +2160,11 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     return pill;
   }
 
-  #renderProductList() {
+  #renderProductList({ focusIndex = null } = {}) {
+    const active = this.shadowRoot.activeElement;
+    const focusedCard = active?.closest?.(".product-card");
+    const focusedItemId = focusedCard?.dataset.itemId ?? null;
+    const focusedUnpricedPath = focusedCard?.dataset.unpricedPath ?? null;
     const matches = this.#matchingItems();
     const unpricedCount = this.#unpricedProducts().length;
     const totalCount = this.#entries.length + unpricedCount;
@@ -2067,6 +2196,17 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
         : this.#buildProductCard(item.record),
     );
     this.#productGrid.replaceChildren(...cards);
+    if (focusIndex !== null && cards[focusIndex] instanceof HTMLElement) {
+      cards[focusIndex].focus();
+    } else if (focusedItemId) {
+      const restored = cards.find((card) => card.dataset.itemId === focusedItemId);
+      if (restored instanceof HTMLElement) restored.focus({ preventScroll: true });
+    } else if (focusedUnpricedPath) {
+      const restored = cards.find(
+        (card) => card.dataset.unpricedPath === focusedUnpricedPath,
+      );
+      if (restored instanceof HTMLElement) restored.focus({ preventScroll: true });
+    }
   }
 
   #buildUnpricedCard(product) {
@@ -2081,9 +2221,9 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       this.#imageFor(product),
       product.categoryLabel.slice(0, 3),
     );
-    card.querySelector(".card-title").textContent = title;
+    card.querySelector(".card-title").textContent = `${title} `;
     const meta = card.querySelector(".card-meta");
-    meta.replaceChildren(document.createTextNode(product.categoryLabel));
+    meta.replaceChildren(document.createTextNode(`${product.categoryLabel} `));
     const chip = document.createElement("span");
     chip.className = "missing-chip";
     chip.textContent = "No price";
@@ -2093,13 +2233,13 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       const code = document.createElement("code");
       code.className = "item-code";
       code.textContent = codeValue;
-      meta.append(code);
+      meta.append(document.createTextNode(" "), code);
     }
     const pricesEl = card.querySelector(".card-prices");
     pricesEl.classList.add("is-unpriced");
     pricesEl.textContent = product.priceKey
-      ? `Price key ${product.priceKey} not found`
-      : "No price authored in fragment";
+      ? ` Price key ${product.priceKey} not found`
+      : " No price authored in fragment";
     return card;
   }
 
@@ -2116,16 +2256,16 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       this.#imageFor(product),
       product ? product.categoryLabel.slice(0, 3) : "NEW",
     );
-    card.querySelector(".card-title").textContent = title;
+    card.querySelector(".card-title").textContent = `${title} `;
     const meta = card.querySelector(".card-meta");
     meta.replaceChildren();
     if (product) {
-      meta.append(document.createTextNode(product.categoryLabel));
+      meta.append(document.createTextNode(`${product.categoryLabel} `));
     } else if (this.#catalog.isReady) {
       const missingChip = document.createElement("span");
       missingChip.className = "missing-chip";
       missingChip.textContent = "No fragment";
-      meta.append(missingChip);
+      meta.append(missingChip, document.createTextNode(" "));
     }
     const code = document.createElement("code");
     code.className = "item-code";
@@ -2135,10 +2275,11 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       const chip = document.createElement("span");
       chip.className = "sale-chip";
       chip.textContent = "Reduced";
-      meta.append(chip);
+      meta.append(document.createTextNode(" "), chip);
     }
     const pricesEl = card.querySelector(".card-prices");
-    for (const { code: currencyCode } of PRICE_CURRENCIES) {
+    for (const [index, { code: currencyCode }] of PRICE_CURRENCIES.entries()) {
+      if (index > 0) pricesEl.append(document.createTextNode(" "));
       const item = document.createElement("span");
       const regular = record.regular[currencyCode];
       const reduced = record.reduced[currencyCode];
@@ -2200,7 +2341,9 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       reducedInput.dataset.currency = currency.code;
       reducedInput.value = this.#draft.reduced[currency.code];
       reducedInput.readOnly = !this.#isEditable;
-      card.querySelector(".currency-preview").dataset.previewCurrency = currency.code;
+      const preview = card.querySelector(".currency-preview");
+      preview.dataset.previewCurrency = currency.code;
+      preview.setAttribute("aria-label", `Formatted ${currency.label} price`);
       grid.append(card);
     }
 
@@ -2337,7 +2480,9 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       const reducedInput = card.querySelector('input[data-kind="reduced"]');
       reducedInput.dataset.currency = currency.code;
       reducedInput.value = this.#addDraft.reduced[currency.code];
-      card.querySelector(".currency-preview").dataset.previewCurrency = currency.code;
+      const preview = card.querySelector(".currency-preview");
+      preview.dataset.previewCurrency = currency.code;
+      preview.setAttribute("aria-label", `Formatted ${currency.label} price`);
       grid.append(card);
     }
     this.#detailPane.replaceChildren(fragment);
@@ -2353,7 +2498,15 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     const commitBtn = this.#detailPane.querySelector('[data-action="commit-add"]');
     const isDuplicate = itemId !== "" && this.#recordsByItemId.has(itemId);
     const isInvalidId = itemId !== "" && (!isValidItemId(itemId) || isDuplicate);
-    if (itemIdInput) itemIdInput.setAttribute("aria-invalid", String(isInvalidId));
+    if (itemIdInput) {
+      const markInvalid = isInvalidId || (Boolean(this.#addError) && !itemId);
+      itemIdInput.setAttribute("aria-invalid", String(markInvalid));
+      if (markInvalid && this.#addError) {
+        itemIdInput.setAttribute("aria-describedby", "add-error-banner");
+      } else {
+        itemIdInput.removeAttribute("aria-describedby");
+      }
+    }
     if (hintEl) {
       if (!itemId) {
         hintEl.textContent =
@@ -2388,14 +2541,23 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       );
       if (regularInput) {
         const raw = this.#addDraft.regular[code].trim();
-        regularInput.setAttribute("aria-invalid", String(raw !== "" && regular === null));
+        const isInvalid = raw !== "" && regular === null;
+        regularInput.setAttribute("aria-invalid", String(isInvalid));
+        if (isInvalid && this.#addError) {
+          regularInput.setAttribute("aria-describedby", "add-error-banner");
+        } else {
+          regularInput.removeAttribute("aria-describedby");
+        }
       }
       if (reducedInput) {
         const raw = this.#addDraft.reduced[code].trim();
-        reducedInput.setAttribute(
-          "aria-invalid",
-          String(raw !== "" && raw !== "-" && reduced === null),
-        );
+        const isInvalid = raw !== "" && raw !== "-" && reduced === null;
+        reducedInput.setAttribute("aria-invalid", String(isInvalid));
+        if (isInvalid && this.#addError) {
+          reducedInput.setAttribute("aria-describedby", "add-error-banner");
+        } else {
+          reducedInput.removeAttribute("aria-describedby");
+        }
       }
     }
     if (errorEl) {
@@ -2467,6 +2629,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     if (!panel || panel.hidden) return;
     const previewEl = panel.querySelector("[data-create-preview]");
     const errorEl = panel.querySelector("[data-create-error]");
+    const nameInput = panel.querySelector("[data-create-name]");
     const button = panel.querySelector('[data-action="create-fragment"]');
     const slug = slugifyProductName(this.#createName);
     previewEl.textContent = slug
@@ -2474,6 +2637,14 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       : `Creates /products/${this.#createCategory}/<product-name>.html`;
     errorEl.hidden = !this.#createError;
     errorEl.textContent = this.#createError;
+    if (nameInput) {
+      nameInput.setAttribute("aria-invalid", String(Boolean(this.#createError)));
+      if (this.#createError) {
+        nameInput.setAttribute("aria-describedby", "create-error-banner");
+      } else {
+        nameInput.removeAttribute("aria-describedby");
+      }
+    }
     button.disabled = !this.#canCreateFragment || !slug;
     button.textContent = this.#isCreatingFragment ? "Creating..." : "Create product fragment";
   }
@@ -2496,11 +2667,24 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       const reducedInput = this.#detailPane.querySelector(
         `input[data-currency="${code}"][data-kind="reduced"]`,
       );
-      if (regularInput) regularInput.setAttribute("aria-invalid", String(regular === null));
+      if (regularInput) {
+        const isInvalid = regular === null;
+        regularInput.setAttribute("aria-invalid", String(isInvalid));
+        if (isInvalid && this.#draftError) {
+          regularInput.setAttribute("aria-describedby", "price-error-banner");
+        } else {
+          regularInput.removeAttribute("aria-describedby");
+        }
+      }
       if (reducedInput) {
         const raw = this.#draft.reduced[code].trim();
         const invalidReduced = raw !== "" && raw !== "-" && reduced === null;
         reducedInput.setAttribute("aria-invalid", String(invalidReduced));
+        if (invalidReduced && this.#draftError) {
+          reducedInput.setAttribute("aria-describedby", "price-error-banner");
+        } else {
+          reducedInput.removeAttribute("aria-describedby");
+        }
       }
     }
     const isBusy = this.#removePhase === "checking";
@@ -2519,11 +2703,17 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
 
   #renderFormattedPrice(container, regular, reduced, currency) {
     if (reduced !== null && regular !== null) {
+      const regLabel = document.createElement("span");
+      regLabel.className = "sr-only";
+      regLabel.textContent = "Original price: ";
       const del = document.createElement("del");
       del.textContent = formatCurrencyAmount(regular, currency);
+      const redLabel = document.createElement("span");
+      redLabel.className = "sr-only";
+      redLabel.textContent = "Sale price: ";
       const ins = document.createElement("ins");
       ins.textContent = formatCurrencyAmount(reduced, currency);
-      container.replaceChildren(del, ins);
+      container.replaceChildren(regLabel, del, document.createTextNode(" "), redLabel, ins);
       return;
     }
     container.textContent = formatCurrencyAmount(reduced ?? regular, currency);
@@ -2535,7 +2725,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     if (image?.src) {
       img.hidden = false;
       img.src = image.src;
-      img.alt = image.alt ?? "";
+      img.alt = "";
       fallback.hidden = true;
     } else {
       img.hidden = true;

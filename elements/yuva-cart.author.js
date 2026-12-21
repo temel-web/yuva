@@ -21,6 +21,7 @@ YuvaCart.temel = createAuthorContract({
     "content-error": textSlot("Product loading error"),
     retry: textSlot("Retry loading"),
     remove: textSlot("Remove unavailable product"),
+    removed: textSlot("Item removed confirmation"),
     error: textSlot("Error"),
     notice: textSlot("Demonstration notice", "rte-document-v1"),
   },

@@ -51,6 +51,7 @@ const styles = css`
     text-align: start; font: var(--type-ui);
   }
   .choice:hover { background: var(--surface-hover); }
+  .choice:focus-visible { outline-offset: calc(-1 * var(--focus-ring-width)); }
   .choice[aria-checked="true"] { background: var(--surface-selected); font: var(--type-ui-strong); }
   .choice:not([aria-checked="true"]) .check { visibility: hidden; }
   slot { display: inline-block; min-inline-size: var(--space-1); min-block-size: 1lh; }
@@ -84,26 +85,28 @@ export class YuvaCurrencySwitcher extends StoreElement {
         <path d="m6 9 6 6 6-6"></path>
       </svg>
     </button>
-    <div id="currencies" class="currencies" role="menu" popover="auto" aria-labelledby="currency-label">
+    <div id="currencies" class="currencies" popover="auto">
       <span id="currency-label" class="menu-label"><slot name="label"></slot></span>
-      <button type="button" class="choice" value="eur" role="menuitemradio" aria-checked="false">
-        <slot name="eur"></slot>
-        <svg class="check" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
-          <path d="m5 12 5 5 9-10"></path>
-        </svg>
-      </button>
-      <button type="button" class="choice" value="usd" role="menuitemradio" aria-checked="false">
-        <slot name="usd"></slot>
-        <svg class="check" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
-          <path d="m5 12 5 5 9-10"></path>
-        </svg>
-      </button>
-      <button type="button" class="choice" value="chf" role="menuitemradio" aria-checked="false">
-        <slot name="chf"></slot>
-        <svg class="check" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
-          <path d="m5 12 5 5 9-10"></path>
-        </svg>
-      </button>
+      <div class="menu-items" role="menu" aria-labelledby="currency-label">
+        <button type="button" class="choice" value="eur" role="menuitemradio" tabindex="-1" aria-checked="false">
+          <slot name="eur"></slot>
+          <svg class="check" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+            <path d="m5 12 5 5 9-10"></path>
+          </svg>
+        </button>
+        <button type="button" class="choice" value="usd" role="menuitemradio" tabindex="-1" aria-checked="false">
+          <slot name="usd"></slot>
+          <svg class="check" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+            <path d="m5 12 5 5 9-10"></path>
+          </svg>
+        </button>
+        <button type="button" class="choice" value="chf" role="menuitemradio" tabindex="-1" aria-checked="false">
+          <slot name="chf"></slot>
+          <svg class="check" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+            <path d="m5 12 5 5 9-10"></path>
+          </svg>
+        </button>
+      </div>
     </div>
     <slot name="provenance"></slot>
   `;
@@ -190,6 +193,10 @@ export class YuvaCurrencySwitcher extends StoreElement {
   handleSelectorKeydown(event) {
     if (this.#presentation !== null) return;
     const isOpen = this.#menu.matches(":popover-open");
+    if (isOpen && event.key === "Tab") {
+      this.#menu.hidePopover();
+      return;
+    }
     if (isOpen && event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();

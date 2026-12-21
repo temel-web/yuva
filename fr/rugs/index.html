@@ -3,7 +3,7 @@
   <span slot="title">Tapis tissés &amp; laine — Yuva</span>
   <p slot="description">Tapis tissés en jute, sisal et laine aux textures et formats variés pour le salon et la chambre sur Yuva.</p>
   <header><temel-reference href="/fr/header.html"></temel-reference></header>
-  <main>
+  <main id="main-content" tabindex="-1">
     <temel-hero padding="comfortable" width="wide" id="rugs-temel-hero">
       <h1 slot="heading">Tapis</h1>
       <div slot="summary">
@@ -27,7 +27,7 @@
         contribution="generated"
       ></temel-provenance></temel-hero
     ><yuva-product-grid
-      ><temel-query path="/fr/products/rugs/" limit="100" sort="path"
+      ><h2 slot="heading">Tous les tapis</h2><temel-query path="/fr/products/rugs/" limit="100" sort="path"
         ><template name="item"
           ><yuva-product-card
             ><temel-reference

@@ -1,6 +1,7 @@
 import { YuvaProduct } from "./yuva-product.js";
 import {
   createAuthorContract,
+  priceLabelSlots,
   productSlots,
   textSlot,
   elementSlot,
@@ -56,6 +57,9 @@ const productAuthor = createAuthorContract({
     "color-label": textSlot("Color label"),
     "material-label": textSlot("Material label"),
     "dimensions-label": textSlot("Dimensions label"),
+    "views-label": textSlot("Product views label"),
+    "photo-label": textSlot("Photo label"),
+    ...priceLabelSlots(),
     gallery: elementSlot("Other photos", ["img", "temel-picture"], 3),
     spin: elementSlot("360° viewer", ["yuva-spin-viewer"]),
     "spin-label": textSlot("360° view label"),

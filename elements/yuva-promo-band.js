@@ -11,6 +11,7 @@ const styles = css`
   ::slotted([slot^="summary"]) { color: var(--text-secondary); }
   ::slotted(a[slot^="action"]) { display: inline-flex; align-items: center; justify-self: start; min-block-size: var(--h-control-lg); padding: var(--space-4) var(--space-8); background: var(--accent); color: var(--text-on-accent); font: var(--type-ui-strong); text-decoration: none; }
   ::slotted(a[slot^="action"]:hover) { background: var(--accent-hover); }
+  ::slotted(a[slot^="action"]:focus-visible) { outline: var(--focus-ring-width) solid var(--border-focus); outline-offset: var(--space-2); }
   :host([visibility="returning"]:not(:state(returning))) { display: none; }
   @container (min-width: 48rem) { section { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto; } }
 `;

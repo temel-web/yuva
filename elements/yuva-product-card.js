@@ -1,6 +1,7 @@
 import { css, html } from "/@/runtime/temel-element.js";
 import { StoreElement } from "./shared/store-element.js";
 import {
+  PRICE_LABEL_SLOTS,
   PRODUCT_FIELDS,
   productPageHref,
   productPath,
@@ -11,26 +12,26 @@ import "./yuva-add-to-cart.js";
 
 const styles = css`
   :host { display: flex; flex-direction: column; background: transparent; }
-  .stage { position: relative; display: flex; flex: 1 1 auto; min-block-size: 0; }
-  .image-link { display: block; position: relative; flex: 1 1 auto; min-inline-size: 0; isolation: isolate; background: light-dark(#e3e0da, #d8d3cb); aspect-ratio: 4 / 5; overflow: clip; }
+  :host(:focus-visible) { outline: var(--focus-ring-width) solid var(--border-focus); outline-offset: var(--space-2); }
+  .item { display: flex; flex-direction: column; flex: 1 1 auto; min-block-size: 0; }
+  .card { display: grid; grid-template-rows: minmax(0, 1fr) auto; flex: 1 1 auto; min-block-size: 0; }
+  .image-link { grid-area: 1 / 1; display: block; position: relative; min-inline-size: 0; isolation: isolate; background: light-dark(#e3e0da, #d8d3cb); aspect-ratio: 4 / 5; overflow: clip; }
   .image-link slot { display: block; inline-size: 100%; block-size: 100%; }
   ::slotted(:is(img, temel-picture)) { position: absolute; inset: 0; box-sizing: border-box; inline-size: 100%; block-size: 100%; object-fit: contain; padding: var(--space-8); mix-blend-mode: multiply; transition: transform var(--dur-slowest) var(--ease-out); }
   :host(:state(room)) ::slotted(:is(img, temel-picture)) { object-fit: cover; padding: 0; mix-blend-mode: normal; }
-  .action { position: absolute; inset-block-end: var(--space-6); inset-inline-end: var(--space-6); }
+  .action { grid-area: 1 / 1; align-self: end; justify-self: end; margin: var(--space-6); z-index: 1; }
   .action slot { display: block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
-  .heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-6); align-items: baseline; padding-block-start: var(--space-7); }
+  .heading { grid-area: 2 / 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2) var(--space-6); align-items: baseline; padding-block-start: var(--space-7); }
   .meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-5); font: var(--type-ui); font-size: var(--text-sm); color: var(--text-secondary); }
   .meta slot, slot.price { display: block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
-  .title-link { color: var(--text-primary); text-decoration: none; font: var(--weight-semibold) var(--text-lg)/var(--leading-snug) var(--font-ui); text-wrap: pretty; }
+  .title-link { display: inline-flex; align-items: center; min-block-size: max(var(--h-control-sm), 24px); color: var(--text-primary); text-decoration: none; font: var(--weight-semibold) var(--text-lg)/var(--leading-snug) var(--font-ui); text-wrap: pretty; }
   .title-link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
   .title-link span, .title-link slot { display: block; min-inline-size: var(--space-1); min-block-size: var(--space-1); }
-  .title-link.has-display-name .catalogue-title, .title-link:not(.has-display-name) .display-name { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
-  .title-link.has-display-name .catalogue-title slot { inline-size: var(--space-1); block-size: var(--space-1); }
   ::slotted(:is([slot="title"], [slot^="title@"], [slot="display-name"], [slot^="display-name@"])) { margin: 0; font: inherit; }
-  .price { align-self: start; font: var(--weight-medium) var(--text-md)/var(--leading-snug) var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .price { align-self: start; margin: 0; font: var(--weight-medium) var(--text-md)/var(--leading-snug) var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
   @container (max-width: 14rem) { .heading { grid-template-columns: minmax(0, 1fr); } }
   @container (min-width: 28rem) {
-    .image-link { aspect-ratio: auto; flex: 1 1 0; min-block-size: 20rem; }
+    .image-link { aspect-ratio: auto; min-block-size: 20rem; }
     .title-link { font: var(--weight-regular) var(--text-3xl)/1.1 var(--font-display); }
     .price { font-size: var(--text-xl); }
     .meta { font-size: var(--text-ui); }
@@ -64,50 +65,72 @@ export class YuvaProductCard extends StoreElement {
   static preferenceTopics = Object.freeze(["currency"]);
   static temelSlots = [
     ...PRODUCT_FIELDS,
+    ...PRICE_LABEL_SLOTS,
     "display-name",
     "action",
     "provenance",
   ];
   static styles = [...super.styles, styles];
   static template = html`
-    <div class="stage">
-      <a class="image-link" tabindex="-1" aria-hidden="true">
-        <slot name="image"></slot>
-      </a>
-      <div class="action">
-        <slot name="action"></slot>
-      </div>
+    <div class="item">
+      <article class="card" aria-labelledby="catalogue-title">
+        <a class="image-link" tabindex="-1" aria-hidden="true">
+          <slot name="image"></slot>
+        </a>
+        <div class="heading">
+          <a class="title-link" aria-labelledby="catalogue-title">
+            <span id="display-name" class="display-name"><slot name="display-name"></slot></span>
+            <span id="catalogue-title" class="catalogue-title"><slot name="title"></slot></span>
+          </a>
+          <slot name="price" class="price"></slot>
+          <p class="price" data-price hidden></p>
+          <div class="meta">
+            <slot name="brand"></slot>
+            <slot name="category"></slot>
+          </div>
+        </div>
+        <div class="action">
+          <slot name="action"></slot>
+        </div>
+      </article>
     </div>
-    <div class="heading">
-      <a class="title-link" aria-labelledby="display-name catalogue-title">
-        <span id="display-name" class="display-name"><slot name="display-name"></slot></span>
-        <span id="catalogue-title" class="catalogue-title"><slot name="title"></slot></span>
-      </a>
-      <slot name="price" class="price"></slot>
-      <output class="price" data-price hidden></output>
-      <div class="meta">
-        <slot name="brand"></slot>
-        <slot name="category"></slot>
-      </div>
+    <div hidden>
+      <slot name="regular-price-label"></slot>
+      <slot name="reduced-price-label"></slot>
+      <slot name="price-error"></slot>
     </div>
     <slot name="provenance"></slot>
   `;
+  #item;
+  #card;
   #link;
   #titleLink;
+  #displayNameWrap;
+  #catalogueTitleWrap;
 
   constructor() {
     super();
+    this.#item = this.shadowRoot.querySelector(".item");
+    this.#card = this.shadowRoot.querySelector(".card");
     this.#link = this.shadowRoot.querySelector(".image-link");
     this.#titleLink = this.shadowRoot.querySelector(".title-link");
+    this.#displayNameWrap = this.shadowRoot.querySelector("#display-name");
+    this.#catalogueTitleWrap = this.shadowRoot.querySelector("#catalogue-title");
+  }
+
+  /** @param {boolean} isListItem */
+  setListItem(isListItem) {
+    if (isListItem) this.#item.setAttribute("role", "listitem");
+    else this.#item.removeAttribute("role");
   }
 
   update() {
     const hasDisplayName = Boolean(this.text("display-name"));
-    this.#titleLink.classList.toggle("has-display-name", hasDisplayName);
-    this.#titleLink.setAttribute(
-      "aria-labelledby",
-      hasDisplayName ? "display-name" : "catalogue-title",
-    );
+    const activeTitleId = hasDisplayName ? "display-name" : "catalogue-title";
+    this.#displayNameWrap.hidden = !hasDisplayName;
+    this.#catalogueTitleWrap.hidden = hasDisplayName;
+    this.#titleLink.setAttribute("aria-labelledby", activeTitleId);
+    this.#card.setAttribute("aria-labelledby", activeTitleId);
     const path = productPath(this);
     const href = productPageHref(this);
     this.#link.href = href || "#";

@@ -1,5 +1,6 @@
 import { css, html } from "/@/runtime/temel-element.js";
 import { StoreElement } from "./shared/store-element.js";
+import { getRuntimePricesStatus } from "./shared/product-fields.js";
 import {
   money,
   readCart,
@@ -26,14 +27,16 @@ const styles = css`
   ::slotted([slot="heading"]) { font: var(--weight-regular) clamp(var(--text-5xl), 7cqi, var(--text-6xl))/0.96 var(--font-display); letter-spacing: -0.01em; margin-block: 0 var(--space-7); }
   ::slotted([slot="notice"]) { color: var(--text-secondary); }
   ::slotted([slot="empty"]) { display: grid; gap: var(--space-7); max-inline-size: 42ch; padding-block: var(--space-11); }
-  .loading[inert] { visibility: hidden; }
+  .loading[hidden] { display: none; }
   .columns { display: none; }
   .items { list-style: none; padding: 0; margin: var(--space-9) 0 0; border-block-start: var(--border-width) solid var(--text-primary); }
   .items:empty { border: 0; }
   .summary { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-7); padding-block-start: var(--space-8); font: var(--weight-regular) var(--text-xl)/var(--leading-snug) var(--font-ui); }
-  .summary output { font: var(--weight-regular) var(--text-4xl)/1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .summary .subtotal-value { font: var(--weight-regular) var(--text-4xl)/1 var(--font-display); font-variant-numeric: tabular-nums; margin: 0; }
   .unavailable { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); padding-block: var(--space-8); }
   .unavailable span { flex: 1; overflow-wrap: anywhere; }
+  .status { margin-block-start: var(--space-5); color: var(--status-error); }
+  .status:empty { display: none; }
   @container (min-width: 46rem) {
     .columns { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 7rem 10rem 7rem; column-gap: var(--space-8); margin-block-start: var(--space-9); padding-block-end: var(--space-5); color: var(--text-secondary); font: var(--type-ui); }
     .columns:has(+ .items:empty) { display: none; }
@@ -64,6 +67,7 @@ export class YuvaCart extends StoreElement {
     "content-error",
     "retry",
     "remove",
+    "removed",
     "error",
     "notice",
     "provenance",
@@ -72,7 +76,7 @@ export class YuvaCart extends StoreElement {
   static template = html`
     <slot name="heading"></slot>
     <slot name="notice"></slot>
-    <div role="status" tabindex="-1" class="loading" inert>
+    <div tabindex="-1" class="loading" hidden>
       <slot name="loading"></slot>
     </div>
     <div class="empty" tabindex="-1" hidden>
@@ -87,18 +91,22 @@ export class YuvaCart extends StoreElement {
       <slot name="quantity-label"></slot>
       <slot name="total-label"></slot>
     </div>
-    <ul class="items"></ul>
+    <ul class="items" role="list"></ul>
     <div hidden>
       <slot name="unavailable"></slot>
       <slot name="content-error"></slot>
       <slot name="retry"></slot>
       <slot name="remove"></slot>
+      <slot name="removed"></slot>
+      <slot name="error"></slot>
     </div>
     <div class="summary" hidden>
-      <slot name="subtotal"></slot>
-      <output></output>
+      <span id="subtotal-label"><slot name="subtotal"></slot></span>
+      <span class="subtotal-value"></span>
     </div>
-    <div role="status" class="status"></div>
+    <div class="status"></div>
+    <div class="sr-only live-status" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="sr-only live-alert" role="alert" aria-atomic="true"></div>
     <slot name="provenance"></slot>
   `;
   #empty;
@@ -107,6 +115,10 @@ export class YuvaCart extends StoreElement {
   #loading;
   #items;
   #status;
+  #liveStatus;
+  #liveAlert;
+  #wasLoading = false;
+  #unresolvedCounter = 0;
   #rowsByPath = new Map();
   #observedLines = new WeakSet();
   #initialReady = Promise.withResolvers();
@@ -126,8 +138,10 @@ export class YuvaCart extends StoreElement {
     this.#empty = this.shadowRoot.querySelector(".empty");
     this.#items = this.shadowRoot.querySelector(".items");
     this.#summary = this.shadowRoot.querySelector(".summary");
-    this.#total = this.shadowRoot.querySelector(".summary output");
+    this.#total = this.shadowRoot.querySelector(".summary .subtotal-value");
     this.#status = this.shadowRoot.querySelector(".status");
+    this.#liveStatus = this.shadowRoot.querySelector(".live-status");
+    this.#liveAlert = this.shadowRoot.querySelector(".live-alert");
     this.shadowRoot.addEventListener(
       "cart-item-removed",
       this.handleItemRemoved.bind(this),
@@ -163,7 +177,11 @@ export class YuvaCart extends StoreElement {
       ["queued", "loading"].includes(entry.status),
     );
     const wasLoadingFocused = this.shadowRoot.activeElement === this.#loading;
-    this.#loading.inert = !isLoading;
+    this.#loading.hidden = !isLoading;
+    if (isLoading && !this.#wasLoading) {
+      this.#liveStatus.textContent = this.text("loading");
+    }
+    this.#wasLoading = isLoading;
     this.#items.setAttribute("aria-busy", String(isLoading));
     this.#empty.hidden = items.length > 0;
     this.#renderItems(
@@ -183,10 +201,14 @@ export class YuvaCart extends StoreElement {
   /** @param {import("./shared/cart-content-controller.js").CartContent[]} content */
   #renderItems(content) {
     const paths = new Set(content.map((entry) => entry.path));
-    let shouldMoveFocus = false;
+    let removedFocusIndex = -1;
+    const orderedRows = Array.from(this.#items.children);
     for (const [path, row] of this.#rowsByPath) {
       if (paths.has(path)) continue;
-      shouldMoveFocus ||= row.contains(this.shadowRoot.activeElement);
+      const active = this.shadowRoot.activeElement;
+      if (active && row.contains(active)) {
+        removedFocusIndex = orderedRows.indexOf(row);
+      }
       row.remove();
       this.#rowsByPath.delete(path);
     }
@@ -204,7 +226,12 @@ export class YuvaCart extends StoreElement {
       previous = row;
       this.#updateRow(row, entry);
     }
-    if (shouldMoveFocus) this.#focusItem(this.#items.firstElementChild);
+    if (removedFocusIndex >= 0) {
+      const remaining = Array.from(this.#items.children);
+      const targetRow =
+        remaining[Math.min(removedFocusIndex, remaining.length - 1)] ?? null;
+      this.#focusItem(targetRow);
+    }
   }
 
   /** @param {HTMLElement} row
@@ -221,10 +248,6 @@ export class YuvaCart extends StoreElement {
           (child) => !populatedSlots.has(child.slot),
         );
         entry.line.append(...labels.map((child) => child.cloneNode(true)));
-        entry.line.addEventListener(
-          "cart-item-removed",
-          this.handleItemRemoved.bind(this),
-        );
         this.#observedLines.add(entry.line);
       }
       if (row.firstChild !== entry.line) row.replaceChildren(entry.line);
@@ -252,13 +275,16 @@ export class YuvaCart extends StoreElement {
     const container = /** @type {HTMLElement} */ (
       unavailableTemplate.content.firstElementChild.cloneNode(true)
     );
+    const messageId = `unresolved-message-${++this.#unresolvedCounter}`;
     const message = container.querySelector("span");
+    message.id = messageId;
     message.textContent = this.text(
       isMissing ? "unavailable" : "content-error",
     );
     const remove = container.querySelector("button");
     remove.textContent = this.text("remove");
     remove.dataset.path = entry.path;
+    remove.setAttribute("aria-describedby", messageId);
     remove.addEventListener("click", this.handleUnavailableRemove.bind(this));
     if (isFailed) {
       const retry = /** @type {HTMLButtonElement} */ (
@@ -266,6 +292,7 @@ export class YuvaCart extends StoreElement {
       );
       retry.textContent = this.text("retry");
       retry.dataset.path = entry.path;
+      retry.setAttribute("aria-describedby", messageId);
       retry.addEventListener("click", this.handleContentRetry.bind(this));
       container.append(retry);
     }
@@ -290,12 +317,17 @@ export class YuvaCart extends StoreElement {
       ? money(subtotal, readCurrency(this), this)
       : "";
     this.#summary.hidden = items.length === 0 || !hasSubtotal;
-    const shouldReport = items.length > 0 && hasPrices && !hasSubtotal;
-    const current = this.#status.querySelector("slot")?.name;
-    if (current !== (shouldReport ? "error" : undefined)) {
-      this.#status.replaceChildren(
-        ...(shouldReport ? [this.temelSlot("error")] : []),
-      );
+    const isPriceFetchError =
+      items.length > 0 &&
+      hasContent &&
+      !hasPrices &&
+      getRuntimePricesStatus() === "error";
+    const shouldReport =
+      (items.length > 0 && hasPrices && !hasSubtotal) || isPriceFetchError;
+    const errorMessage = shouldReport ? this.text("error") : "";
+    if (this.#status.textContent !== errorMessage) {
+      this.#status.textContent = errorMessage;
+      this.#liveAlert.textContent = errorMessage;
     }
   }
 
@@ -305,9 +337,11 @@ export class YuvaCart extends StoreElement {
     this.#items.replaceChildren();
     this.#rowsByPath.clear();
     this.#empty.hidden = true;
-    this.#loading.inert = true;
+    this.#loading.hidden = true;
     this.#summary.hidden = true;
-    this.#status.replaceChildren(this.temelSlot("error"));
+    const message = this.text("error");
+    this.#status.textContent = message;
+    this.#liveAlert.textContent = message;
     this.#settleInitialReady();
     this.dispatchEvent(
       new CustomEvent("cart-error", {
@@ -323,11 +357,21 @@ export class YuvaCart extends StoreElement {
   }
 
   async handleUnavailableRemove(event) {
+    const row = event.currentTarget.closest("li");
+    const rowIndex = row ? Array.from(this.#items.children).indexOf(row) : -1;
     try {
       await setQuantity(event.currentTarget.dataset.path, 0);
-      this.handleItemRemoved();
+      this.#announceRemoval("");
+      if (rowIndex >= 0) {
+        const remaining = Array.from(this.#items.children);
+        const target =
+          remaining[Math.min(rowIndex, remaining.length - 1)] ?? null;
+        this.#focusItem(target);
+      }
     } catch (cause) {
-      this.#status.replaceChildren(this.temelSlot("error"));
+      const message = this.text("error");
+      this.#status.textContent = message;
+      this.#liveAlert.textContent = message;
       this.dispatchEvent(
         new CustomEvent("cart-error", {
           bubbles: true,
@@ -338,8 +382,20 @@ export class YuvaCart extends StoreElement {
     }
   }
 
-  handleItemRemoved() {
-    this.#focusItem(this.#items.firstElementChild);
+  handleItemRemoved(event) {
+    const title = event?.detail?.title ?? "";
+    this.#announceRemoval(title);
+    const active = this.shadowRoot.activeElement;
+    if (!active || !this.#items.contains(active)) {
+      this.#focusItem(this.#items.firstElementChild);
+    }
+  }
+
+  /** @param {string} title */
+  #announceRemoval(title) {
+    const removed = this.text("removed");
+    this.#liveStatus.textContent =
+      removed && title ? `${title}: ${removed}` : removed;
   }
 
   /** @param {Element | null} row */
@@ -348,11 +404,11 @@ export class YuvaCart extends StoreElement {
       ?.querySelector("yuva-cart-line")
       ?.shadowRoot?.querySelector("input");
     const button = row?.querySelector("button");
-    (
+    const target =
       input ??
       button ??
-      (this.#loading.inert ? this.#empty : this.#loading)
-    ).focus();
+      (this.#loading.hidden ? this.#empty : this.#loading);
+    target.focus();
   }
 }
 customElements.define("yuva-cart", YuvaCart);

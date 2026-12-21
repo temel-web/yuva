@@ -154,7 +154,7 @@ function regionCurrency(region) {
  * because the Editor's own document is in the Editor's language.
  * @param {Element} element
  */
-function contentLanguage(element) {
+export function contentLanguage(element) {
   /** @type {Element | null} */
   let current = element;
   while (current !== null) {

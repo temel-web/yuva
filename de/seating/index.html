@@ -3,7 +3,7 @@
   <span slot="title">Sitzmöbel — Yuva</span>
   <p slot="description">Ledersofas, gepolsterte Sessel und Hocker für Wohnzimmer und Leseecken im Demo-Möbelkatalog von Yuva.</p>
   <header><temel-reference href="/de/header.html"></temel-reference></header>
-  <main>
+  <main id="main-content" tabindex="-1">
     <temel-hero padding="comfortable" width="wide">
       <h1 slot="heading">Sitzmöbel</h1>
       <div slot="summary">
@@ -27,7 +27,7 @@
         contribution="generated"
       ></temel-provenance></temel-hero
     ><yuva-product-grid
-      ><temel-query path="/de/products/seating/" limit="8" sort="path"
+      ><h2 slot="heading">Alle Sitzmöbel</h2><temel-query path="/de/products/seating/" limit="8" sort="path"
         ><template name="item"
           ><yuva-product-card
             ><temel-reference
