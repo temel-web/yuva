@@ -2,7 +2,8 @@ import { AnimationController } from "/@/runtime/animation-controller.js";
 import { css, html } from "/@/runtime/temel-element.js";
 import { StoreElement } from "./shared/store-element.js";
 
-const SPIN_ATLAS_PATH_PATTERN = /^\/(?!\/)[a-z0-9/._-]+\.webp$/u;
+// Published pages name files by version, as in /@/v/b-40481ba25b87/assets/….
+const SPIN_ATLAS_PATH_PATTERN = /^\/(?!\/)[a-z0-9@/._-]+\.webp$/u;
 
 const styles = css`
   canvas { display: block; inline-size: 100%; max-block-size: 65vh; object-fit: contain; aspect-ratio: 320 / 405; touch-action: pan-y; cursor: grab; background: white; }
