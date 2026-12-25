@@ -179,9 +179,11 @@ function inspectProductAttribute(attribute) {
   }
 }
 
-/** @param {string} value */
+/** Accept only paths on this site. Published pages name files by version, as in
+ * /@/v/b-284f163cf080/assets/….
+ * @param {string} value */
 function inspectResourceUrl(value) {
-  if (!/^\/(?!\/)[a-z0-9/-]+(?:\.[a-z0-9]+)*$/u.test(value)) {
+  if (!/^\/(?!\/)[a-z0-9@/-]+(?:\.[a-z0-9]+)*$/u.test(value)) {
     throw productError(
       "cart_product_invalid",
       "Product fields have an invalid resource URL.",
