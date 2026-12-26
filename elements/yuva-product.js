@@ -5,6 +5,7 @@ import {
   PRODUCT_FIELDS,
   productPath,
   showPrice,
+  showTaxNote,
 } from "./shared/product-fields.js";
 import "./yuva-spin-viewer.js";
 import "./yuva-add-to-cart.js";
@@ -39,11 +40,13 @@ const styles = css`
   .catalogue { color: var(--text-muted); font: var(--type-caption); padding-block-start: var(--space-7); border-block-start: var(--border-width) solid var(--border-subtle); }
   .catalogue slot::slotted(*) { font: inherit; margin: 0; }
   .meta { order: -1; display: flex; flex-wrap: wrap; gap: var(--space-6); font: var(--weight-medium) var(--text-ui)/var(--leading-ui) var(--font-ui); color: var(--text-secondary); }
-  .copy slot[hidden], .price[hidden] { display: none; }
+  .copy slot[hidden], .price[hidden], .tax[hidden] { display: none; }
   .heading slot::slotted(:is([slot="title"], [slot^="title@"], [slot="display-name"], [slot^="display-name@"])) { margin: 0; font: var(--weight-regular) clamp(var(--text-4xl), 6.4cqi, 5rem)/0.96 var(--font-display); letter-spacing: -0.01em; text-wrap: balance; }
   ::slotted(:is([slot="summary"], [slot^="summary@"])) { font: var(--weight-regular) var(--text-xl)/var(--leading-body) var(--font-ui); color: var(--text-primary); max-inline-size: 46ch; }
   ::slotted(:is([slot="notice"], [slot^="notice@"])) { font: var(--type-ui); font-size: var(--text-sm); color: var(--text-muted); }
   .price { margin: 0; font: var(--weight-regular) var(--text-4xl)/1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .pricing { display: grid; gap: var(--space-4); }
+  .tax { margin: 0; color: var(--text-secondary); font: var(--type-ui); }
   .facts { display: grid; margin: 0; border-block-start: var(--border-width) solid var(--text-primary); }
   .facts[hidden], .fact[hidden], .modes[hidden] { display: none; }
   .fact { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(0, 2.4fr); gap: var(--space-7); padding-block: var(--space-6); border-block-end: var(--border-width) solid var(--border-subtle); }
@@ -70,6 +73,7 @@ export class YuvaProduct extends StoreElement {
   static temelSlots = [
     ...PRODUCT_FIELDS,
     ...PRICE_LABEL_SLOTS,
+    "tax",
     "display-name",
     "summary",
     "description",
@@ -117,8 +121,12 @@ export class YuvaProduct extends StoreElement {
       </div>
       <div class="copy">
         <slot name="summary"></slot>
-        <slot name="price" class="price"></slot>
-        <p class="price" data-price hidden></p>
+        <div class="pricing">
+          <slot name="price" class="price"></slot>
+          <p class="price" data-price hidden></p>
+          <slot name="tax" class="tax"></slot>
+          <p class="tax" data-tax hidden></p>
+        </div>
         <slot name="action"></slot>
         <slot name="notice"></slot>
         <dl class="facts">
@@ -259,6 +267,7 @@ export class YuvaProduct extends StoreElement {
     this.#renderGallery();
     this.#watchMainImage();
     showPrice(this);
+    showTaxNote(this);
     const action = this.querySelector(":scope > yuva-add-to-cart");
     if (action) {
       action.productPath = productPath(this);

@@ -20,8 +20,8 @@ more specific target audience.
 
 ## Capabilities and Constraints
 
-The existing store provides categories, product pages, photography, 360-degree views, currency
-selection, audience variations, and a cart saved in the visitor's browser. It uses native
+The existing store provides categories, product pages, photography, 360-degree views, prices and
+tax notes per country, currency selection, audience variations, and a cart saved in the visitor's browser. It uses native
 custom elements and has no build step. The redesign changes the custom-element layouts, composition, and motion while preserving
 those capabilities, all product facts, authored copy, and incomplete-content acceptance.
 

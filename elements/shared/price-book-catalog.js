@@ -1,12 +1,9 @@
-export const PRICE_CURRENCIES = Object.freeze([
-  { code: "eur", label: "EUR", symbol: "€", listId: "prices-eur", locale: "de-DE" },
-  { code: "usd", label: "USD", symbol: "$", listId: "prices-usd", locale: "en-US" },
-  { code: "chf", label: "CHF", symbol: "CHF", listId: "prices-chf", locale: "de-CH" },
-]);
+/**
+ * One price list: the countries it applies to, and how their prices are written.
+ * @typedef {{listId: string, label: string, currency: string, locale: string}} PriceList
+ */
 
-const LOCALE_BY_CURRENCY = Object.freeze(
-  Object.fromEntries(PRICE_CURRENCIES.map(({ code, locale }) => [code, locale])),
-);
+const COUNTRY_NAMES = new Intl.DisplayNames("en", { type: "region" });
 
 export const PRODUCT_CATEGORIES = Object.freeze([
   { id: "seating", label: "Seating" },
@@ -26,39 +23,71 @@ const ITEM_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]*$/u;
 const MAX_CONCURRENT_READS = 8;
 
 /**
- * Parse the three currency `<temel-data-list>` children (`prices-eur`, `prices-usd`, `prices-chf`)
- * inside `<yuva-price-book>` into price records keyed strictly by Source item ID (`data-item-id`).
- * Price entries never store product fragment paths.
+ * Parse the price lists inside `<yuva-price-book>`, one for each country or set of countries, into
+ * price records keyed strictly by Source item ID (`data-item-id`). Price entries never store
+ * product fragment paths.
  *
  * @param {HTMLElement} host
  */
 export function readPriceBookEntries(host) {
-  const listsById = new Map();
-  for (const child of host.children) {
-    if (child.localName === "temel-data-list" && child.id) {
-      listsById.set(child.id, child);
-    }
-  }
+  const listElements = Array.from(host.children).filter(
+    (child) => child.localName === "temel-data-list" && child.id && !child.hidden,
+  );
+  const listsById = new Map(listElements.map((element) => [element.id, element]));
+  const priceLists = listElements.map(priceListOf);
   /** @type {Map<string, any>} */
   const recordsByItemId = new Map();
-  for (const currency of PRICE_CURRENCIES) {
-    indexCurrencyList(listsById.get(currency.listId), currency.code, recordsByItemId);
-  }
+  for (const element of listElements) indexPriceList(element, priceLists, recordsByItemId);
   const entries = [...recordsByItemId.values()].toSorted((left, right) =>
     left.itemId.localeCompare(right.itemId),
   );
-  return { listsById, entries, recordsByItemId };
+  return { listsById, priceLists, entries, recordsByItemId };
 }
 
-function indexCurrencyList(listElement, currencyCode, recordsByItemId) {
-  if (!listElement) return;
+/** @param {Element} element @returns {PriceList} */
+function priceListOf(element) {
+  const countries = listCountries(element);
+  return {
+    listId: element.id,
+    label: countryNames(countries) || element.id,
+    currency: listCurrency(element),
+    locale: priceLocale(countries[0] ?? "US"),
+  };
+}
+
+/**
+ * How prices are written in a country: in CLDR's likely language for it. For Switzerland that is
+ * the spoken Swiss German, and prices there are written in German. @param {string} country
+ */
+function priceLocale(country) {
+  const { language } = new Intl.Locale(`und-${country}`).maximize();
+  return `${language === "gsw" ? "de" : language}-${country}`;
+}
+
+/** @param {Element} list @returns {string[]} */
+export function listCountries(list) {
+  return (list.getAttribute("data-countries") ?? "").split(/\s+/u).filter(Boolean);
+}
+
+/** @param {Element} list */
+export function listCurrency(list) {
+  return (list.getAttribute("data-currency") ?? "").trim().toUpperCase();
+}
+
+/** @param {readonly string[]} countries */
+export function countryNames(countries) {
+  return countries.map((country) => COUNTRY_NAMES.of(country)).join(", ");
+}
+
+function indexPriceList(listElement, priceLists, recordsByItemId) {
+  const listId = listElement.id;
   for (const entry of listElement.children) {
     if (entry.localName !== "data" || entry.hidden) continue;
     const itemId = entry.getAttribute("value")?.trim() ?? "";
     if (!itemId) continue;
     let record = recordsByItemId.get(itemId);
     if (!record) {
-      record = createPriceRecord(itemId);
+      record = createPriceRecord(itemId, priceLists);
       recordsByItemId.set(itemId, record);
     }
     const amountAttr = entry.getAttribute("data-amount")?.trim() ?? "";
@@ -67,11 +96,11 @@ function indexCurrencyList(listElement, currencyCode, recordsByItemId) {
     const textRaw = digitsOfText(entry.textContent ?? "");
     const regularRaw = amountAttr || delRaw || textRaw;
     const reducedRaw = entry.getAttribute("data-reduced")?.trim() || insRaw;
-    record.regular[currencyCode] = parseAmountText(regularRaw);
-    record.regularRaw[currencyCode] = regularRaw;
-    record.reduced[currencyCode] = parseAmountText(reducedRaw);
-    record.reducedRaw[currencyCode] = reducedRaw;
-    record.nodes[currencyCode] = entry;
+    record.regular[listId] = parseAmountText(regularRaw);
+    record.regularRaw[listId] = regularRaw;
+    record.reduced[listId] = parseAmountText(reducedRaw);
+    record.reducedRaw[listId] = reducedRaw;
+    record.nodes[listId] = entry;
   }
 }
 
@@ -79,15 +108,21 @@ function digitsOfText(raw) {
   return raw.replace(/[^\d]/gu, "");
 }
 
-function createPriceRecord(itemId) {
+/** @param {string} itemId @param {readonly PriceList[]} priceLists */
+function createPriceRecord(itemId, priceLists) {
   return {
     itemId,
-    regular: { eur: null, usd: null, chf: null },
-    regularRaw: { eur: "", usd: "", chf: "" },
-    reduced: { eur: null, usd: null, chf: null },
-    reducedRaw: { eur: "", usd: "", chf: "" },
-    nodes: { eur: null, usd: null, chf: null },
+    regular: valueByList(priceLists, null),
+    regularRaw: valueByList(priceLists, ""),
+    reduced: valueByList(priceLists, null),
+    reducedRaw: valueByList(priceLists, ""),
+    nodes: valueByList(priceLists, null),
   };
+}
+
+/** @param {readonly PriceList[]} priceLists @param {any} value @returns {Record<string, any>} */
+export function valueByList(priceLists, value) {
+  return Object.fromEntries(priceLists.map(({ listId }) => [listId, value]));
 }
 
 /** @param {string} raw @returns {boolean} */
@@ -105,39 +140,37 @@ export function parseAmountText(raw) {
 
 /** @param {any} record */
 export function hasActiveReduction(record) {
-  return PRICE_CURRENCIES.some(({ code }) => record.reduced[code] !== null);
+  return Object.values(record.reduced).some((reduced) => reduced !== null);
 }
 
 /**
  * Canonical pre-formatted price text stored in `data/pricing/prices.html` (e.g. `$99`, `89 €`,
  * `CHF 89`) so pages can slot light-DOM prices directly without client-side formatting.
  * @param {number} amount
- * @param {string} currency
+ * @param {PriceList} priceList
  */
-export function formatCanonicalPrice(amount, currency) {
-  const code = currency.toLowerCase();
-  const locale = LOCALE_BY_CURRENCY[code] ?? "en-US";
+export function formatCanonicalPrice(amount, { currency, locale }) {
   try {
     return new Intl.NumberFormat(locale, {
       style: "currency",
-      currency: code.toUpperCase(),
+      currency,
       maximumFractionDigits: 0,
     })
       .format(amount)
       .replace(/[\u00a0\u202f]/gu, " ");
   } catch {
-    return `${code.toUpperCase()} ${amount}`;
+    return `${currency} ${amount}`;
   }
 }
 
 /**
- * Format one currency amount for display inside the price book.
+ * Format one amount for display inside the price book.
  * @param {number | null} amount
- * @param {string} currency
+ * @param {PriceList} priceList
  */
-export function formatCurrencyAmount(amount, currency) {
+export function formatPriceAmount(amount, priceList) {
   if (amount === null) return "-";
-  return formatCanonicalPrice(amount, currency);
+  return formatCanonicalPrice(amount, priceList);
 }
 
 /** @param {string} productPath */
@@ -166,7 +199,7 @@ export function slugifyProductName(value) {
 
 /**
  * Build canonical HTML for a new `<yuva-product>` fragment bound to `itemId` via `data-item-id`
- * and `<data slot="price">`. Category and currency list bindings are inherited from Yuva's folder
+ * and `<data slot="price">`. Category and price list bindings are inherited from Yuva's folder
  * templates automatically.
  *
  * @param {{ itemId: string, category: string, slug: string, displayName: string }} product
