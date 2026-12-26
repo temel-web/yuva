@@ -4,6 +4,7 @@
  */
 
 const COUNTRY_NAMES = new Intl.DisplayNames("en", { type: "region" });
+const COUNTRY_PATTERN = /^[A-Z]{2}$/u;
 
 export const PRODUCT_CATEGORIES = Object.freeze([
   { id: "seating", label: "Seating" },
@@ -64,9 +65,10 @@ function priceLocale(country) {
   return `${language === "gsw" ? "de" : language}-${country}`;
 }
 
-/** @param {Element} list @returns {string[]} */
+/** The countries a list names, without words that are no country code yet. @param {Element} list */
 export function listCountries(list) {
-  return (list.getAttribute("data-countries") ?? "").split(/\s+/u).filter(Boolean);
+  const codes = (list.getAttribute("data-countries") ?? "").toUpperCase().split(/\s+/u);
+  return codes.filter((code) => COUNTRY_PATTERN.test(code));
 }
 
 /** @param {Element} list */

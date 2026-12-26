@@ -271,7 +271,7 @@ export class YuvaTaxRules extends TemelElement(HTMLElement) {
     const entry = this.#entry(field);
     const attributes = { "data-rate": value === "" ? null : value };
     this.#editorBridge.transact({
-      label: `Update tax for ${LANGUAGE_NAMES.of(language)}`,
+      label: `Update tax for ${languageName(language)}`,
       apply: (mutation) => {
         if (entry === undefined) {
           const added = kind === "rate" ? { attrs: attributes } : { textContent: value };
@@ -314,7 +314,7 @@ export class YuvaTaxRules extends TemelElement(HTMLElement) {
   #drawTable(lists, languages) {
     const columns = lists.map((list) => ({
       listId: list.id,
-      label: `${countryNames(listCountries(list))} (${listCurrency(list)})`,
+      label: `${countryNames(listCountries(list)) || list.id} (${listCurrency(list)})`,
     }));
     this.#columns.replaceChildren(
       this.#columns.firstElementChild,
@@ -333,6 +333,15 @@ function entryLanguages(list) {
   return Array.from(list.children, (entry) => entry.getAttribute("value") ?? "").filter(Boolean);
 }
 
+/** A key that is no language code is shown as it is written. @param {string} language */
+function languageName(language) {
+  try {
+    return LANGUAGE_NAMES.of(language);
+  } catch {
+    return language;
+  }
+}
+
 /** @param {HTMLInputElement} field a rate may be typed with a decimal comma */
 function editedValue(field) {
   const value = field.value.trim();
@@ -342,15 +351,15 @@ function editedValue(field) {
 /** @param {string} language @param {readonly {listId: string, label: string}[]} columns */
 function taxRow(language, columns) {
   const row = /** @type {HTMLElement} */ (rowTemplate.content.firstElementChild.cloneNode(true));
-  const languageName = LANGUAGE_NAMES.of(language);
-  row.querySelector("th").textContent = languageName;
+  const rowLabel = languageName(language);
+  row.querySelector("th").textContent = rowLabel;
   for (const { label, listId } of columns) {
     const cell = /** @type {HTMLElement} */ (cellTemplate.content.firstElementChild.cloneNode(true));
     cell.dataset.label = label;
     for (const field of cell.querySelectorAll("input")) {
       Object.assign(field.dataset, { language, list: listId });
       const name = field.dataset.kind === "rate" ? "Rate in percent" : "Note";
-      field.setAttribute("aria-label", `${name}: ${languageName}, ${label}`);
+      field.setAttribute("aria-label", `${name}: ${rowLabel}, ${label}`);
     }
     row.append(cell);
   }
