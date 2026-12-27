@@ -66,7 +66,10 @@ function nextChoiceIndex(key, index, count) {
   return index <= 0 ? count - 1 : index - 1;
 }
 
-/** The visitor's currency preference, chosen from a labelled dropdown. */
+/**
+ * The visitor's currency preference, chosen from a labelled dropdown. It also holds the labels that
+ * every price on the page uses.
+ */
 export class YuvaCurrencySwitcher extends StoreElement {
   static preferenceTopics = Object.freeze(["currency"]);
   static styles = [...super.styles, styles];
@@ -107,6 +110,11 @@ export class YuvaCurrencySwitcher extends StoreElement {
           </svg>
         </button>
       </div>
+    </div>
+    <div hidden>
+      <slot name="regular-price-label"></slot>
+      <slot name="reduced-price-label"></slot>
+      <slot name="price-error"></slot>
     </div>
     <slot name="provenance"></slot>
   `;

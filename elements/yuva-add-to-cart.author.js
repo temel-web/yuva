@@ -6,10 +6,10 @@ import {
 } from "./shared/store-schema.author.js";
 YuvaAddToCart.temel = createAuthorContract({
   tag: "yuva-add-to-cart",
-  logicVersion: 10,
+  logicVersion: 11,
   label: "Add to cart",
   description:
-    "A cart command with saving feedback and a dismissible product confirmation.",
+    "A cart command with saving feedback. The cart link in the header holds its messages and confirms the added product.",
   attributes: {
     size: enumAttribute("Size", ["s", "m", "l", "xl", "xxl"], "l"),
     variant: enumAttribute("Variant", ["accent", "outline", "quiet"], "accent"),
@@ -24,27 +24,6 @@ YuvaAddToCart.temel = createAuthorContract({
   },
   slots: {
     default: textSlot("Button label"),
-    pending: textSlot("Saving label"),
-    added: textSlot("Confirmation"),
-    quantity: textSlot("Product quantity label"),
-    "view-cart": textSlot("Cart link label"),
-    dismiss: textSlot("Continue browsing label"),
-    error: textSlot("Error"),
-  },
-  states: {
-    order: ["default", "pending", "added", "error"],
-    configs: {
-      default: { label: "Ready" },
-      pending: { label: "Adding", slots: ["pending"] },
-      added: {
-        label: "Confirmation",
-        slots: ["added", "dismiss", "quantity", "view-cart"],
-      },
-      error: { label: "Error", slots: ["error"] },
-    },
-  },
-  presentState(element, state) {
-    element.status = state === "default" ? "ready" : state;
   },
 });
 export { YuvaAddToCart };
