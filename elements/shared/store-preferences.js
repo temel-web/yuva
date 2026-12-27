@@ -1,6 +1,15 @@
 const CART_KEY = "yuva.cart.v1";
 const CURRENCY_KEY = "yuva.currency.v1";
 export const CURRENCIES = Object.freeze(["eur", "usd", "chf"]);
+export const PRODUCT_PATH_PATTERN =
+  /^\/products\/[a-z0-9-]+\/[a-z0-9][a-z0-9._-]*\.html$/u;
+
+/** @param {string} value */
+export function isProductPath(value) {
+  if (!PRODUCT_PATH_PATTERN.test(value)) return false;
+  if (value.includes("..") || value.includes("/templates/")) return false;
+  return !value.endsWith("/page.html") && !value.endsWith(".overrides.html");
+}
 
 /** @typedef {{path: string, quantity: number}} CartItem */
 /** @typedef {{currency: string, locale: string}} CurrencyChoice */
@@ -30,11 +39,7 @@ function isCart(items) {
   for (const item of items) {
     if (!item || typeof item !== "object") return false;
     const { path, quantity } = item;
-    if (
-      typeof path !== "string" ||
-      !/^\/products\/[a-z-]+\/[a-z0-9]+(?:-[a-z0-9]+)*\.html$/u.test(path)
-    )
-      return false;
+    if (typeof path !== "string" || !isProductPath(path)) return false;
     if (!Number.isSafeInteger(quantity) || quantity < 1 || paths.has(path)) return false;
     paths.add(path);
     total += quantity;
