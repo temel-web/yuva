@@ -1,4 +1,3 @@
-import { authoringHtmlSafetyIssue } from "/@/runtime/authoring-html-values.js";
 import { languagePath } from "/@/runtime/language-paths.js";
 import "/@/runtime/temel-picture.js";
 import { getReferences } from "../yuva-cart-line.js";
@@ -132,10 +131,7 @@ function demoteMainHeadings(content, headingTag) {
 /** Validate selected product fields before importing them into the live document.
  * @param {Element} content */
 function inspectProductContent(content) {
-  if (
-    authoringHtmlSafetyIssue(content.outerHTML) ||
-    content.querySelector(DISALLOWED_ELEMENTS)
-  ) {
+  if (content.querySelector(DISALLOWED_ELEMENTS)) {
     throw productError(
       "cart_product_invalid",
       "Product fields contain executable content.",
