@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "commitOid": "3021ab887736d3bab53c5b9ab06651945eefec69",
+  "commitOid": "dc5928ab948090ddc16422eaa8f6754c15f1ede1",
   "pages": {
     "yuva.demo.temel.page/": {
       "contentHash": "b6e2d871f1e9ef9027e20f00db827ae2",
@@ -13,6 +13,390 @@
     "yuva.demo.temel.page/campaigns/winter.html": {
       "contentHash": "424bbc29edfbeb15ef5f61482f06c69c",
       "lastmod": "2026-12-25T09:50:30Z"
+    },
+    "yuva.demo.temel.page/de-ch/": {
+      "contentHash": "5b0c5078149dad086326b96d6812306b",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/bedroom/": {
+      "contentHash": "38bbf88ebc0a8a3951783686b27db923",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/campaigns/winter.html": {
+      "contentHash": "2c39921ec210f37eeb7af59b87d31dd3",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/decor/": {
+      "contentHash": "0f45ab9fe399af8e654d786514038665",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/lighting/": {
+      "contentHash": "6481ce1a9b2a5a41e5e23e46fac76d3f",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/bedroom/movian-corona-sideboard.html": {
+      "contentHash": "329b9f6187a5c0b6e57be2d7dc6769e8",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/bedroom/movian-loue-sideboard.html": {
+      "contentHash": "d7b10137cc5c54187fc8278973d485fd",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/bedroom/movian-minho-sideboard.html": {
+      "contentHash": "77f08d28640292800b3dcb5623f234a7",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/bedroom/rivet-nova-queen-bed.html": {
+      "contentHash": "9a8cbc287615f6eb1185e7672c1012b0",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/bedroom/rivet-west-queen-bed.html": {
+      "contentHash": "e889424a4987855c65ed8a47e31eb499",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/bedroom/stone-beam-clifton-king-bed.html": {
+      "contentHash": "68b8e00063ae857e9c23dc88cdfd89ff",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/bedroom/stone-beam-glenwood-king-bed.html": {
+      "contentHash": "99d725b2014ce69eae31c70d0f3d668c",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/bedroom/stone-beam-glenwood-queen-bed.html": {
+      "contentHash": "d11989836b3fd19d2836831a176bf357",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/bedroom/stone-beam-newport-dresser.html": {
+      "contentHash": "2f0c1f85004522d60857fde6f4fa5abc",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/bedroom/stone-beam-parson-queen-bed.html": {
+      "contentHash": "bb1fbe5916c83be332cb114ab075126d",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/amazonbasics-hanging-planter.html": {
+      "contentHash": "5d71a16973682c73575ec1141a6349e3",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/amazonbasics-walnut-wall-mirror.html": {
+      "contentHash": "fdf3584f69e384e433ff63c091b8cb9c",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/rivet-be-a-little-wild-wall-art.html": {
+      "contentHash": "4968f859c402d9634a0f59909259e19b",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/rivet-bohemian-stripe-pillow.html": {
+      "contentHash": "7dc3b8249d45e18d1e83cff64440bff2",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/rivet-ceramic-planter-tall.html": {
+      "contentHash": "9acb3190fcb45002d1db27192e4544c7",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/rivet-ceramic-planter-wide.html": {
+      "contentHash": "cabcf8ba89c7a7708e84f797fb77e9eb",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/rivet-crosshatch-planter.html": {
+      "contentHash": "f8a2843ef7351200fa263bfc3a5e89ac",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/rivet-hanging-plants-wall-art.html": {
+      "contentHash": "95c7206fe740e2eb894d7f6faabce327",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/rivet-mudcloth-throw-pillow.html": {
+      "contentHash": "a7cdd9b6419a487e3ac0fc9a2dce5cd2",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/rivet-roaring-twenties-wall-art.html": {
+      "contentHash": "aa44de57ca8b1039bd60d67869a97617",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/rivet-san-francisco-canvas-print.html": {
+      "contentHash": "607c7a75fae4872fccdcb48e3e318eae",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/rivet-tile-mirror.html": {
+      "contentHash": "2d12c983469c7d732762372b338b2b2a",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/rivet-velvet-throw-pillow.html": {
+      "contentHash": "da5c6c64bfa199abfd13868ec73c9d3b",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/stone-beam-abstract-wall-art.html": {
+      "contentHash": "559b93b4fa66e7f9bf21cbba55123fb6",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/stone-beam-embossed-planter.html": {
+      "contentHash": "7beb95962fda14670569211685d8b152",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/stone-beam-floral-canvas.html": {
+      "contentHash": "42ffee47c80a65cb2d75b215572b4bb2",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/stone-beam-french-laundry-throw-pillow.html": {
+      "contentHash": "bae121040fbed3af250c792250cdfbb9",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/stone-beam-medallion-throw-pillow.html": {
+      "contentHash": "882cc3a3a6560c0183bd224cc3e8bbed",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/stone-beam-purple-floral-wall-art.html": {
+      "contentHash": "0250c9d5623523ae5fe68f617d3ae567",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/stone-beam-quadrant-mirror.html": {
+      "contentHash": "da3d7ae3135589d652d2150ed42210af",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/stone-beam-rectangular-mirror.html": {
+      "contentHash": "7bbef7ac1831e48cc5e6a35e5a1325bc",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/stone-beam-striped-throw-pillow.html": {
+      "contentHash": "931722b0f9256386fd2c14b5ffde006e",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/stone-beam-velvet-throw-pillow.html": {
+      "contentHash": "98198c29fd448a8cde18f9eb1b0a34bd",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/decor/stone-beam-wood-rope-mirror.html": {
+      "contentHash": "64c77842fdc03b08cea6053ef9e363be",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/lighting/rivet-black-cage-pendant.html": {
+      "contentHash": "96c11b9b905f66beef2b84f523b58cbc",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/lighting/rivet-caden-floor-lamp.html": {
+      "contentHash": "6170225eb94d2b50645d6fdb15375d12",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/lighting/rivet-marble-brass-table-lamp.html": {
+      "contentHash": "6626b16574ac5b21ca1d6b08b0779d15",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/lighting/rivet-white-cage-pendant.html": {
+      "contentHash": "cb4b045bab0b42b9ec45f711e9f9ecae",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/lighting/stone-beam-dome-pendant.html": {
+      "contentHash": "58a8c65bd03f65795f0e321caa45623a",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/lighting/stone-beam-farmhouse-pendant.html": {
+      "contentHash": "f01cea3e3da9d9a28d9a84d1ba46c639",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/lighting/stone-beam-geometric-table-lamp.html": {
+      "contentHash": "8d4c56c530be758eafeb65f235ac9ce1",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/lighting/stone-beam-glass-column-floor-lamp.html": {
+      "contentHash": "8006a3db8a2ee5eb9a626835b0819d0d",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/lighting/stone-beam-glass-column-table-lamp.html": {
+      "contentHash": "b0a5857db9f9310cd3f43693df595072",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/lighting/stone-beam-pulley-chandelier.html": {
+      "contentHash": "b7209fe8cd82f2e8c537eb1f91574e92",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/rugs/rivet-bordered-sisal-rug.html": {
+      "contentHash": "a653547ece2e9f6220e5f2c097ffe4f7",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/rugs/rivet-diamond-trellis-rug.html": {
+      "contentHash": "dd1812509a9d4dd6d0249da18c9ec945",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/rugs/rivet-medallion-rug-5x8.html": {
+      "contentHash": "3236e313c9a810d7d602b2d08588f013",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/rugs/rivet-medallion-rug-7ft6x9ft6.html": {
+      "contentHash": "f8b289c134b2c891ca0b28122d0309b6",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/rugs/rivet-ombre-wool-rug-red.html": {
+      "contentHash": "85ee1876c93da4b087d0994a9ea5da79",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/rugs/rivet-sunset-rug-blush.html": {
+      "contentHash": "fa5d4ec36086d5a01895d241100188b7",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/rugs/rivet-wave-rug-moss.html": {
+      "contentHash": "d5f114c375b7dd39e977f7b2a813ca2c",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/rugs/stone-beam-dusk-wool-rug.html": {
+      "contentHash": "392c1a9900bbde6282ef2593ac70b841",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/rugs/stone-beam-jute-rug-tan.html": {
+      "contentHash": "fe1936eb1bc4b37a705b19446c965588",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/rugs/stone-beam-textured-wool-rug.html": {
+      "contentHash": "3356fcbbca211c2210b3e312ba7d65a5",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/alkove-holt-leather-sofa.html": {
+      "contentHash": "9a539e87767840710d33fbe64b34d6f1",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/amazonbasics-storage-ottoman-bench.html": {
+      "contentHash": "2e99be13cb29e6c527cbc7c034031ce5",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/ashley-leahlyn-dining-chairs.html": {
+      "contentHash": "1ac9bf751215f50f87a6c93ca7e70ccc",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/ravenna-home-mayes-sofa.html": {
+      "contentHash": "9927846924f0f411621b873efe3f3c08",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/rivet-aiden-leather-chair.html": {
+      "contentHash": "fa116a8bb2f7d9bc4d3945e90405c284",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/rivet-apex-sofa.html": {
+      "contentHash": "0685214065e183676d2f7a5f5a2f0176",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/rivet-channel-back-dining-chair.html": {
+      "contentHash": "6e17ada9d6bb33e3c09f1d156580feca",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/rivet-charlotte-accent-chair.html": {
+      "contentHash": "b923d13b2c09eee4fe8c0c5322b99e37",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/rivet-emerly-sectional-sofa.html": {
+      "contentHash": "540ae8c5eafd3cbb312f23b6ccc49770",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/rivet-huxley-accent-chair.html": {
+      "contentHash": "1e9b8b244f82cb8bfa45f7819ca4bb67",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/rivet-madison-storage-ottoman.html": {
+      "contentHash": "8b1e79742c7112234cb849a7cbf17965",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/rivet-malida-bar-stool.html": {
+      "contentHash": "e0be18488a9bda2a909db7b2e31bfdf4",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/rivet-north-end-sofa.html": {
+      "contentHash": "92883e317cd53e99833791e11fb98b23",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/rivet-ross-storage-ottoman.html": {
+      "contentHash": "ca011383fec875da2765d14a7ca15f3f",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/rivet-slade-swivel-chair.html": {
+      "contentHash": "4d021911789d85bc78d5da7474768c0e",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/rivet-sloane-ottoman.html": {
+      "contentHash": "35c31c63a7123efa2bcb42b357b42d85",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/rivet-summit-leather-chair.html": {
+      "contentHash": "2539c94a264736ecc98482342ad45c8b",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/rivet-willard-lounge-chair.html": {
+      "contentHash": "3dd68e214c55d0dfa3db84815ec92eba",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/stone-beam-bradbury-leather-sofa.html": {
+      "contentHash": "48fb182ab549f008c145b61565822309",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/stone-beam-dalton-sectional-sofa.html": {
+      "contentHash": "225aab42cc18c8dc1f37846c9bd4557f",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/stone-beam-kristin-ottoman.html": {
+      "contentHash": "7d1158fc4e5e7da3a0ae0fac121c20b5",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/stone-beam-sascha-wingback-chair.html": {
+      "contentHash": "079905cf6cb9ec277f337c47dc79a1ac",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/stone-beam-sophia-counter-stool.html": {
+      "contentHash": "75ed0d3f56bba2b7c66c476955422d99",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/seating/stone-beam-wishbone-dining-chair.html": {
+      "contentHash": "0c54d30f16ed5c522b052aaa0cb0cd35",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/tables/movian-corona-bedside-chest.html": {
+      "contentHash": "f140484153cfce5f4ff663adc2c31894",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/tables/movian-corona-console-table.html": {
+      "contentHash": "dfab2ca04f1d3319e9867ff3588fb856",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/tables/movian-corona-nesting-tables.html": {
+      "contentHash": "729af1acbe5f45ccd0c2bdad6cd856f9",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/tables/movian-haven-desk.html": {
+      "contentHash": "8dd5af338f56a3cf40e73b3c8f725515",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/tables/rivet-bristol-side-table.html": {
+      "contentHash": "46d1f63505a93caa0f0c4cbb1fa23c2b",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/tables/rivet-hillside-coffee-table.html": {
+      "contentHash": "2fab056435a3ae0d29f676212a992878",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/tables/rivet-hourglass-marble-side-table.html": {
+      "contentHash": "1107e15b1ad452ce14dcb55c03e4605f",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/tables/rivet-round-dining-table.html": {
+      "contentHash": "821e417cbd593656e34f38a0f4ceb908",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/tables/vida-corona-dining-set.html": {
+      "contentHash": "0aa362de1dd6a28d5956841c06434198",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/products/tables/vida-corona-four-drawer-chest.html": {
+      "contentHash": "9ed5b639aa4679456332a2acf9d776f3",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/rugs/": {
+      "contentHash": "8554d9dc79426632627e32be6e4296b1",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/seating/": {
+      "contentHash": "9b16a3a9ebe54819c5c940d41633747f",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/de-ch/tables/": {
+      "contentHash": "75929c53e3565887e828aaf36bb167f1",
+      "lastmod": "2026-12-27T10:52:37Z"
     },
     "yuva.demo.temel.page/de/": {
       "contentHash": "5b0c5078149dad086326b96d6812306b",
@@ -402,17 +786,129 @@
       "contentHash": "ae019056aa5ece7b0fdc9bde54d4ee18",
       "lastmod": "2026-12-21T18:40:17Z"
     },
+    "yuva.demo.temel.page/fr-ch/": {
+      "contentHash": "181b195be0a7cac525b2f70b2c79d29f",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/bedroom/": {
+      "contentHash": "f2f380c6835db02aa16b08e404eb1ec5",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/campaigns/winter.html": {
+      "contentHash": "4b2b4b80650f1e298f7122234f4955f8",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/decor/": {
+      "contentHash": "9410472174bac00ea46396c3e4d34a11",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/lighting/": {
+      "contentHash": "322e929c5416a621b3014363ccc7d973",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/bedroom/movian-corona-sideboard.html": {
+      "contentHash": "6d06794bb6d04419823abd319564f611",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/bedroom/movian-loue-sideboard.html": {
+      "contentHash": "bf3deba061f6eb8fbd9be80e1f8c0a0a",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/bedroom/movian-minho-sideboard.html": {
+      "contentHash": "d5e084c0d6faefbef5a289d1bb93986f",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/bedroom/rivet-nova-queen-bed.html": {
+      "contentHash": "b40ae42a2ad3a5692c01e8921c85c924",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/bedroom/rivet-west-queen-bed.html": {
+      "contentHash": "0c2599e4d18b6e07f36fe26c74dba0af",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/bedroom/stone-beam-clifton-king-bed.html": {
+      "contentHash": "703f91b8725340a312438096dd2aaf95",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/bedroom/stone-beam-glenwood-king-bed.html": {
+      "contentHash": "19710a616decaa62953be509d7bac274",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/bedroom/stone-beam-glenwood-queen-bed.html": {
+      "contentHash": "0ee9a6db507633762243ad09ebe9c26f",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/bedroom/stone-beam-newport-dresser.html": {
+      "contentHash": "508f7904916fcbd53ea7006beca44b1a",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/bedroom/stone-beam-parson-queen-bed.html": {
+      "contentHash": "7cbd91d1ddedf3e465360a2829216927",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/decor/amazonbasics-hanging-planter.html": {
+      "contentHash": "99e4cf0da659074bb02a489cfcf91c9b",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/decor/amazonbasics-walnut-wall-mirror.html": {
+      "contentHash": "52d9889d845e5c5169c383099b491014",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/decor/rivet-be-a-little-wild-wall-art.html": {
+      "contentHash": "c5bad0c154d164dbb0ea96270c953c02",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
     "yuva.demo.temel.page/fr-ch/products/decor/rivet-bohemian-stripe-pillow.html": {
       "contentHash": "e499986ce0d0859b9f73383ba12c04f5",
       "lastmod": "2026-12-21T18:40:17Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/decor/rivet-ceramic-planter-tall.html": {
+      "contentHash": "9553f247ba507be32797a94088efb53d",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/decor/rivet-ceramic-planter-wide.html": {
+      "contentHash": "f94a884334e3cedfecc3dbfd2518a81c",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/decor/rivet-crosshatch-planter.html": {
+      "contentHash": "8c00eb7c3e1d30bd0aeb8cdd3963aff7",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/decor/rivet-hanging-plants-wall-art.html": {
+      "contentHash": "da0d5b76bdc72798d37cdbd5c8f7182b",
+      "lastmod": "2026-12-27T10:52:37Z"
     },
     "yuva.demo.temel.page/fr-ch/products/decor/rivet-mudcloth-throw-pillow.html": {
       "contentHash": "606ac4c08d9f13d70721d185f5f9508e",
       "lastmod": "2026-12-21T18:40:17Z"
     },
+    "yuva.demo.temel.page/fr-ch/products/decor/rivet-roaring-twenties-wall-art.html": {
+      "contentHash": "035becacc2e1afaa12c5c28b375d9130",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/decor/rivet-san-francisco-canvas-print.html": {
+      "contentHash": "1f106fc849a2b19a008f7705abbcec8b",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/decor/rivet-tile-mirror.html": {
+      "contentHash": "67472bbb9426690e56f01502fae3890b",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
     "yuva.demo.temel.page/fr-ch/products/decor/rivet-velvet-throw-pillow.html": {
       "contentHash": "dd4434fa09e266a666cfef2b6781254a",
       "lastmod": "2026-12-21T18:40:17Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/decor/stone-beam-abstract-wall-art.html": {
+      "contentHash": "efc64170342467344b32e757e763a037",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/decor/stone-beam-embossed-planter.html": {
+      "contentHash": "326a426ec61d49f2c9c2530f0ee0f850",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/decor/stone-beam-floral-canvas.html": {
+      "contentHash": "f1aeacf3bce3ee7e74e26ebd43748f78",
+      "lastmod": "2026-12-27T10:52:37Z"
     },
     "yuva.demo.temel.page/fr-ch/products/decor/stone-beam-french-laundry-throw-pillow.html": {
       "contentHash": "7de58bd3d8d5a661bd63faa2adc5326a",
@@ -422,6 +918,18 @@
       "contentHash": "2df9c2867076444fef0aeeabb725cba8",
       "lastmod": "2026-12-21T18:40:17Z"
     },
+    "yuva.demo.temel.page/fr-ch/products/decor/stone-beam-purple-floral-wall-art.html": {
+      "contentHash": "917f3f8f4f8fc8a03e61d5bdb5b19376",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/decor/stone-beam-quadrant-mirror.html": {
+      "contentHash": "c0abe962049baf614ce75d7ecf0e935c",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/decor/stone-beam-rectangular-mirror.html": {
+      "contentHash": "01b7c70eb2241adcefcb064daaedf78d",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
     "yuva.demo.temel.page/fr-ch/products/decor/stone-beam-striped-throw-pillow.html": {
       "contentHash": "6fab29eb0305d7a3b6e7d9a0c9e90281",
       "lastmod": "2026-12-21T18:40:17Z"
@@ -429,6 +937,238 @@
     "yuva.demo.temel.page/fr-ch/products/decor/stone-beam-velvet-throw-pillow.html": {
       "contentHash": "35bdebca60885a3a5bf154cc196a7e2a",
       "lastmod": "2026-12-21T18:40:17Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/decor/stone-beam-wood-rope-mirror.html": {
+      "contentHash": "a5f077fccf2fa5f3cc0b56f5d2797555",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/lighting/rivet-black-cage-pendant.html": {
+      "contentHash": "7d1b9813270670920f5d2378059672a6",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/lighting/rivet-caden-floor-lamp.html": {
+      "contentHash": "ede2fc87e27f5ce2e4c17a786665b251",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/lighting/rivet-marble-brass-table-lamp.html": {
+      "contentHash": "9398a9ddc32ec759e20493b50a04105d",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/lighting/rivet-white-cage-pendant.html": {
+      "contentHash": "b267de64958053fa9d6d71653755b0f7",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/lighting/stone-beam-dome-pendant.html": {
+      "contentHash": "bc80cf1b2d2ddb0ee397eb354d26e4f1",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/lighting/stone-beam-farmhouse-pendant.html": {
+      "contentHash": "e18dd37155475f8d4da4c1092bdb421e",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/lighting/stone-beam-geometric-table-lamp.html": {
+      "contentHash": "e32113b2ed3e676a4b52dce5dc7b7641",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/lighting/stone-beam-glass-column-floor-lamp.html": {
+      "contentHash": "ce9d56d7d4f2111abbf54a93a9963715",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/lighting/stone-beam-glass-column-table-lamp.html": {
+      "contentHash": "76c1b1ecff80ba1a18771f680aed851b",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/lighting/stone-beam-pulley-chandelier.html": {
+      "contentHash": "5f97860514c9fcc5a9d3b681b0b3a770",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/rugs/rivet-bordered-sisal-rug.html": {
+      "contentHash": "28aff5a64602ba63848c74daaef69cfd",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/rugs/rivet-diamond-trellis-rug.html": {
+      "contentHash": "7e34bdce528041fe4b098d38ea7328ce",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/rugs/rivet-medallion-rug-5x8.html": {
+      "contentHash": "125efcdb7329914815062eeb99b19225",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/rugs/rivet-medallion-rug-7ft6x9ft6.html": {
+      "contentHash": "dfeb7ca3676a3175875c15fc0223ca00",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/rugs/rivet-ombre-wool-rug-red.html": {
+      "contentHash": "5ff51e54f05ffacb222551625461f700",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/rugs/rivet-sunset-rug-blush.html": {
+      "contentHash": "ed79d351926c99a17475d6190e264c9e",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/rugs/rivet-wave-rug-moss.html": {
+      "contentHash": "9b1fda8d88fa07f19bb20fcc5b67f081",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/rugs/stone-beam-dusk-wool-rug.html": {
+      "contentHash": "7a0bc84b264ed816e0584c8895217796",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/rugs/stone-beam-jute-rug-tan.html": {
+      "contentHash": "46aa7c6d868f09f15d0833428e31eb28",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/rugs/stone-beam-textured-wool-rug.html": {
+      "contentHash": "8da9f48141c222e2b86788ff0131a496",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/alkove-holt-leather-sofa.html": {
+      "contentHash": "c142f35fe4742ebd4e9144b7c6724d54",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/amazonbasics-storage-ottoman-bench.html": {
+      "contentHash": "34a13428900d54d1657e6f165159ee7a",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/ashley-leahlyn-dining-chairs.html": {
+      "contentHash": "534e5eb1a1a033625ba2497c61d12484",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/ravenna-home-mayes-sofa.html": {
+      "contentHash": "9bb20e50ef8eabca11f3655d123e6d0e",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/rivet-aiden-leather-chair.html": {
+      "contentHash": "3272d91d8e9e19d1f98b485e61bd9283",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/rivet-apex-sofa.html": {
+      "contentHash": "52d3435c9d243783cdc6afb3e16fda9e",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/rivet-channel-back-dining-chair.html": {
+      "contentHash": "8f29f09d7eaa8ddc184ac7ea0d533ba7",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/rivet-charlotte-accent-chair.html": {
+      "contentHash": "af998143c2568cd60fc067d62a5d835b",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/rivet-emerly-sectional-sofa.html": {
+      "contentHash": "e9e9ee18dc0fc41685ccba96706243bd",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/rivet-huxley-accent-chair.html": {
+      "contentHash": "f82116b0d6f25b3843194a6bb7ca9630",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/rivet-madison-storage-ottoman.html": {
+      "contentHash": "d403e739f9394ea4b4666eb3fb3336a7",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/rivet-malida-bar-stool.html": {
+      "contentHash": "79c85113a84e092269fe1ec302b43fb7",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/rivet-north-end-sofa.html": {
+      "contentHash": "4b9bf69b282b4a8b2ec92d0fc6ae48dd",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/rivet-ross-storage-ottoman.html": {
+      "contentHash": "35dc89d748e2911e2e22a990b5dc1c9a",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/rivet-slade-swivel-chair.html": {
+      "contentHash": "9c84b4f1e09f6580b15312e5ba5e129e",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/rivet-sloane-ottoman.html": {
+      "contentHash": "9a607eef7fc803e02d4f2655078ae62b",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/rivet-summit-leather-chair.html": {
+      "contentHash": "b0495cc2a455e21cc277f0731bf376c3",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/rivet-willard-lounge-chair.html": {
+      "contentHash": "064869c2919c2307d87e26bdd0ac3fb5",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/stone-beam-bradbury-leather-sofa.html": {
+      "contentHash": "517f5cb35d164ef00e42f9f18c36b32b",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/stone-beam-dalton-sectional-sofa.html": {
+      "contentHash": "2fcdc255d10020553381f75c185d90b8",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/stone-beam-kristin-ottoman.html": {
+      "contentHash": "a3a720d7627af71cbec200a06b9c1619",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/stone-beam-sascha-wingback-chair.html": {
+      "contentHash": "7bb4dd1a82aa79279e54fb3ff3584fba",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/stone-beam-sophia-counter-stool.html": {
+      "contentHash": "a0a49716ebcd7530aad1f6f67ecd5035",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/seating/stone-beam-wishbone-dining-chair.html": {
+      "contentHash": "2e1b060dbab4f615a31470accc0fe2ec",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/tables/movian-corona-bedside-chest.html": {
+      "contentHash": "bd3f59b8e567df86df070830408ac9d8",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/tables/movian-corona-console-table.html": {
+      "contentHash": "46b86a8b92ef7a992d9d1d9d3a9fedfb",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/tables/movian-corona-nesting-tables.html": {
+      "contentHash": "a14c9dbb25e2a6c9eeed6f75f0e4d698",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/tables/movian-haven-desk.html": {
+      "contentHash": "07dd9f52ba69a8ed47db60a24c104a66",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/tables/rivet-bristol-side-table.html": {
+      "contentHash": "0ca42542df70f67bf41683dec1783d72",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/tables/rivet-hillside-coffee-table.html": {
+      "contentHash": "f968e04d8183e0e42a664ca8ac09d97e",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/tables/rivet-hourglass-marble-side-table.html": {
+      "contentHash": "1aff758dfae6833d5575540ad325643d",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/tables/rivet-round-dining-table.html": {
+      "contentHash": "36e6de56dec5f55bd6c730cfef96f142",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/tables/vida-corona-dining-set.html": {
+      "contentHash": "615cba8a106d75b30e3c86c4a7ac97e9",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/products/tables/vida-corona-four-drawer-chest.html": {
+      "contentHash": "d9bfae2d295ea3a49eda85abb44de9c4",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/rugs/": {
+      "contentHash": "cb9477963a2d848fe4aded505aae0327",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/seating/": {
+      "contentHash": "5ec6a1216f0d412cd926db6b3f15bcf9",
+      "lastmod": "2026-12-27T10:52:37Z"
+    },
+    "yuva.demo.temel.page/fr-ch/tables/": {
+      "contentHash": "87e2128c5660d46ebb7a1bb6242c9baa",
+      "lastmod": "2026-12-27T10:52:37Z"
     },
     "yuva.demo.temel.page/fr/": {
       "contentHash": "7f7a44bbd3c7faea115e8768e4d73f82",
