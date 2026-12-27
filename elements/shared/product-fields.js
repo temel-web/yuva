@@ -1,9 +1,11 @@
 import { languagePath } from "/@/runtime/language-paths.js";
 import { html } from "/@/runtime/temel-element.js";
 
+import { CURRENCY_SWITCHER_TAG, pageText } from "./page-texts.js";
 import {
   contentRegion,
   defaultCurrency,
+  isProductPath,
   money,
   readCurrency,
 } from "./store-preferences.js";
@@ -20,18 +22,12 @@ import {
 
 const reducedPriceTemplate = html`<span class="sr-only price-regular-label"></span><del></del> <span class="sr-only price-reduced-label"></span><ins></ins>`;
 
-export const PRICE_LABEL_SLOTS = Object.freeze([
-  "regular-price-label",
-  "reduced-price-label",
-  "price-error",
-]);
-
-/** @param {any} host */
-function authoredPriceLabels(host) {
+/** The page's price labels, which its currency switcher holds. @param {HTMLElement} host */
+function pagePriceLabels(host) {
   return {
-    regular: host.text("regular-price-label"),
-    reduced: host.text("reduced-price-label"),
-    unavailable: host.text("price-error"),
+    regular: pageText(host, CURRENCY_SWITCHER_TAG, "regular-price-label"),
+    reduced: pageText(host, CURRENCY_SWITCHER_TAG, "reduced-price-label"),
+    unavailable: pageText(host, CURRENCY_SWITCHER_TAG, "price-error"),
   };
 }
 
@@ -55,8 +51,6 @@ function renderReducedPrice(output, labels, regularText, reducedText) {
   output.replaceChildren(fragment);
 }
 
-const PRODUCT_PATH_PATTERN =
-  /^\/products\/[a-z0-9-]+\/[a-z0-9]+(?:-[a-z0-9]+)*\.html$/u;
 const INTEGER_AMOUNT_PATTERN = /^\d+$/u;
 const TAX_RATE_PATTERN = /^\d{1,2}(?:\.\d+)?$/u;
 const RUNTIME_PRICES_URL = "/data/pricing/prices.e.html";
@@ -84,7 +78,7 @@ export function productPath(host) {
   const value =
     host.querySelector(":scope > data[slot='path']")?.getAttribute("value") ??
     "";
-  return PRODUCT_PATH_PATTERN.test(value) ? value : "";
+  return isProductPath(value) ? value : "";
 }
 
 /**
@@ -353,7 +347,7 @@ export function showPrice(host, options = {}) {
   const isTemplatePlaceholder = Boolean(priceElement && !priceElement.hasAttribute("value"));
   const dom = domPriceRecord(host);
   const currency = options.currency ?? readCurrency(host);
-  const labels = authoredPriceLabels(host);
+  const labels = pagePriceLabels(host);
   if (dom && dom.currency === currency && dom.label !== "") {
     if (dom.reduced === null) {
       output.removeAttribute("aria-busy");
