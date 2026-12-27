@@ -5,6 +5,7 @@ import { CURRENCY_SWITCHER_TAG, pageText } from "./page-texts.js";
 import {
   contentRegion,
   defaultCurrency,
+  isProductPath,
   money,
   readCurrency,
 } from "./store-preferences.js";
@@ -50,8 +51,6 @@ function renderReducedPrice(output, labels, regularText, reducedText) {
   output.replaceChildren(fragment);
 }
 
-const PRODUCT_PATH_PATTERN =
-  /^\/products\/[a-z0-9-]+\/[a-z0-9]+(?:-[a-z0-9]+)*\.html$/u;
 const INTEGER_AMOUNT_PATTERN = /^\d+$/u;
 const TAX_RATE_PATTERN = /^\d{1,2}(?:\.\d+)?$/u;
 const RUNTIME_PRICES_URL = "/data/pricing/prices.e.html";
@@ -79,7 +78,7 @@ export function productPath(host) {
   const value =
     host.querySelector(":scope > data[slot='path']")?.getAttribute("value") ??
     "";
-  return PRODUCT_PATH_PATTERN.test(value) ? value : "";
+  return isProductPath(value) ? value : "";
 }
 
 /**
