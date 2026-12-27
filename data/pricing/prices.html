@@ -1,6 +1,6 @@
 <temel-elements lang="en">
   <yuva-price-book translate="no">
-  <temel-data-list id="prices-usd" data-currency="USD" translate="no">
+  <temel-data-list id="prices-us" data-countries="US" data-currency="USD" translate="no">
     <data value="B003DQ5B2U" data-amount="399">$399</data>
     <data value="B0075URYK2" data-amount="399">$399</data>
     <data value="B007IHF36E" data-amount="379">$379</data>
@@ -90,7 +90,7 @@
     <data value="B082VMRLM7" data-amount="289">$289</data>
     <data value="B084T7TZDG" data-amount="289">$289</data>
   </temel-data-list>
-  <temel-data-list id="prices-eur" data-currency="EUR" translate="no">
+  <temel-data-list id="prices-eu" data-countries="DE FR" data-currency="EUR" translate="no">
     <data value="B003DQ5B2U" data-amount="349">349 €</data>
     <data value="B0075URYK2" data-amount="349">349 €</data>
     <data value="B007IHF36E" data-amount="329">329 €</data>
@@ -180,7 +180,7 @@
     <data value="B082VMRLM7" data-amount="249">249 €</data>
     <data value="B084T7TZDG" data-amount="249">249 €</data>
   </temel-data-list>
-  <temel-data-list id="prices-chf" data-currency="CHF" translate="no">
+  <temel-data-list id="prices-ch" data-countries="CH" data-currency="CHF" translate="no">
     <data value="B003DQ5B2U" data-amount="329">CHF 329</data>
     <data value="B0075URYK2" data-amount="329">CHF 329</data>
     <data value="B007IHF36E" data-amount="309">CHF 309</data>
@@ -271,4 +271,27 @@
     <data value="B084T7TZDG" data-amount="239">CHF 239</data>
   </temel-data-list>
   </yuva-price-book>
+  <yuva-tax-rules translate="no">
+  <temel-data-list id="taxes-us" data-countries="US" data-currency="USD" translate="no">
+    <data value="en">Sales tax not included</data>
+    <data value="fr">Hors taxe de vente américaine</data>
+    <data value="fr-CH">Hors taxe de vente américaine</data>
+    <data value="de">US-Verkaufssteuer nicht enthalten</data>
+    <data value="de-CH">US-Verkaufssteuer nicht enthalten</data>
+  </temel-data-list>
+  <temel-data-list id="taxes-eu" data-countries="DE FR" data-currency="EUR" translate="no">
+    <data value="en">VAT included</data>
+    <data value="fr" data-rate="20">TVA 20&nbsp;% incluse</data>
+    <data value="fr-CH">TVA incluse</data>
+    <data value="de" data-rate="19">inkl. 19&nbsp;% MwSt.</data>
+    <data value="de-CH">inkl. MwSt.</data>
+  </temel-data-list>
+  <temel-data-list id="taxes-ch" data-countries="CH" data-currency="CHF" translate="no">
+    <data value="en" data-rate="8.1">8.1% VAT included</data>
+    <data value="fr" data-rate="8.1">TVA 8,1&nbsp;% incluse</data>
+    <data value="fr-CH" data-rate="8.1">TVA 8,1&nbsp;% incluse</data>
+    <data value="de" data-rate="8.1">inkl. 8,1&nbsp;% MwSt.</data>
+    <data value="de-CH" data-rate="8.1">inkl. 8.1&nbsp;% MWST</data>
+  </temel-data-list>
+  </yuva-tax-rules>
 </temel-elements>

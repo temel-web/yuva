@@ -6,7 +6,7 @@ YuvaCurrencySwitcher.temel = createAuthorContract({
   tag: "yuva-currency-switcher",
   logicVersion: 3,
   label: "Currency switcher",
-  description: "The visitor's choice of EUR, USD, or CHF in a compact dropdown.",
+  description: "The visitor's choice of EUR, USD, or CHF in a compact dropdown. Changing the language or country sets it back to that country's currency.",
   slots: {
     label: textSlot("Currency menu label"),
     eur: textSlot("EUR label"),

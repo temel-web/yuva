@@ -14,7 +14,7 @@ const productSlotsByName = productSlots();
 const productAuthor = createAuthorContract({
   tag: "yuva-product",
   label: "Product",
-  logicVersion: 28,
+  logicVersion: 29,
   description: "The shared product source and its gallery, facts, prices, and cart action.",
   attributes: {
     "data-item-id": {
@@ -59,6 +59,7 @@ const productAuthor = createAuthorContract({
     "dimensions-label": textSlot("Dimensions label"),
     "views-label": textSlot("Product views label"),
     "photo-label": textSlot("Photo label"),
+    tax: listSlot("Tax note"),
     ...priceLabelSlots(),
     gallery: elementSlot("Other photos", ["img", "temel-picture"], 3),
     spin: elementSlot("360° viewer", ["yuva-spin-viewer"]),
