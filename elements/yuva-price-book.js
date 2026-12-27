@@ -1830,12 +1830,18 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       return `Source item ID ${itemId} already exists. Select it from the list to edit.`;
     }
     for (const { label, listId } of this.#priceLists) {
-      if (parseAmountText(this.#addDraft.regular[listId]) === null) {
+      const regularAmount = parseAmountText(this.#addDraft.regular[listId]);
+      if (regularAmount === null) {
         return `Enter a whole-number regular price for ${label} (0 or higher).`;
       }
       const reducedRaw = this.#addDraft.reduced[listId].trim();
-      if (reducedRaw !== "" && reducedRaw !== "-" && parseAmountText(reducedRaw) === null) {
+      const reducedAmount =
+        reducedRaw !== "" && reducedRaw !== "-" ? parseAmountText(reducedRaw) : null;
+      if (reducedRaw !== "" && reducedRaw !== "-" && reducedAmount === null) {
         return `Enter a whole-number reduced price for ${label}, or leave blank for no reduction.`;
+      }
+      if (reducedAmount !== null && reducedAmount >= regularAmount) {
+        return reducedPriceRangeMessage(label);
       }
     }
     return null;
@@ -1957,12 +1963,18 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
   #validateDraft() {
     if (!this.#draft) return null;
     for (const { label, listId } of this.#priceLists) {
-      if (parseAmountText(this.#draft.regular[listId]) === null) {
+      const regularAmount = parseAmountText(this.#draft.regular[listId]);
+      if (regularAmount === null) {
         return `Enter a whole-number regular price for ${label} (0 or higher).`;
       }
       const reducedRaw = this.#draft.reduced[listId].trim();
-      if (reducedRaw !== "" && reducedRaw !== "-" && parseAmountText(reducedRaw) === null) {
+      const reducedAmount =
+        reducedRaw !== "" && reducedRaw !== "-" ? parseAmountText(reducedRaw) : null;
+      if (reducedRaw !== "" && reducedRaw !== "-" && reducedAmount === null) {
         return `Enter a whole-number reduced price for ${label}, or leave blank for no reduction.`;
+      }
+      if (reducedAmount !== null && reducedAmount >= regularAmount) {
+        return reducedPriceRangeMessage(label);
       }
     }
     return null;
@@ -2616,8 +2628,9 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
         }
       }
     }
+    let reducedRangeError = "";
     for (const priceList of this.#priceLists) {
-      const { listId } = priceList;
+      const { label, listId } = priceList;
       const previewEl = this.#detailPane.querySelector(`[data-preview-list="${listId}"]`);
       const regular = parseAmountText(this.#addDraft.regular[listId]);
       const reduced = parseAmountText(this.#addDraft.reduced[listId]);
@@ -2640,18 +2653,23 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       }
       if (reducedInput) {
         const raw = this.#addDraft.reduced[listId].trim();
-        const isInvalid = raw !== "" && raw !== "-" && reduced === null;
+        const isNotLower = reduced !== null && regular !== null && reduced >= regular;
+        if (isNotLower && !reducedRangeError) {
+          reducedRangeError = reducedPriceRangeMessage(label);
+        }
+        const isInvalid = (raw !== "" && raw !== "-" && reduced === null) || isNotLower;
         reducedInput.setAttribute("aria-invalid", String(isInvalid));
-        if (isInvalid && this.#addError) {
+        if ((isInvalid && this.#addError) || (!this.#addError && isNotLower)) {
           reducedInput.setAttribute("aria-describedby", "add-error-banner");
         } else {
           reducedInput.removeAttribute("aria-describedby");
         }
       }
     }
+    const visibleAddError = this.#addError || reducedRangeError;
     if (errorEl) {
-      errorEl.hidden = !this.#addError;
-      errorEl.textContent = this.#addError;
+      errorEl.hidden = !visibleAddError;
+      errorEl.textContent = visibleAddError;
     }
     if (commitBtn) {
       commitBtn.disabled = !this.#isEditable || this.#validateAddDraft() !== null;
@@ -2744,8 +2762,9 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     const hasReduced = this.#priceLists.some(
       ({ listId }) => parseAmountText(this.#draft.reduced[listId]) !== null,
     );
+    let reducedRangeError = "";
     for (const priceList of this.#priceLists) {
-      const { listId } = priceList;
+      const { label, listId } = priceList;
       const previewEl = this.#detailPane.querySelector(`[data-preview-list="${listId}"]`);
       if (!previewEl) continue;
       const regular = parseAmountText(this.#draft.regular[listId]);
@@ -2768,14 +2787,24 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       }
       if (reducedInput) {
         const raw = this.#draft.reduced[listId].trim();
-        const invalidReduced = raw !== "" && raw !== "-" && reduced === null;
+        const isNotLower = reduced !== null && regular !== null && reduced >= regular;
+        if (isNotLower && !reducedRangeError) {
+          reducedRangeError = reducedPriceRangeMessage(label);
+        }
+        const invalidReduced = (raw !== "" && raw !== "-" && reduced === null) || isNotLower;
         reducedInput.setAttribute("aria-invalid", String(invalidReduced));
-        if (invalidReduced && this.#draftError) {
+        if ((invalidReduced && this.#draftError) || (!this.#draftError && isNotLower)) {
           reducedInput.setAttribute("aria-describedby", "price-error-banner");
         } else {
           reducedInput.removeAttribute("aria-describedby");
         }
       }
+    }
+    const visibleDraftError = this.#draftError || reducedRangeError;
+    const errorEl = this.#detailPane.querySelector("[data-price-error]");
+    if (errorEl) {
+      errorEl.hidden = !visibleDraftError;
+      errorEl.textContent = visibleDraftError;
     }
     const isBusy = this.#removePhase === "checking";
     const saveButton = this.#detailPane.querySelector('[data-action="save"]');
@@ -2879,7 +2908,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
   }
 
   #renderFormattedPrice(container, regular, reduced, priceList) {
-    if (reduced !== null && regular !== null) {
+    if (reduced !== null && regular !== null && reduced < regular) {
       const regLabel = document.createElement("span");
       regLabel.className = "sr-only";
       regLabel.textContent = "Original price: ";
@@ -2893,7 +2922,9 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       container.replaceChildren(regLabel, del, document.createTextNode(" "), redLabel, ins);
       return;
     }
-    container.textContent = formatPriceAmount(reduced ?? regular, priceList);
+    const effectiveAmount =
+      reduced !== null && (regular === null || reduced < regular) ? reduced : regular;
+    container.textContent = formatPriceAmount(effectiveAmount, priceList);
   }
 
   #populateThumb(thumb, image, fallbackText) {
@@ -2912,6 +2943,10 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       fallback.textContent = fallbackText;
     }
   }
+}
+
+function reducedPriceRangeMessage(label) {
+  return `Enter a reduced price lower than the regular price for ${label}, or leave blank for no reduction.`;
 }
 
 function formatUpstreamPrice(upstream, priceList) {

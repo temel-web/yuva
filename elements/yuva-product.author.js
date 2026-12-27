@@ -9,11 +9,12 @@ import {
 import "./yuva-spin-viewer.author.js";
 import "./yuva-add-to-cart.author.js";
 import "./shared/store-preferences.author.js";
+import { isProductPath } from "./shared/store-preferences.js";
 const productSlotsByName = productSlots();
 const productAuthor = createAuthorContract({
   tag: "yuva-product",
   label: "Product",
-  logicVersion: 30,
+  logicVersion: 31,
   description: "The shared product source and its gallery, facts, prices, and cart action.",
   attributes: {
     "data-item-id": {
@@ -69,11 +70,12 @@ const productAuthor = createAuthorContract({
 });
 YuvaProduct.temel = {
   ...productAuthor,
-  /** Hidden gallery photos load when selected; their web image owns responsive delivery. */
-  sanitize(element) {
+  /** Hidden gallery photos load when selected; product documents keep their canonical path. */
+  sanitize(element, options) {
     for (const image of element.querySelectorAll(':scope > temel-picture[slot="gallery"]')) {
       image.setAttribute("loading", "lazy");
     }
+    syncProductPath(element, options);
   },
   /** @param {YuvaProduct} element @param {Element} target */
   getSelectionTarget(element, target) {
@@ -107,6 +109,30 @@ YuvaProduct.temel = {
     return element.shadowRoot.querySelector(`.thumbnails > button[value="${index}"]`);
   },
 };
+
+const LANGUAGE_PREFIX_PATTERN = /^[a-z]{2}(?:-[a-z]{2})?\//u;
+
+/** @param {string | null | undefined} documentId */
+function canonicalProductDocumentPath(documentId) {
+  if (!documentId) return null;
+  const normalized = String(documentId).trim().replace(/^\/+/u, "");
+  const candidate = `/${normalized.replace(LANGUAGE_PREFIX_PATTERN, "")}`;
+  return isProductPath(candidate) ? candidate : null;
+}
+
+/** @param {Element} element @param {Record<string, any> | undefined} options */
+function syncProductPath(element, options) {
+  if (options?.templateHost) return;
+  const canonicalPath = canonicalProductDocumentPath(options?.currentDocumentId);
+  if (!canonicalPath) return;
+  const pathNodes = Array.from(element.querySelectorAll(':scope > data[slot="path"]'));
+  const pathNode = pathNodes[0] ?? element.ownerDocument.createElement("data");
+  pathNode.setAttribute("slot", "path");
+  pathNode.setAttribute("value", canonicalPath);
+  pathNode.replaceChildren();
+  if (!pathNode.parentNode) element.prepend(pathNode);
+  for (const duplicate of pathNodes.slice(1)) duplicate.remove();
+}
 
 /** @param {YuvaProduct} element */
 function productImages(element) {
