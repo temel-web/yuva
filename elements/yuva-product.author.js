@@ -1,7 +1,6 @@
 import { YuvaProduct } from "./yuva-product.js";
 import {
   createAuthorContract,
-  priceLabelSlots,
   productSlots,
   textSlot,
   elementSlot,
@@ -14,7 +13,7 @@ const productSlotsByName = productSlots();
 const productAuthor = createAuthorContract({
   tag: "yuva-product",
   label: "Product",
-  logicVersion: 29,
+  logicVersion: 30,
   description: "The shared product source and its gallery, facts, prices, and cart action.",
   attributes: {
     "data-item-id": {
@@ -60,7 +59,6 @@ const productAuthor = createAuthorContract({
     "views-label": textSlot("Product views label"),
     "photo-label": textSlot("Photo label"),
     tax: listSlot("Tax note"),
-    ...priceLabelSlots(),
     gallery: elementSlot("Other photos", ["img", "temel-picture"], 3),
     spin: elementSlot("360° viewer", ["yuva-spin-viewer"]),
     "spin-label": textSlot("360° view label"),
@@ -127,6 +125,8 @@ export function getStructuredData() {
     description: { slot: "summary" },
     image: { slots: ["image", "gallery"], as: "imageUrl" },
     brand: { "@type": "Brand", name: { slot: "brand" }, required: ["name"] },
+    color: { slot: "color" },
+    material: { slot: "material" },
     offers: {
       "@type": "Offer",
       priceCurrency: { slot: "price", attr: "data-currency" },
