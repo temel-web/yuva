@@ -2,17 +2,17 @@ import { TemelElement, css, html } from "/@/runtime/temel-element.js";
 import "/@/runtime/temel-provenance.js";
 import {
   CATEGORY_LABELS,
-  PRICE_CURRENCIES,
   PRODUCT_CATEGORIES,
   ProductCatalogIndex,
   buildProductFragmentHtml,
   formatCanonicalPrice,
-  formatCurrencyAmount,
+  formatPriceAmount,
   hasActiveReduction,
   isValidItemId,
   parseAmountText,
   readPriceBookEntries,
   slugifyProductName,
+  valueByList,
 } from "./shared/price-book-catalog.js";
 
 const PAGE_SIZE = 24;
@@ -496,39 +496,39 @@ const styles = css`
     font-size: var(--text-xs);
     overflow-wrap: anywhere;
   }
-  .currency-grid {
+  .price-list-grid {
     display: grid;
     gap: var(--space-5);
   }
-  .currency-card {
+  .price-list-card {
     display: grid;
     gap: var(--space-4);
     padding: var(--space-5);
     border: var(--border-width) solid var(--border-subtle);
     background: var(--surface-editor);
   }
-  .currency-head {
+  .price-list-head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: var(--space-4);
   }
-  .currency-code {
+  .list-label {
     font: var(--type-ui-strong);
     letter-spacing: var(--tracking-wide);
   }
-  .currency-preview {
+  .price-preview {
     font: var(--weight-regular) var(--text-xl) / 1 var(--font-display);
     font-variant-numeric: tabular-nums;
     display: inline-flex;
     align-items: baseline;
     gap: var(--space-3);
   }
-  .currency-preview del {
+  .price-preview del {
     color: var(--text-muted);
     font-size: var(--text-md);
   }
-  .currency-preview ins {
+  .price-preview ins {
     padding: var(--space-1) var(--space-3);
     background: var(--accent);
     color: var(--text-on-accent);
@@ -722,7 +722,7 @@ const styles = css`
     .create-button,
     .add-price-button,
     .sale-chip,
-    .currency-preview ins {
+    .price-preview ins {
       border: 2px solid Highlight;
       background: Highlight;
       color: HighlightText;
@@ -754,7 +754,7 @@ const shellTemplate = html`
           <h1>Product pricing</h1>
           <p class="lead">
             Prices are keyed by source item ID so external pricing feeds never depend on fragment
-            paths. Select any item to edit EUR, USD, and CHF prices or create a missing product
+            paths. Select any item to edit its price in each country or create a missing product
             fragment.
           </p>
         </div>
@@ -764,7 +764,7 @@ const shellTemplate = html`
       </div>
       <div class="stats">
         <span class="stat" data-stat="products"></span>
-        <span class="stat">EUR · USD · CHF</span>
+        <span class="stat" data-stat="lists"></span>
         <span class="stat" data-stat="reduced"></span>
         <span class="stat is-warning" data-stat="unpriced" hidden></span>
         <span class="stat is-warning" data-stat="missing" hidden></span>
@@ -833,7 +833,7 @@ const emptyDetailTemplate = html`
     <h2 tabindex="-1">Find a product to edit</h2>
     <p>
       Search by name, category, or source item ID in the catalog list, then select an entry to
-      update its EUR, USD, and CHF prices or create a missing product fragment.
+      update its price in each country or create a missing product fragment.
     </p>
   </div>
 `;
@@ -893,7 +893,7 @@ const selectedDetailTemplate = html`
     </div>
   </section>
   <p class="override-banner" data-override-banner hidden></p>
-  <div class="currency-grid"></div>
+  <div class="price-list-grid"></div>
   <p id="price-error-banner" class="error-banner" data-price-error hidden></p>
   <p class="status-banner" hidden></p>
   <section class="remove-panel" data-remove-panel hidden>
@@ -953,8 +953,8 @@ const addPriceTemplate = html`
   <div class="add-panel-head">
     <h2 tabindex="-1">Add price</h2>
     <p>
-      Enter a source item ID and whole-number EUR, USD, and CHF prices. Use letters, digits,
-      hyphens, or underscores (no file paths).
+      Enter a source item ID and a whole-number price for each country. Use letters, digits, hyphens,
+      or underscores (no file paths).
     </p>
   </div>
   <label class="field">
@@ -969,7 +969,7 @@ const addPriceTemplate = html`
     <datalist id="unpriced-item-ids"></datalist>
   </label>
   <p class="add-match-hint" data-add-match-hint></p>
-  <div class="currency-grid"></div>
+  <div class="price-list-grid"></div>
   <p id="add-error-banner" class="error-banner" data-add-error hidden></p>
   <div class="actions">
     <button type="button" class="primary" data-action="commit-add">Save new price</button>
@@ -977,11 +977,11 @@ const addPriceTemplate = html`
   </div>
 `;
 
-const currencyCardTemplate = html`
-  <div class="currency-card">
-    <div class="currency-head">
-      <span class="currency-code"></span>
-      <span class="currency-preview" role="group"></span>
+const priceListCardTemplate = html`
+  <div class="price-list-card">
+    <div class="price-list-head">
+      <span class="list-label"></span>
+      <span class="price-preview" role="group"></span>
     </div>
     <div class="field-row">
       <label class="field">
@@ -1003,8 +1003,8 @@ const currencyCardTemplate = html`
 `;
 
 /**
- * Custom Yuva pricing editor backed by three `<temel-data-list>` children keyed by Source item ID
- * (`data-item-id`). Discovers product fragments from the active workspace so price data never
+ * Custom Yuva pricing editor backed by one `<temel-data-list>` child for each country or set of
+ * countries, keyed by Source item ID (`data-item-id`). Discovers product fragments from the active workspace so price data never
  * stores product paths, and creates missing product fragments directly from unlinked price entries.
  */
 export class YuvaPriceBook extends TemelElement(HTMLElement) {
@@ -1014,6 +1014,8 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
 
   #entries = [];
   #listsById = new Map();
+  /** @type {readonly import("./shared/price-book-catalog.js").PriceList[]} */
+  #priceLists = [];
   #recordsByItemId = new Map();
   #query = "";
   #lastRouteQuery = "";
@@ -1047,6 +1049,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
   #reducedCheckbox;
   #reducedLabel;
   #statProducts;
+  #statLists;
   #statReduced;
   #statUnpriced;
   #statMissing;
@@ -1069,6 +1072,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     this.#reducedCheckbox = root.querySelector("[data-reduced-only]");
     this.#reducedLabel = root.querySelector("[data-reduced-label]");
     this.#statProducts = root.querySelector('[data-stat="products"]');
+    this.#statLists = root.querySelector('[data-stat="lists"]');
     this.#statReduced = root.querySelector('[data-stat="reduced"]');
     this.#statUnpriced = root.querySelector('[data-stat="unpriced"]');
     this.#statMissing = root.querySelector('[data-stat="missing"]');
@@ -1326,19 +1330,19 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       this.#updateAddPricePreviews();
       return;
     }
-    if (target?.matches?.("input[data-currency][data-kind]") && this.#isAdding && this.#addDraft) {
-      const currency = target.dataset.currency;
+    if (target?.matches?.("input[data-list][data-kind]") && this.#isAdding && this.#addDraft) {
+      const { list } = target.dataset;
       const kind = target.dataset.kind;
-      this.#addDraft[kind][currency] = target.value;
+      this.#addDraft[kind][list] = target.value;
       this.#addError = "";
       this.#publishDraftState();
       this.#updateAddPricePreviews();
       return;
     }
-    if (target?.matches?.("input[data-currency][data-kind]") && this.#draft) {
-      const currency = target.dataset.currency;
+    if (target?.matches?.("input[data-list][data-kind]") && this.#draft) {
+      const { list } = target.dataset;
       const kind = target.dataset.kind;
-      this.#draft[kind][currency] = target.value;
+      this.#draft[kind][list] = target.value;
       this.#draftError = "";
       this.#statusMessage = "";
       if (this.#removePhase !== "idle") {
@@ -1346,7 +1350,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
         this.#updateRemovePanel();
       }
       this.#publishDraftState();
-      this.#updateLiveCurrencyPreviews();
+      this.#updateLivePreviews();
     }
   }
 
@@ -1363,7 +1367,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       void this.#createMissingProductFragment();
       return;
     }
-    if (this.#isAdding && event.target?.matches?.("[data-new-item-id], input[data-currency][data-kind]")) {
+    if (this.#isAdding && event.target?.matches?.("[data-new-item-id], input[data-list][data-kind]")) {
       if (event.key === "Enter") {
         event.preventDefault();
         this.#commitAddPrice();
@@ -1374,7 +1378,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       }
       return;
     }
-    const input = event.target?.closest?.("input[data-currency][data-kind]");
+    const input = event.target?.closest?.("input[data-list][data-kind]");
     if (!input) return;
     if (event.key === "Enter") {
       event.preventDefault();
@@ -1382,20 +1386,21 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     } else if (event.key === "Escape") {
       event.preventDefault();
       event.stopPropagation();
-      const focusKey = { currency: input.dataset.currency, kind: input.dataset.kind };
+      const focusKey = { list: input.dataset.list, kind: input.dataset.kind };
       this.#resetDraftFromRecord();
       this.#statusMessage = "";
       this.#publishDraftState();
       this.#renderDetailPane();
       this.#detailPane
-        .querySelector(`input[data-currency="${focusKey.currency}"][data-kind="${focusKey.kind}"]`)
+        .querySelector(`input[data-list="${focusKey.list}"][data-kind="${focusKey.kind}"]`)
         ?.focus();
     }
   }
 
   #syncFromDom() {
-    const { listsById, entries, recordsByItemId } = readPriceBookEntries(this);
+    const { listsById, priceLists, entries, recordsByItemId } = readPriceBookEntries(this);
     this.#listsById = listsById;
+    this.#priceLists = priceLists;
     this.#entries = entries;
     this.#recordsByItemId = recordsByItemId;
     if (this.#selectedItemId && !recordsByItemId.has(this.#selectedItemId)) {
@@ -1610,7 +1615,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       return;
     }
     if (action === "clear-reduced" && this.#draft) {
-      for (const { code } of PRICE_CURRENCIES) this.#draft.reduced[code] = "";
+      for (const { listId } of this.#priceLists) this.#draft.reduced[listId] = "";
       this.#draftError = "";
       this.#resetRemoveState();
       this.#commitDraft("Clear campaign reductions");
@@ -1639,8 +1644,8 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     this.#editorBridge.transact({
       label: `Reset price override for ${itemId}`,
       apply: (mutation) => {
-        for (const { code } of PRICE_CURRENCIES) {
-          const node = record.nodes[code];
+        for (const { listId } of this.#priceLists) {
+          const node = record.nodes[listId];
           if (!node?.isConnected) continue;
           const state = dataOverrides.entryState(node);
           if (state?.kind === "added") {
@@ -1670,7 +1675,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
   #cancelRemovePrice({ restoreFocus = false } = {}) {
     this.#resetRemoveState();
     this.#updateRemovePanel();
-    this.#updateLiveCurrencyPreviews();
+    this.#updateLivePreviews();
     if (restoreFocus) {
       this.#detailPane.querySelector('[data-action="remove"]')?.focus();
     }
@@ -1687,7 +1692,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     this.#statusMessage = "";
     this.#announceStatus(this.#removeMessage);
     this.#updateRemovePanel();
-    this.#updateLiveCurrencyPreviews();
+    this.#updateLivePreviews();
     try {
       const referrers = await this.#findReferrersForItem(itemId);
       if (token !== this.#removeToken || this.#selectedItemId !== itemId) return;
@@ -1700,11 +1705,11 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
         this.#announceAlert(this.#removeMessage);
       } else {
         this.#removePhase = "confirm";
-        this.#removeMessage = `Remove EUR, USD, and CHF prices for ${itemId}? No document references this item.`;
+        this.#removeMessage = `Remove the prices for ${itemId} in every country? No document references this item.`;
         this.#announceStatus(this.#removeMessage);
       }
       this.#updateRemovePanel();
-      this.#updateLiveCurrencyPreviews();
+      this.#updateLivePreviews();
       if (this.#removePhase === "confirm") {
         this.#detailPane.querySelector('[data-action="cancel-remove"]')?.focus();
       }
@@ -1717,7 +1722,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
           : "Could not verify references before removing.";
       this.#announceAlert(this.#removeMessage);
       this.#updateRemovePanel();
-      this.#updateLiveCurrencyPreviews();
+      this.#updateLivePreviews();
     }
   }
 
@@ -1729,8 +1734,8 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     this.#editorBridge.transact({
       label: `Remove price for ${itemId}`,
       apply: (mutation) => {
-        for (const { code } of PRICE_CURRENCIES) {
-          const node = record.nodes[code];
+        for (const { listId } of this.#priceLists) {
+          const node = record.nodes[listId];
           if (node?.isConnected) mutation.deleteElement(node);
         }
       },
@@ -1749,7 +1754,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
   async #findReferrersForItem(itemId) {
     if (this.#editorBridge?.canInspectDocuments && this.#editorBridge?.findDataListReferrers) {
       return this.#editorBridge.findDataListReferrers({
-        listIds: PRICE_CURRENCIES.map((currency) => currency.listId),
+        listIds: this.#priceLists.map((priceList) => priceList.listId),
         value: itemId,
       });
     }
@@ -1781,8 +1786,8 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     this.#addError = "";
     this.#addDraft = {
       itemId: initialItemId,
-      regular: { eur: "", usd: "", chf: "" },
-      reduced: { eur: "", usd: "", chf: "" },
+      regular: valueByList(this.#priceLists, ""),
+      reduced: valueByList(this.#priceLists, ""),
     };
     this.#renderHeaderActions();
     this.#renderProductList();
@@ -1808,9 +1813,9 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
   #hasDirtyAddDraft() {
     if (!this.#isAdding || !this.#addDraft) return false;
     if (this.#addDraft.itemId.trim() !== "") return true;
-    return PRICE_CURRENCIES.some(
-      ({ code }) =>
-        this.#addDraft.regular[code].trim() !== "" || this.#addDraft.reduced[code].trim() !== "",
+    return this.#priceLists.some(
+      ({ listId }) =>
+        this.#addDraft.regular[listId].trim() !== "" || this.#addDraft.reduced[listId].trim() !== "",
     );
   }
 
@@ -1824,13 +1829,19 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     if (this.#recordsByItemId.has(itemId)) {
       return `Source item ID ${itemId} already exists. Select it from the list to edit.`;
     }
-    for (const { code, label } of PRICE_CURRENCIES) {
-      if (parseAmountText(this.#addDraft.regular[code]) === null) {
-        return `Enter a whole-number ${label} regular price (0 or higher).`;
+    for (const { label, listId } of this.#priceLists) {
+      const regularAmount = parseAmountText(this.#addDraft.regular[listId]);
+      if (regularAmount === null) {
+        return `Enter a whole-number regular price for ${label} (0 or higher).`;
       }
-      const reducedRaw = this.#addDraft.reduced[code].trim();
-      if (reducedRaw !== "" && reducedRaw !== "-" && parseAmountText(reducedRaw) === null) {
-        return `Enter a whole-number ${label} reduced price, or leave blank for no reduction.`;
+      const reducedRaw = this.#addDraft.reduced[listId].trim();
+      const reducedAmount =
+        reducedRaw !== "" && reducedRaw !== "-" ? parseAmountText(reducedRaw) : null;
+      if (reducedRaw !== "" && reducedRaw !== "-" && reducedAmount === null) {
+        return `Enter a whole-number reduced price for ${label}, or leave blank for no reduction.`;
+      }
+      if (reducedAmount !== null && reducedAmount >= regularAmount) {
+        return reducedPriceRangeMessage(label);
       }
     }
     return null;
@@ -1853,12 +1864,12 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     this.#editorBridge.transact({
       label: `Add price for ${itemId}`,
       apply: (mutation) => {
-        for (const currency of PRICE_CURRENCIES) {
-          const regularAmount = parseAmountText(draft.regular[currency.code]);
-          const reducedAmount = parseAmountText(draft.reduced[currency.code]);
-          this.#writeCurrencyEntry(
+        for (const priceList of this.#priceLists) {
+          const regularAmount = parseAmountText(draft.regular[priceList.listId]);
+          const reducedAmount = parseAmountText(draft.reduced[priceList.listId]);
+          this.#writeEntry(
             mutation,
-            currency,
+            priceList,
             null,
             itemId,
             /** @type {number} */ (regularAmount),
@@ -1942,22 +1953,28 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     if (!this.#selectedItemId || !this.#draft) return false;
     const record = this.#recordsByItemId.get(this.#selectedItemId);
     if (!record) return false;
-    return PRICE_CURRENCIES.some(
-      ({ code }) =>
-        this.#draft.regular[code].trim() !== record.regularRaw[code] ||
-        this.#draft.reduced[code].trim() !== record.reducedRaw[code],
+    return this.#priceLists.some(
+      ({ listId }) =>
+        this.#draft.regular[listId].trim() !== record.regularRaw[listId] ||
+        this.#draft.reduced[listId].trim() !== record.reducedRaw[listId],
     );
   }
 
   #validateDraft() {
     if (!this.#draft) return null;
-    for (const { code, label } of PRICE_CURRENCIES) {
-      if (parseAmountText(this.#draft.regular[code]) === null) {
-        return `Enter a whole-number ${label} regular price (0 or higher).`;
+    for (const { label, listId } of this.#priceLists) {
+      const regularAmount = parseAmountText(this.#draft.regular[listId]);
+      if (regularAmount === null) {
+        return `Enter a whole-number regular price for ${label} (0 or higher).`;
       }
-      const reducedRaw = this.#draft.reduced[code].trim();
-      if (reducedRaw !== "" && reducedRaw !== "-" && parseAmountText(reducedRaw) === null) {
-        return `Enter a whole-number ${label} reduced price, or leave blank for no reduction.`;
+      const reducedRaw = this.#draft.reduced[listId].trim();
+      const reducedAmount =
+        reducedRaw !== "" && reducedRaw !== "-" ? parseAmountText(reducedRaw) : null;
+      if (reducedRaw !== "" && reducedRaw !== "-" && reducedAmount === null) {
+        return `Enter a whole-number reduced price for ${label}, or leave blank for no reduction.`;
+      }
+      if (reducedAmount !== null && reducedAmount >= regularAmount) {
+        return reducedPriceRangeMessage(label);
       }
     }
     return null;
@@ -1967,8 +1984,8 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     if (!this.#selectedItemId || !this.#draft) return true;
     if (!this.#isEditable) return false;
     const active = this.shadowRoot.activeElement;
-    const focusedInput = active?.matches?.("input[data-currency][data-kind]")
-      ? { currency: active.dataset.currency, kind: active.dataset.kind }
+    const focusedInput = active?.matches?.("input[data-list][data-kind]")
+      ? { list: active.dataset.list, kind: active.dataset.kind }
       : null;
     const error = this.#validateDraft();
     if (error) {
@@ -1990,13 +2007,13 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     this.#editorBridge.transact({
       label,
       apply: (mutation) => {
-        for (const currency of PRICE_CURRENCIES) {
-          const regularAmount = parseAmountText(this.#draft.regular[currency.code]);
-          const reducedAmount = parseAmountText(this.#draft.reduced[currency.code]);
-          this.#writeCurrencyEntry(
+        for (const priceList of this.#priceLists) {
+          const regularAmount = parseAmountText(this.#draft.regular[priceList.listId]);
+          const reducedAmount = parseAmountText(this.#draft.reduced[priceList.listId]);
+          this.#writeEntry(
             mutation,
-            currency,
-            record.nodes[currency.code],
+            priceList,
+            record.nodes[priceList.listId],
             record.itemId,
             /** @type {number} */ (regularAmount),
             reducedAmount,
@@ -2011,7 +2028,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     if (focusedInput) {
       this.#detailPane
         .querySelector(
-          `input[data-currency="${focusedInput.currency}"][data-kind="${focusedInput.kind}"]`,
+          `input[data-list="${focusedInput.list}"][data-kind="${focusedInput.kind}"]`,
         )
         ?.focus();
     } else if (active instanceof HTMLElement && this.#detailPane.contains(active) === false) {
@@ -2020,12 +2037,12 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     return true;
   }
 
-  #writeCurrencyEntry(mutation, currency, existingNode, itemId, regularAmount, reducedAmount) {
+  #writeEntry(mutation, priceList, existingNode, itemId, regularAmount, reducedAmount) {
     const amountAttr = String(regularAmount);
-    const regularLabel = formatCanonicalPrice(regularAmount, currency.code);
+    const regularLabel = formatCanonicalPrice(regularAmount, priceList);
     const reducedAttr = reducedAmount === null ? null : String(reducedAmount);
     const reducedLabel =
-      reducedAmount === null ? null : formatCanonicalPrice(reducedAmount, currency.code);
+      reducedAmount === null ? null : formatCanonicalPrice(reducedAmount, priceList);
     const desiredHtml =
       reducedLabel === null ? regularLabel : `<del>${regularLabel}</del> <ins>${reducedLabel}</ins>`;
     const children =
@@ -2053,7 +2070,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       }
       return;
     }
-    const listElement = this.#listsById.get(currency.listId);
+    const listElement = this.#listsById.get(priceList.listId);
     if (!listElement) return;
     const attrs =
       reducedAttr === null
@@ -2153,6 +2170,9 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     const reducedCount = this.#entries.filter(hasActiveReduction).length;
     const unpricedCount = this.#unpricedProducts().length;
     const missingCount = this.#missingFragmentCount();
+    this.#statLists.textContent = this.#priceLists
+      .map(({ currency, label }) => `${label} (${currency})`)
+      .join(" · ");
     this.#statProducts.textContent = `${total} ${total === 1 ? "price entry" : "price entries"}`;
     this.#statReduced.textContent =
       reducedCount > 0
@@ -2364,17 +2384,17 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       meta.append(document.createTextNode(" "), chip);
     }
     const pricesEl = card.querySelector(".card-prices");
-    for (const [index, { code: currencyCode }] of PRICE_CURRENCIES.entries()) {
+    for (const [index, priceList] of this.#priceLists.entries()) {
       if (index > 0) pricesEl.append(document.createTextNode(" "));
       const item = document.createElement("span");
-      const regular = record.regular[currencyCode];
-      const reduced = record.reduced[currencyCode];
+      const regular = record.regular[priceList.listId];
+      const reduced = record.reduced[priceList.listId];
       if (reduced !== null) {
         const strong = document.createElement("strong");
-        strong.textContent = formatCurrencyAmount(reduced, currencyCode);
+        strong.textContent = formatPriceAmount(reduced, priceList);
         item.append(strong);
       } else {
-        item.textContent = formatCurrencyAmount(regular, currencyCode);
+        item.textContent = formatPriceAmount(regular, priceList);
       }
       pricesEl.append(item);
     }
@@ -2408,28 +2428,25 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     categorySelect.value = this.#createCategory;
     fragment.querySelector("[data-create-name]").value = this.#createName;
 
-    const grid = fragment.querySelector(".currency-grid");
-    for (const currency of PRICE_CURRENCIES) {
+    const grid = fragment.querySelector(".price-list-grid");
+    for (const priceList of this.#priceLists) {
       const card = /** @type {HTMLElement} */ (
-        currencyCardTemplate.content.firstElementChild.cloneNode(true)
+        priceListCardTemplate.content.firstElementChild.cloneNode(true)
       );
-      card.querySelector(".currency-code").textContent =
-        currency.label === currency.symbol
-          ? currency.label
-          : `${currency.label} (${currency.symbol})`;
-      card.querySelector(".regular-label").textContent = `Regular (${currency.label})`;
-      card.querySelector(".reduced-label").textContent = `Reduced (${currency.label})`;
+      card.querySelector(".list-label").textContent = `${priceList.label} (${priceList.currency})`;
+      card.querySelector(".regular-label").textContent = `Regular (${priceList.currency})`;
+      card.querySelector(".reduced-label").textContent = `Reduced (${priceList.currency})`;
       const regularInput = card.querySelector('input[data-kind="regular"]');
-      regularInput.dataset.currency = currency.code;
-      regularInput.value = this.#draft.regular[currency.code];
+      regularInput.dataset.list = priceList.listId;
+      regularInput.value = this.#draft.regular[priceList.listId];
       regularInput.readOnly = !this.#isEditable;
       const reducedInput = card.querySelector('input[data-kind="reduced"]');
-      reducedInput.dataset.currency = currency.code;
-      reducedInput.value = this.#draft.reduced[currency.code];
+      reducedInput.dataset.list = priceList.listId;
+      reducedInput.value = this.#draft.reduced[priceList.listId];
       reducedInput.readOnly = !this.#isEditable;
-      const preview = card.querySelector(".currency-preview");
-      preview.dataset.previewCurrency = currency.code;
-      preview.setAttribute("aria-label", `Formatted ${currency.label} price`);
+      const preview = card.querySelector(".price-preview");
+      preview.dataset.previewList = priceList.listId;
+      preview.setAttribute("aria-label", `Price in ${priceList.label}`);
       grid.append(card);
     }
 
@@ -2445,7 +2462,7 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     this.#detailPane.replaceChildren(fragment);
     this.#syncDetailCatalogState();
     this.#updateRemovePanel();
-    this.#updateLiveCurrencyPreviews();
+    this.#updateLivePreviews();
   }
 
   #updateRemovePanel() {
@@ -2549,26 +2566,23 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       option.label = product.displayName || product.title || product.slugTitle;
       datalist.append(option);
     }
-    const grid = fragment.querySelector(".currency-grid");
-    for (const currency of PRICE_CURRENCIES) {
+    const grid = fragment.querySelector(".price-list-grid");
+    for (const priceList of this.#priceLists) {
       const card = /** @type {HTMLElement} */ (
-        currencyCardTemplate.content.firstElementChild.cloneNode(true)
+        priceListCardTemplate.content.firstElementChild.cloneNode(true)
       );
-      card.querySelector(".currency-code").textContent =
-        currency.label === currency.symbol
-          ? currency.label
-          : `${currency.label} (${currency.symbol})`;
-      card.querySelector(".regular-label").textContent = `Regular (${currency.label})`;
-      card.querySelector(".reduced-label").textContent = `Reduced (${currency.label})`;
+      card.querySelector(".list-label").textContent = `${priceList.label} (${priceList.currency})`;
+      card.querySelector(".regular-label").textContent = `Regular (${priceList.currency})`;
+      card.querySelector(".reduced-label").textContent = `Reduced (${priceList.currency})`;
       const regularInput = card.querySelector('input[data-kind="regular"]');
-      regularInput.dataset.currency = currency.code;
-      regularInput.value = this.#addDraft.regular[currency.code];
+      regularInput.dataset.list = priceList.listId;
+      regularInput.value = this.#addDraft.regular[priceList.listId];
       const reducedInput = card.querySelector('input[data-kind="reduced"]');
-      reducedInput.dataset.currency = currency.code;
-      reducedInput.value = this.#addDraft.reduced[currency.code];
-      const preview = card.querySelector(".currency-preview");
-      preview.dataset.previewCurrency = currency.code;
-      preview.setAttribute("aria-label", `Formatted ${currency.label} price`);
+      reducedInput.dataset.list = priceList.listId;
+      reducedInput.value = this.#addDraft.reduced[priceList.listId];
+      const preview = card.querySelector(".price-preview");
+      preview.dataset.previewList = priceList.listId;
+      preview.setAttribute("aria-label", `Price in ${priceList.label}`);
       grid.append(card);
     }
     this.#detailPane.replaceChildren(fragment);
@@ -2614,19 +2628,21 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
         }
       }
     }
-    for (const { code } of PRICE_CURRENCIES) {
-      const previewEl = this.#detailPane.querySelector(`[data-preview-currency="${code}"]`);
-      const regular = parseAmountText(this.#addDraft.regular[code]);
-      const reduced = parseAmountText(this.#addDraft.reduced[code]);
-      if (previewEl) this.#renderFormattedPrice(previewEl, regular, reduced, code);
+    let reducedRangeError = "";
+    for (const priceList of this.#priceLists) {
+      const { label, listId } = priceList;
+      const previewEl = this.#detailPane.querySelector(`[data-preview-list="${listId}"]`);
+      const regular = parseAmountText(this.#addDraft.regular[listId]);
+      const reduced = parseAmountText(this.#addDraft.reduced[listId]);
+      if (previewEl) this.#renderFormattedPrice(previewEl, regular, reduced, priceList);
       const regularInput = this.#detailPane.querySelector(
-        `input[data-currency="${code}"][data-kind="regular"]`,
+        `input[data-list="${listId}"][data-kind="regular"]`,
       );
       const reducedInput = this.#detailPane.querySelector(
-        `input[data-currency="${code}"][data-kind="reduced"]`,
+        `input[data-list="${listId}"][data-kind="reduced"]`,
       );
       if (regularInput) {
-        const raw = this.#addDraft.regular[code].trim();
+        const raw = this.#addDraft.regular[listId].trim();
         const isInvalid = raw !== "" && regular === null;
         regularInput.setAttribute("aria-invalid", String(isInvalid));
         if (isInvalid && this.#addError) {
@@ -2636,19 +2652,24 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
         }
       }
       if (reducedInput) {
-        const raw = this.#addDraft.reduced[code].trim();
-        const isInvalid = raw !== "" && raw !== "-" && reduced === null;
+        const raw = this.#addDraft.reduced[listId].trim();
+        const isNotLower = reduced !== null && regular !== null && reduced >= regular;
+        if (isNotLower && !reducedRangeError) {
+          reducedRangeError = reducedPriceRangeMessage(label);
+        }
+        const isInvalid = (raw !== "" && raw !== "-" && reduced === null) || isNotLower;
         reducedInput.setAttribute("aria-invalid", String(isInvalid));
-        if (isInvalid && this.#addError) {
+        if ((isInvalid && this.#addError) || (!this.#addError && isNotLower)) {
           reducedInput.setAttribute("aria-describedby", "add-error-banner");
         } else {
           reducedInput.removeAttribute("aria-describedby");
         }
       }
     }
+    const visibleAddError = this.#addError || reducedRangeError;
     if (errorEl) {
-      errorEl.hidden = !this.#addError;
-      errorEl.textContent = this.#addError;
+      errorEl.hidden = !visibleAddError;
+      errorEl.textContent = visibleAddError;
     }
     if (commitBtn) {
       commitBtn.disabled = !this.#isEditable || this.#validateAddDraft() !== null;
@@ -2735,23 +2756,25 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     button.textContent = this.#isCreatingFragment ? "Creating..." : "Create product fragment";
   }
 
-  #updateLiveCurrencyPreviews() {
+  #updateLivePreviews() {
     if (!this.#draft) return;
     const isDirty = this.#hasDirtyDraft();
-    const hasReduced = PRICE_CURRENCIES.some(
-      ({ code }) => parseAmountText(this.#draft.reduced[code]) !== null,
+    const hasReduced = this.#priceLists.some(
+      ({ listId }) => parseAmountText(this.#draft.reduced[listId]) !== null,
     );
-    for (const { code } of PRICE_CURRENCIES) {
-      const previewEl = this.#detailPane.querySelector(`[data-preview-currency="${code}"]`);
+    let reducedRangeError = "";
+    for (const priceList of this.#priceLists) {
+      const { label, listId } = priceList;
+      const previewEl = this.#detailPane.querySelector(`[data-preview-list="${listId}"]`);
       if (!previewEl) continue;
-      const regular = parseAmountText(this.#draft.regular[code]);
-      const reduced = parseAmountText(this.#draft.reduced[code]);
-      this.#renderFormattedPrice(previewEl, regular, reduced, code);
+      const regular = parseAmountText(this.#draft.regular[listId]);
+      const reduced = parseAmountText(this.#draft.reduced[listId]);
+      this.#renderFormattedPrice(previewEl, regular, reduced, priceList);
       const regularInput = this.#detailPane.querySelector(
-        `input[data-currency="${code}"][data-kind="regular"]`,
+        `input[data-list="${listId}"][data-kind="regular"]`,
       );
       const reducedInput = this.#detailPane.querySelector(
-        `input[data-currency="${code}"][data-kind="reduced"]`,
+        `input[data-list="${listId}"][data-kind="reduced"]`,
       );
       if (regularInput) {
         const isInvalid = regular === null;
@@ -2763,15 +2786,25 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
         }
       }
       if (reducedInput) {
-        const raw = this.#draft.reduced[code].trim();
-        const invalidReduced = raw !== "" && raw !== "-" && reduced === null;
+        const raw = this.#draft.reduced[listId].trim();
+        const isNotLower = reduced !== null && regular !== null && reduced >= regular;
+        if (isNotLower && !reducedRangeError) {
+          reducedRangeError = reducedPriceRangeMessage(label);
+        }
+        const invalidReduced = (raw !== "" && raw !== "-" && reduced === null) || isNotLower;
         reducedInput.setAttribute("aria-invalid", String(invalidReduced));
-        if (invalidReduced && this.#draftError) {
+        if ((invalidReduced && this.#draftError) || (!this.#draftError && isNotLower)) {
           reducedInput.setAttribute("aria-describedby", "price-error-banner");
         } else {
           reducedInput.removeAttribute("aria-describedby");
         }
       }
+    }
+    const visibleDraftError = this.#draftError || reducedRangeError;
+    const errorEl = this.#detailPane.querySelector("[data-price-error]");
+    if (errorEl) {
+      errorEl.hidden = !visibleDraftError;
+      errorEl.textContent = visibleDraftError;
     }
     const isBusy = this.#removePhase === "checking";
     const saveButton = this.#detailPane.querySelector('[data-action="save"]');
@@ -2802,8 +2835,8 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     let hasOverridden = false;
     let hasAdded = false;
     let isWarning = false;
-    for (const { code } of PRICE_CURRENCIES) {
-      const state = dataOverrides.entryState(record.nodes[code] ?? null);
+    for (const { listId } of this.#priceLists) {
+      const state = dataOverrides.entryState(record.nodes[listId] ?? null);
       if (!state) continue;
       if (state.kind === "overridden") {
         hasOverridden = true;
@@ -2835,14 +2868,15 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
     let hasOverridden = false;
     let isUpstreamChanged = false;
     const upstreamParts = [];
-    for (const { code, label } of PRICE_CURRENCIES) {
-      const state = dataOverrides.entryState(record.nodes[code] ?? null);
+    for (const priceList of this.#priceLists) {
+      const { listId, label } = priceList;
+      const state = dataOverrides.entryState(record.nodes[listId] ?? null);
       if (!state) continue;
       if (state.kind !== "added") hasInherited = true;
       if (state.kind === "overridden") {
         hasOverridden = true;
         if (state.isUpstreamChanged) isUpstreamChanged = true;
-        const formatted = formatUpstreamPrice(state.upstream, code);
+        const formatted = formatUpstreamPrice(state.upstream, priceList);
         if (formatted) upstreamParts.push(`${label} ${formatted}`);
       }
     }
@@ -2873,22 +2907,24 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
       : `Override active on this branch.${baseline}`;
   }
 
-  #renderFormattedPrice(container, regular, reduced, currency) {
-    if (reduced !== null && regular !== null) {
+  #renderFormattedPrice(container, regular, reduced, priceList) {
+    if (reduced !== null && regular !== null && reduced < regular) {
       const regLabel = document.createElement("span");
       regLabel.className = "sr-only";
       regLabel.textContent = "Original price: ";
       const del = document.createElement("del");
-      del.textContent = formatCurrencyAmount(regular, currency);
+      del.textContent = formatPriceAmount(regular, priceList);
       const redLabel = document.createElement("span");
       redLabel.className = "sr-only";
       redLabel.textContent = "Sale price: ";
       const ins = document.createElement("ins");
-      ins.textContent = formatCurrencyAmount(reduced, currency);
+      ins.textContent = formatPriceAmount(reduced, priceList);
       container.replaceChildren(regLabel, del, document.createTextNode(" "), redLabel, ins);
       return;
     }
-    container.textContent = formatCurrencyAmount(reduced ?? regular, currency);
+    const effectiveAmount =
+      reduced !== null && (regular === null || reduced < regular) ? reduced : regular;
+    container.textContent = formatPriceAmount(effectiveAmount, priceList);
   }
 
   #populateThumb(thumb, image, fallbackText) {
@@ -2909,14 +2945,18 @@ export class YuvaPriceBook extends TemelElement(HTMLElement) {
   }
 }
 
-function formatUpstreamPrice(upstream, currencyCode) {
+function reducedPriceRangeMessage(label) {
+  return `Enter a reduced price lower than the regular price for ${label}, or leave blank for no reduction.`;
+}
+
+function formatUpstreamPrice(upstream, priceList) {
   if (!upstream) return "";
   const regular = parseAmountText(upstream.attributes?.["data-amount"] ?? "");
   const reduced = parseAmountText(upstream.attributes?.["data-reduced"] ?? "");
   if (regular !== null && reduced !== null) {
-    return `${formatCurrencyAmount(regular, currencyCode)} (sale ${formatCurrencyAmount(reduced, currencyCode)})`;
+    return `${formatPriceAmount(regular, priceList)} (sale ${formatPriceAmount(reduced, priceList)})`;
   }
-  if (regular !== null) return formatCurrencyAmount(regular, currencyCode);
+  if (regular !== null) return formatPriceAmount(regular, priceList);
   return upstream.label ?? "";
 }
 

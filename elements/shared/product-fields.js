@@ -1,26 +1,33 @@
 import { languagePath } from "/@/runtime/language-paths.js";
 import { html } from "/@/runtime/temel-element.js";
 
+import { CURRENCY_SWITCHER_TAG, pageText } from "./page-texts.js";
 import {
+  contentRegion,
   defaultCurrency,
+  isProductPath,
   money,
   readCurrency,
 } from "./store-preferences.js";
 
+/**
+ * @typedef {{label: string, regular: number, reduced: number | null, regularText: string, reducedText: string}} PriceEntry
+ * @typedef {{note: string, rate: number | null}} TaxEntry
+ * @typedef {{prices: CountryList<PriceEntry>[], taxes: CountryList<TaxEntry>[]}} RuntimeLists
+ */
+/**
+ * @template T
+ * @typedef {{currency: string, countries: string[], entries: Map<string, T>}} CountryList
+ */
+
 const reducedPriceTemplate = html`<span class="sr-only price-regular-label"></span><del></del> <span class="sr-only price-reduced-label"></span><ins></ins>`;
 
-export const PRICE_LABEL_SLOTS = Object.freeze([
-  "regular-price-label",
-  "reduced-price-label",
-  "price-error",
-]);
-
-/** @param {any} host */
-function authoredPriceLabels(host) {
+/** The page's price labels, which its currency switcher holds. @param {HTMLElement} host */
+function pagePriceLabels(host) {
   return {
-    regular: host.text("regular-price-label"),
-    reduced: host.text("reduced-price-label"),
-    unavailable: host.text("price-error"),
+    regular: pageText(host, CURRENCY_SWITCHER_TAG, "regular-price-label"),
+    reduced: pageText(host, CURRENCY_SWITCHER_TAG, "reduced-price-label"),
+    unavailable: pageText(host, CURRENCY_SWITCHER_TAG, "price-error"),
   };
 }
 
@@ -44,9 +51,8 @@ function renderReducedPrice(output, labels, regularText, reducedText) {
   output.replaceChildren(fragment);
 }
 
-const PRODUCT_PATH_PATTERN =
-  /^\/products\/[a-z0-9-]+\/[a-z0-9]+(?:-[a-z0-9]+)*\.html$/u;
 const INTEGER_AMOUNT_PATTERN = /^\d+$/u;
+const TAX_RATE_PATTERN = /^\d{1,2}(?:\.\d+)?$/u;
 const RUNTIME_PRICES_URL = "/data/pricing/prices.e.html";
 const RUNTIME_PRICES_TIMEOUT_MS = 15_000;
 
@@ -63,8 +69,8 @@ export const PRODUCT_FIELDS = Object.freeze([
 
 /** @type {"idle" | "loading" | "ready" | "error"} */
 let runtimePricesStatus = "idle";
-/** @type {Map<string, Map<string, {label: string, regular: number, reduced: number | null, regularText: string, reducedText: string}>> | null} */
-let runtimePricesByCurrency = null;
+/** @type {RuntimeLists | null} */
+let runtimeLists = null;
 let lastRequestedCurrency = "";
 
 /** Product identity is separate from its visible heading. @param {HTMLElement} host */
@@ -72,7 +78,7 @@ export function productPath(host) {
   const value =
     host.querySelector(":scope > data[slot='path']")?.getAttribute("value") ??
     "";
-  return PRODUCT_PATH_PATTERN.test(value) ? value : "";
+  return isProductPath(value) ? value : "";
 }
 
 /**
@@ -140,9 +146,9 @@ async function fetchRuntimePrices() {
     });
     if (!response.ok) throw new Error(`Price data returned HTTP ${response.status}.`);
     const htmlText = await response.text();
-    const parsed = parseRuntimePriceLists(htmlText);
-    if (parsed.size === 0) throw new Error("Price data contains no currency lists.");
-    runtimePricesByCurrency = parsed;
+    const parsed = parseRuntimeLists(htmlText);
+    if (parsed.prices.length === 0) throw new Error("Price data contains no price lists.");
+    runtimeLists = parsed;
     runtimePricesStatus = "ready";
   } catch {
     runtimePricesStatus = "error";
@@ -150,34 +156,79 @@ async function fetchRuntimePrices() {
   document.dispatchEvent(new CustomEvent("currency-change"));
 }
 
-/** @param {string} htmlText */
-function parseRuntimePriceLists(htmlText) {
+/** @param {string} htmlText @returns {RuntimeLists} */
+function parseRuntimeLists(htmlText) {
   const doc = new DOMParser().parseFromString(htmlText, "text/html");
-  /** @type {Map<string, Map<string, {label: string, regular: number, reduced: number | null, regularText: string, reducedText: string}>>} */
-  const byCurrency = new Map();
-  for (const list of doc.querySelectorAll("temel-data-list[data-currency]")) {
-    const currency = (list.getAttribute("data-currency") ?? "")
-      .trim()
-      .toLowerCase();
-    if (!currency) continue;
-    /** @type {Map<string, {label: string, regular: number, reduced: number | null, regularText: string, reducedText: string}>} */
+  return {
+    prices: countryLists(doc, "prices-", priceEntry),
+    taxes: countryLists(doc, "taxes-", taxEntry),
+  };
+}
+
+/**
+ * The lists of one kind with the countries and currency each one names.
+ * @template T
+ * @param {Document} doc @param {string} idPrefix @param {(item: Element) => T | null} readEntry
+ * @returns {CountryList<T>[]}
+ */
+function countryLists(doc, idPrefix, readEntry) {
+  const selector = `temel-data-list[id^="${idPrefix}"][data-currency]`;
+  return Array.from(doc.querySelectorAll(selector), function countryList(list) {
     const entries = new Map();
     for (const item of list.children) {
-      if (item.localName !== "data") continue;
       const key = item.getAttribute("value")?.trim() ?? "";
-      const label = item.textContent?.trim() ?? "";
-      const regular =
-        parseWholeAmount(item.getAttribute("data-amount")) ??
-        parseWholeAmount(label);
-      if (!key || regular === null) continue;
-      const reduced = parseWholeAmount(item.getAttribute("data-reduced"));
-      const regularText = item.querySelector("del")?.textContent?.trim() ?? "";
-      const reducedText = item.querySelector("ins")?.textContent?.trim() ?? "";
-      entries.set(key, { label, regular, reduced, regularText, reducedText });
+      const entry = item.localName === "data" && key ? readEntry(item) : null;
+      if (entry !== null) entries.set(key, entry);
     }
-    byCurrency.set(currency, entries);
-  }
-  return byCurrency;
+    return {
+      currency: list.getAttribute("data-currency").trim().toLowerCase(),
+      countries: (list.getAttribute("data-countries") ?? "").split(/\s+/u),
+      entries,
+    };
+  });
+}
+
+/** @param {Element} item @returns {PriceEntry | null} */
+function priceEntry(item) {
+  const label = item.textContent.trim();
+  const regular = parseWholeAmount(item.getAttribute("data-amount")) ?? parseWholeAmount(label);
+  if (regular === null) return null;
+  return {
+    label,
+    regular,
+    reduced: parseWholeAmount(item.getAttribute("data-reduced")),
+    regularText: item.querySelector("del")?.textContent.trim() ?? "",
+    reducedText: item.querySelector("ins")?.textContent.trim() ?? "",
+  };
+}
+
+/** @param {Element} item @returns {TaxEntry} */
+function taxEntry(item) {
+  return { note: item.textContent.trim(), rate: taxRate(item) };
+}
+
+/**
+ * The tax rate in percent that the prices include; none where they include no tax, or where the
+ * country and so the rate is unknown. @param {Element} source @returns {number | null}
+ */
+function taxRate(source) {
+  const raw = source.getAttribute("data-rate")?.trim() ?? "";
+  return TAX_RATE_PATTERN.test(raw) ? Number(raw) : null;
+}
+
+/**
+ * The entry of a list in this currency: the list of the page's own country where that has one,
+ * otherwise the first list in the currency.
+ * @template T
+ * @param {readonly CountryList<T>[]} lists
+ * @param {{currency: string, host: HTMLElement, key: string}} wanted
+ * @returns {T | null}
+ */
+function countryEntry(lists, { currency, host, key }) {
+  const country = contentRegion(host);
+  const inCurrency = lists.filter((list) => list.currency === currency);
+  const list = inCurrency.find(({ countries }) => countries.includes(country)) ?? inCurrency[0];
+  return list?.entries.get(key) ?? null;
 }
 
 /** @returns {"idle" | "loading" | "ready" | "error"} */
@@ -208,25 +259,63 @@ function resolvedPriceState(host, currency) {
   }
   if (dom.currency === "" && dom.label === "" && currency === defaultCurrency(host)) return empty;
   if (!dom.key) return empty;
+  const lists = requestedLists(currency);
+  if (lists === null) {
+    return { ...empty, status: runtimePricesStatus === "error" ? "error" : "loading" };
+  }
+  const entry = countryEntry(lists.prices, { currency, host, key: dom.key });
+  return entry === null ? empty : { status: "ready", ...entry };
+}
+
+/**
+ * The fetched lists, or `null` while they load or after they failed. Choosing another currency
+ * tries again after a failure.
+ * @param {string} currency @returns {RuntimeLists | null}
+ */
+function requestedLists(currency) {
   if (currency !== lastRequestedCurrency && runtimePricesStatus === "error") {
     runtimePricesStatus = "idle";
   }
   lastRequestedCurrency = currency;
-  if (runtimePricesStatus === "ready") {
-    const entry = runtimePricesByCurrency?.get(currency)?.get(dom.key) ?? null;
-    if (!entry) return empty;
-    return {
-      status: "ready",
-      label: entry.label,
-      regular: entry.regular,
-      reduced: entry.reduced,
-      regularText: entry.regularText,
-      reducedText: entry.reducedText,
-    };
+  if (runtimePricesStatus === "ready") return runtimeLists;
+  if (runtimePricesStatus !== "error") ensureRuntimePrices();
+  return null;
+}
+
+/**
+ * How tax applies to the prices `host` shows in `currency`, from its `<data slot="tax">`: the note
+ * of the page's own country, or of the country the currency belongs to. Nothing is said while the
+ * lists load, and nothing about prices that are not shown.
+ * @param {HTMLElement} host @param {string} [currency] @returns {TaxEntry | null}
+ */
+export function productTax(host, currency = readCurrency(host)) {
+  const dataElement = host.querySelector(":scope > data[slot='tax']");
+  const key = dataElement?.getAttribute("value")?.trim() ?? "";
+  if (key === "") return null;
+  const source = dataElement.hasAttribute("data-currency")
+    ? dataElement
+    : dataElement.querySelector(".temel-ref");
+  if (source?.getAttribute("data-currency")?.trim().toLowerCase() === currency) {
+    return { note: dataElement.textContent.trim(), rate: taxRate(source) };
   }
-  if (runtimePricesStatus === "error") return { ...empty, status: "error" };
-  ensureRuntimePrices();
-  return { ...empty, status: "loading" };
+  const lists = requestedLists(currency);
+  return lists === null ? null : countryEntry(lists.taxes, { currency, host, key });
+}
+
+/**
+ * Show the slotted tax note while it applies to the active currency, and the other country's note
+ * in its place once the visitor chose another currency.
+ * @param {HTMLElement} host
+ */
+export function showTaxNote(host) {
+  const output = /** @type {HTMLElement} */ (host.shadowRoot.querySelector("[data-tax]"));
+  const slot = /** @type {HTMLSlotElement} */ (host.shadowRoot.querySelector('slot[name="tax"]'));
+  const authoredNote = host.querySelector(":scope > data[slot='tax']")?.textContent.trim() ?? "";
+  const note = productTax(host)?.note ?? "";
+  const isAuthored = note === authoredNote;
+  slot.hidden = !isAuthored;
+  output.hidden = isAuthored;
+  output.textContent = isAuthored ? "" : note;
 }
 
 /** Effective price amount for a product or projected line: reduced if present, else regular.
@@ -258,7 +347,7 @@ export function showPrice(host, options = {}) {
   const isTemplatePlaceholder = Boolean(priceElement && !priceElement.hasAttribute("value"));
   const dom = domPriceRecord(host);
   const currency = options.currency ?? readCurrency(host);
-  const labels = authoredPriceLabels(host);
+  const labels = pagePriceLabels(host);
   if (dom && dom.currency === currency && dom.label !== "") {
     if (dom.reduced === null) {
       output.removeAttribute("aria-busy");
