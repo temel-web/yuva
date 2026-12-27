@@ -1,8 +1,18 @@
 const CART_KEY = "yuva.cart.v1";
 const CURRENCY_KEY = "yuva.currency.v1";
 export const CURRENCIES = Object.freeze(["eur", "usd", "chf"]);
+export const PRODUCT_PATH_PATTERN =
+  /^\/products\/[a-z0-9-]+\/[a-z0-9][a-z0-9._-]*\.html$/u;
+
+/** @param {string} value */
+export function isProductPath(value) {
+  if (!PRODUCT_PATH_PATTERN.test(value)) return false;
+  if (value.includes("..") || value.includes("/templates/")) return false;
+  return !value.endsWith("/page.html") && !value.endsWith(".overrides.html");
+}
 
 /** @typedef {{path: string, quantity: number}} CartItem */
+/** @typedef {{currency: string, locale: string}} CurrencyChoice */
 
 /** Validate untrusted browser preferences before using them. @returns {CartItem[]} */
 export function readCart() {
@@ -29,11 +39,7 @@ function isCart(items) {
   for (const item of items) {
     if (!item || typeof item !== "object") return false;
     const { path, quantity } = item;
-    if (
-      typeof path !== "string" ||
-      !/^\/products\/[a-z-]+\/[a-z0-9]+(?:-[a-z0-9]+)*\.html$/u.test(path)
-    )
-      return false;
+    if (typeof path !== "string" || !isProductPath(path)) return false;
     if (!Number.isSafeInteger(quantity) || quantity < 1 || paths.has(path)) return false;
     paths.add(path);
     total += quantity;
@@ -106,24 +112,65 @@ export function ignoreStoredCurrency() {
  * @returns {string}
  */
 export function defaultCurrency(element) {
-  return regionCurrency(safeLocaleRegion(contentLanguage(element)));
+  return regionCurrency(contentRegion(element));
+}
+
+/** The country of the content showing `element`. @param {Element} element @returns {string | undefined} */
+export function contentRegion(element) {
+  return safeLocaleRegion(contentLanguage(element));
 }
 
 /**
- * Current visitor preference, independent of an audience: the currency they chose, otherwise that
- * of the region of the content showing `element`. A language that names no region has its default
- * locale, CLDR's likely region for it, so French and German pages show EUR, Swiss pages CHF, and
- * English pages USD.
+ * Current visitor preference, independent of an audience: the currency they chose in this page's
+ * locale, otherwise that of the region of the content showing `element`. A language that names no
+ * region has its default locale, CLDR's likely region for it, so French and German pages show EUR,
+ * Swiss pages CHF, and English pages USD.
  * @param {Element} element the element that shows the price
  * @returns {string}
  */
 export function readCurrency(element) {
+  const choice = isStoredCurrencyIgnored ? null : currencyChoice();
+  return choice?.locale === pageLocale() ? choice.currency : defaultCurrency(element);
+}
+
+/**
+ * Forget a currency chosen in another locale, so a visitor who changes the language or country
+ * starts with its own currency, also when they return to the earlier one.
+ */
+export function resetCurrencyOfOtherLocale() {
+  const choice = currencyChoice();
+  if (choice === null || choice.locale === pageLocale()) return;
   try {
-    const stored = isStoredCurrencyIgnored ? null : localStorage.getItem(CURRENCY_KEY);
-    if (stored !== null && CURRENCIES.includes(stored)) return stored;
-    if (stored !== null) localStorage.removeItem(CURRENCY_KEY);
+    localStorage.removeItem(CURRENCY_KEY);
   } catch {}
-  return defaultCurrency(element);
+}
+
+/** The language and country of the page, as its root element declares them. */
+function pageLocale() {
+  return document.documentElement.lang;
+}
+
+/** Validate the untrusted stored choice before using it. @returns {CurrencyChoice | null} */
+function currencyChoice() {
+  try {
+    const stored = localStorage.getItem(CURRENCY_KEY);
+    if (stored === null) return null;
+    const choice = parsedChoice(stored);
+    if (choice === null) localStorage.removeItem(CURRENCY_KEY);
+    return choice;
+  } catch {
+    return null;
+  }
+}
+
+/** @param {string} stored @returns {CurrencyChoice | null} */
+function parsedChoice(stored) {
+  try {
+    const choice = JSON.parse(stored);
+    return CURRENCIES.includes(choice?.currency) ? choice : null;
+  } catch {
+    return null;
+  }
 }
 
 /** @param {string} language */
@@ -166,22 +213,24 @@ export function contentLanguage(element) {
   return navigator.language;
 }
 
-/** @param {string} currency */
+/** Show prices in this currency until the visitor changes the language or country. @param {string} currency */
 export function setCurrency(currency) {
   if (!CURRENCIES.includes(currency)) throw new Error("Select EUR, USD, or CHF.");
-  localStorage.setItem(CURRENCY_KEY, currency);
+  localStorage.setItem(CURRENCY_KEY, JSON.stringify({ currency, locale: pageLocale() }));
   document.dispatchEvent(new CustomEvent("currency-change"));
 }
 
 /**
  * @param {number} amount @param {string} currency
  * @param {Element} element the element that shows the amount
+ * @param {number} [fractionDigits] prices are whole amounts; the tax in them is not
  */
-export function money(amount, currency, element) {
+export function money(amount, currency, element, fractionDigits = 0) {
   const options = {
     style: "currency",
     currency: currency.toUpperCase(),
-    maximumFractionDigits: 0,
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
   };
   for (const candidate of [contentLanguage(element), navigator.language, "en"]) {
     if (!candidate) continue;

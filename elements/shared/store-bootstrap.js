@@ -1,5 +1,9 @@
 import { registerTemelSignals } from "/@/runtime/variation-signals.js";
-import { CURRENCIES, setCurrency } from "./store-preferences.js";
+import {
+  CURRENCIES,
+  resetCurrencyOfOtherLocale,
+  setCurrency,
+} from "./store-preferences.js";
 
 const VISIT_KEY = "yuva.visited.v1";
 const SESSION_KEY = "yuva.audience.v1";
@@ -14,6 +18,7 @@ const AUDIENCES = Object.freeze([
 /** Initialize visitor preferences and one lifecycle/device audience path for this document. */
 export function initializeStore() {
   registerTemelSignals();
+  watchLocale();
   const parameters = new URL(location.href).searchParams;
   const currency = parameters.get("currency");
   if (currency && CURRENCIES.includes(currency)) {
@@ -51,6 +56,24 @@ export function initializeStore() {
     tablet.removeEventListener("change", updateFlags);
     removeEventListener("pagehide", releaseSignals);
   });
+}
+
+/**
+ * A currency chosen in another language or country ends once the visitor sees this page: when it
+ * loads, when a page the browser prepared in advance is shown, and when the visitor goes back to it.
+ */
+function watchLocale() {
+  if (document.prerendering) {
+    document.addEventListener("prerenderingchange", handlePageShow, { once: true });
+  } else resetCurrencyOfOtherLocale();
+  addEventListener("pageshow", function handleReturn(event) {
+    if (event.persisted) handlePageShow();
+  });
+}
+
+function handlePageShow() {
+  resetCurrencyOfOtherLocale();
+  document.dispatchEvent(new CustomEvent("currency-change"));
 }
 
 function visitAudience() {

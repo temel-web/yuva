@@ -1,7 +1,6 @@
 import { css, html } from "/@/runtime/temel-element.js";
 import { StoreElement } from "./shared/store-element.js";
 import {
-  PRICE_LABEL_SLOTS,
   PRODUCT_FIELDS,
   productPageHref,
   productPath,
@@ -65,7 +64,6 @@ export class YuvaProductCard extends StoreElement {
   static preferenceTopics = Object.freeze(["currency"]);
   static temelSlots = [
     ...PRODUCT_FIELDS,
-    ...PRICE_LABEL_SLOTS,
     "display-name",
     "action",
     "provenance",
@@ -93,11 +91,6 @@ export class YuvaProductCard extends StoreElement {
           <slot name="action"></slot>
         </div>
       </article>
-    </div>
-    <div hidden>
-      <slot name="regular-price-label"></slot>
-      <slot name="reduced-price-label"></slot>
-      <slot name="price-error"></slot>
     </div>
     <slot name="provenance"></slot>
   `;

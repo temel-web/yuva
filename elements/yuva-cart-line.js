@@ -1,7 +1,6 @@
 import { css, html } from "/@/runtime/temel-element.js";
 import { StoreElement } from "./shared/store-element.js";
 import {
-  PRICE_LABEL_SLOTS,
   PRODUCT_FIELDS,
   productAmount,
   productPageHref,
@@ -79,7 +78,6 @@ export function getReferences() {
 export class YuvaCartLine extends StoreElement {
   static temelSlots = [
     ...PRODUCT_FIELDS,
-    ...PRICE_LABEL_SLOTS,
     "display-name",
     "quantity",
     "increase",
@@ -121,11 +119,6 @@ export class YuvaCartLine extends StoreElement {
       </div>
       <p class="total"></p>
       <div id="line-status" role="status" aria-live="polite" aria-atomic="true" class="status"></div>
-    </div>
-    <div hidden>
-      <slot name="regular-price-label"></slot>
-      <slot name="reduced-price-label"></slot>
-      <slot name="price-error"></slot>
     </div>
     <slot name="provenance"></slot>
   `;

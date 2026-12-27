@@ -1,6 +1,6 @@
 import { css, html } from "/@/runtime/temel-element.js";
 import { StoreElement } from "./shared/store-element.js";
-import { getRuntimePricesStatus } from "./shared/product-fields.js";
+import { getRuntimePricesStatus, productTax } from "./shared/product-fields.js";
 import {
   money,
   readCart,
@@ -33,6 +33,9 @@ const styles = css`
   .items:empty { border: 0; }
   .summary { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-7); padding-block-start: var(--space-8); font: var(--weight-regular) var(--text-xl)/var(--leading-snug) var(--font-ui); }
   .summary .subtotal-value { font: var(--weight-regular) var(--text-4xl)/1 var(--font-display); font-variant-numeric: tabular-nums; margin: 0; }
+  .tax { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-7); padding-block-start: var(--space-4); color: var(--text-secondary); font: var(--type-ui); }
+  .tax[hidden] { display: none; }
+  .tax-value { font-variant-numeric: tabular-nums; }
   .unavailable { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-6); padding-block: var(--space-8); }
   .unavailable span { flex: 1; overflow-wrap: anywhere; }
   .status { margin-block-start: var(--space-5); color: var(--status-error); }
@@ -58,6 +61,7 @@ export class YuvaCart extends StoreElement {
     "heading",
     "empty",
     "subtotal",
+    "tax",
     "item-label",
     "price-label",
     "quantity-label",
@@ -104,6 +108,13 @@ export class YuvaCart extends StoreElement {
       <span id="subtotal-label"><slot name="subtotal"></slot></span>
       <span class="subtotal-value"></span>
     </div>
+    <div class="tax" hidden>
+      <span class="tax-note"></span>
+      <span class="tax-value"></span>
+    </div>
+    <div hidden>
+      <slot name="tax"></slot>
+    </div>
     <div class="status"></div>
     <div class="sr-only live-status" role="status" aria-live="polite" aria-atomic="true"></div>
     <div class="sr-only live-alert" role="alert" aria-atomic="true"></div>
@@ -112,6 +123,7 @@ export class YuvaCart extends StoreElement {
   #empty;
   #summary;
   #total;
+  #tax;
   #loading;
   #items;
   #status;
@@ -139,6 +151,7 @@ export class YuvaCart extends StoreElement {
     this.#items = this.shadowRoot.querySelector(".items");
     this.#summary = this.shadowRoot.querySelector(".summary");
     this.#total = this.shadowRoot.querySelector(".summary .subtotal-value");
+    this.#tax = this.shadowRoot.querySelector(".tax");
     this.#status = this.shadowRoot.querySelector(".status");
     this.#liveStatus = this.shadowRoot.querySelector(".live-status");
     this.#liveAlert = this.shadowRoot.querySelector(".live-alert");
@@ -317,6 +330,7 @@ export class YuvaCart extends StoreElement {
       ? money(subtotal, readCurrency(this), this)
       : "";
     this.#summary.hidden = items.length === 0 || !hasSubtotal;
+    this.#updateTax(this.#summary.hidden ? null : subtotal);
     const isPriceFetchError =
       items.length > 0 &&
       hasContent &&
@@ -331,6 +345,21 @@ export class YuvaCart extends StoreElement {
     }
   }
 
+  /**
+   * How tax applies to the subtotal, with its amount where the prices include a known rate. The
+   * amount is taken from the subtotal and rounded once. @param {number | null} subtotal
+   */
+  #updateTax(subtotal) {
+    const currency = readCurrency(this);
+    const tax = subtotal === null ? null : productTax(this, currency);
+    const hasAmount = tax !== null && tax.rate !== null;
+    this.#tax.hidden = tax === null;
+    this.#tax.querySelector(".tax-note").textContent = tax?.note ?? "";
+    this.#tax.querySelector(".tax-value").textContent = hasAmount
+      ? money((subtotal * tax.rate) / (100 + tax.rate), currency, this, 2)
+      : "";
+  }
+
   /** @param {Error} cause */
   #showStorageFailure(cause) {
     this.#content.synchronize([]);
@@ -339,6 +368,7 @@ export class YuvaCart extends StoreElement {
     this.#empty.hidden = true;
     this.#loading.hidden = true;
     this.#summary.hidden = true;
+    this.#updateTax(null);
     const message = this.text("error");
     this.#status.textContent = message;
     this.#liveAlert.textContent = message;
