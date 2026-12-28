@@ -25,7 +25,8 @@
       </div>
       <temel-action-group slot="actions" emphasis="primary-first" indicator="arrow">
         <a href="/decor/index.html">Browse décor</a><a href="#yes" target="_self">abc</a
-        ><a href="/lighting/index.html">Browse lighting</a>
+        ><a href="/lighting/index.html">Browse lighting<temel-attributes path="returning-users" hidden="true"></temel-attributes></a
+        ><a href="/cart/index.html" hidden="">See your cart<temel-attributes path="returning-users" hidden="false"></temel-attributes></a>
         <temel-provenance
           slot="provenance"
           source="ai"
@@ -65,16 +66,6 @@
           saved in this browser.
         </p>
       </div>
-      <temel-action-group slot="actions@returning-users" emphasis="primary-first" indicator="arrow">
-        <a href="/decor/index.html">Browse décor</a><a href="/cart/index.html">See your cart</a>
-        <temel-provenance
-          slot="provenance"
-          source="ai"
-          evidence="observed"
-          tool="html"
-          contribution="generated"
-        ></temel-provenance>
-      </temel-action-group>
       <div slot="heading@returning-users/mobile-users" role="heading" aria-level="1">
         Tape measure handy?
       </div>
