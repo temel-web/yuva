@@ -1,8 +1,12 @@
-<temel-page lang="en" max-width="1440"
-  >
+<temel-page lang="en" max-width="1440">
   <span slot="title">Home Decor &amp; Objects — Yuva</span>
-  <p slot="description">Ceramic planters, throw pillows, framed wall art, and mirrors to finish the room, from Yuva’s demonstration catalog.</p>
-  <header><temel-reference href="/header.html"></temel-reference></header>
+  <p slot="description">
+    Ceramic planters, throw pillows, framed wall art, and mirrors to finish the room, from Yuva’s
+    demonstration catalog.
+  </p>
+  <header>
+    <temel-reference href="/header.html"></temel-reference>
+  </header>
   <main id="main-content" tabindex="-1">
     <temel-announcement
       padding="comfortable"
@@ -10,7 +14,8 @@
       alignment="start"
       width="wide"
       spacing-before="comfortable"
-      ><p slot="text">Our spring opening hours are here. <a href="/">See what changed</a></p>
+    >
+      <p slot="text">Our spring opening hours are here. <a href="/">See what changed</a></p>
       <temel-provenance
         slot="provenance"
         source="ai"
@@ -18,8 +23,9 @@
         evidence="observed"
         tool="chatgpt"
         provider="openai"
-      ></temel-provenance></temel-announcement
-    ><temel-hero padding="comfortable" width="wide">
+      ></temel-provenance>
+    </temel-announcement>
+    <temel-hero padding="comfortable" width="wide">
       <h1 slot="heading">Decor</h1>
       <div slot="summary">
         <p>A pot for the sprawling plant. A mirror to catch the window. Art because you like it.</p>
@@ -37,19 +43,24 @@
         evidence="observed"
         tool="html"
         contribution="generated"
-      ></temel-provenance></temel-hero
-    ><yuva-product-grid
-      ><h2 slot="heading">All decor</h2><temel-query path="/products/decor/" limit="8" sort="path"
-        ><yuva-show-more slot="show-more"></yuva-show-more></temel-query
-      ><temel-provenance
+      ></temel-provenance>
+    </temel-hero>
+    <yuva-product-grid>
+      <h2 slot="heading">All decor</h2>
+      <temel-query path="/products/decor/" limit="24" sort="path">
+        <yuva-show-more slot="show-more"></yuva-show-more>
+      </temel-query>
+      <temel-provenance
         slot="provenance"
         source="ai"
         evidence="observed"
         tool="html"
         contribution="generated"
-      ></temel-provenance
-    ></yuva-product-grid>
+      ></temel-provenance>
+    </yuva-product-grid>
     <temel-loading-boundary></temel-loading-boundary>
   </main>
-  <footer><temel-reference href="/footer.html"></temel-reference></footer
-></temel-page>
+  <footer>
+    <temel-reference href="/footer.html"></temel-reference>
+  </footer>
+</temel-page>
