@@ -1,10 +1,10 @@
 {
   "version": 1,
-  "commitOid": "338360bde909322dc29ffea6772fa14b5865d323",
+  "commitOid": "1d2c50ad78e34e834f2db2a56a438ef09bd2989d",
   "pages": {
     "yuva.demo.temel.page/": {
-      "contentHash": "b6e2d871f1e9ef9027e20f00db827ae2",
-      "lastmod": "2026-12-25T22:58:10Z"
+      "contentHash": "0bbac238572e85c2bacc9717da8c97db",
+      "lastmod": "2026-12-30T23:31:47Z"
     },
     "yuva.demo.temel.page/bedroom/": {
       "contentHash": "b097c3d34579a407811bc1acc46fbe0b",
@@ -783,8 +783,8 @@
       "lastmod": "2026-12-21T18:40:17Z"
     },
     "yuva.demo.temel.page/decor/": {
-      "contentHash": "ae019056aa5ece7b0fdc9bde54d4ee18",
-      "lastmod": "2026-12-21T18:40:17Z"
+      "contentHash": "275d12e78826a5d4c27936b641295dd4",
+      "lastmod": "2026-12-30T23:31:47Z"
     },
     "yuva.demo.temel.page/fr-ch/": {
       "contentHash": "181b195be0a7cac525b2f70b2c79d29f",
